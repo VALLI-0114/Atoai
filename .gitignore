@@ -2,7 +2,10 @@ node_modules/
 dist/
 server/data/
 tsconfig.tsbuildinfo
+.vercel
 .env
 .env.local
 .DS_Store
 *.log
+
+.vercel
