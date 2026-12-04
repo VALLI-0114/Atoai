@@ -143,6 +143,7 @@ CREATE TABLE IF NOT EXISTS public.exams (
   id TEXT PRIMARY KEY,
   course_id TEXT NOT NULL,
   course_title TEXT NOT NULL,
+  target_level TEXT NOT NULL DEFAULT 'ALL',
   faculty_id UUID REFERENCES public.users(id),
   title TEXT NOT NULL,
   description TEXT DEFAULT '',
@@ -176,7 +177,27 @@ CREATE TABLE IF NOT EXISTS public.exam_attempts (
   passed BOOLEAN NOT NULL DEFAULT FALSE
 );
 
--- 8. Certificates & Sandbox Coding Submissions
+-- 8. Announcements & Platform Sync Store
+CREATE TABLE IF NOT EXISTS public.announcements (
+  id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL,
+  course_title TEXT DEFAULT '',
+  target_level TEXT NOT NULL DEFAULT 'ALL',
+  faculty_id UUID REFERENCES public.users(id),
+  faculty_name TEXT NOT NULL DEFAULT 'Faculty Admin',
+  published BOOLEAN NOT NULL DEFAULT TRUE,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.app_kv (
+  k TEXT PRIMARY KEY,
+  v JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at BIGINT NOT NULL
+);
+
+-- 9. Certificates & Sandbox Coding Submissions
 CREATE TABLE IF NOT EXISTS public.certificates (
   id TEXT PRIMARY KEY,
   course_id TEXT NOT NULL,

@@ -1,20 +1,10 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 
 const ROOT = process.cwd();
 const IS_VERCEL = Boolean(process.env.VERCEL);
-const DATA_DIR = IS_VERCEL
-  ? path.join(os.tmpdir(), 'atoai-data')
-  : path.join(ROOT, 'server', 'data');
-
-try {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-} catch {
-  // Ignore if running in strictly read-only sandbox
-}
 
 function loadEnvFile() {
   const envPath = path.join(ROOT, '.env');
@@ -32,15 +22,49 @@ function loadEnvFile() {
 loadEnvFile();
 
 const PORT = Number(process.env.API_PORT || 4000);
-const SESSION_SECRET = (process.env.SESSION_SECRET || 'atoai-dev-session-secret').trim();
+const SESSION_SECRET = (
+  process.env.SESSION_SECRET ||
+  process.env.SUPABASE_JWT_SECRET ||
+  'atoai-dev-session-secret'
+).trim();
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
-const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
+const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
 const SUPABASE_KEY = (
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_SECRET_KEY ||
   process.env.VITE_SUPABASE_ANON_KEY ||
   ''
 ).trim();
+
+function assertSupabaseConfigured() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    throw new Error('Supabase URL and Secret Key are not configured in environment variables.');
+  }
+}
+
+async function sbFetch(restPath, options = {}) {
+  assertSupabaseConfigured();
+  const res = await fetch(`${SUPABASE_URL}/rest/v1${restPath}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+  });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = text;
+  }
+  return { ok: res.ok, status: res.status, data: json, raw: text };
+}
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -108,12 +132,12 @@ function toSafeUser(row) {
     specialization: row.specialization || '',
     institution: row.school_name || row.university_name || row.faculty_id || '',
     academicLevel: row.class_grade || row.degree_course || row.department || '',
-    createdAtMillis: row.created_at,
+    createdAtMillis: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
   };
 }
 
 function defaultSeedRows() {
-  const now = Date.now();
+  const nowIso = new Date().toISOString();
   return [
     {
       id: '00000000-0000-4000-8000-000000000001',
@@ -138,7 +162,7 @@ function defaultSeedRows() {
       recovery_code_hash: sha256('REC-ADMIN-2026'),
       failed_attempts: 0,
       locked_until: 0,
-      created_at: now,
+      created_at: nowIso,
     },
     {
       id: '00000000-0000-4000-8000-000000000002',
@@ -163,7 +187,7 @@ function defaultSeedRows() {
       recovery_code_hash: sha256('REC-AARAV-2026'),
       failed_attempts: 0,
       locked_until: 0,
-      created_at: now,
+      created_at: nowIso,
     },
     {
       id: '00000000-0000-4000-8000-000000000003',
@@ -188,247 +212,113 @@ function defaultSeedRows() {
       recovery_code_hash: sha256('REC-DIYA-2026'),
       failed_attempts: 0,
       locked_until: 0,
-      created_at: now,
+      created_at: nowIso,
     },
   ];
 }
 
-let sqliteModulePromise = null;
-async function getSqliteModule() {
-  if (!sqliteModulePromise) {
-    sqliteModulePromise = import('node:sqlite').catch(() => null);
+let seedEnsured = false;
+async function ensureSeedUsers() {
+  if (seedEnsured) return true;
+  const check = await sbFetch('/users?select=id&limit=1');
+  if (!check.ok) {
+    return false;
   }
-  return sqliteModulePromise;
+  const seeds = defaultSeedRows();
+  await sbFetch('/users?on_conflict=role,username', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=ignore-duplicates' },
+    body: JSON.stringify(seeds),
+  });
+  seedEnsured = true;
+  return true;
 }
 
-let storePromise = null;
-async function getStore() {
-  if (storePromise) return storePromise;
-  storePromise = (async () => {
-    const sqlite = await getSqliteModule();
-    if (sqlite?.DatabaseSync) {
-      const db = new sqlite.DatabaseSync(path.join(DATA_DIR, 'atoai.db'));
-      db.exec(`
-        CREATE TABLE IF NOT EXISTS users (
-          id TEXT PRIMARY KEY,
-          role TEXT NOT NULL CHECK (role IN ('SCHOOL_STUDENT', 'UNIVERSITY_STUDENT', 'FACULTY')),
-          username TEXT NOT NULL,
-          password_hash TEXT NOT NULL,
-          full_name TEXT NOT NULL,
-          account_status TEXT NOT NULL DEFAULT 'ACTIVE',
-          school_name TEXT DEFAULT '',
-          class_grade TEXT DEFAULT '',
-          student_roll_no TEXT DEFAULT '',
-          preferred_language TEXT DEFAULT 'Telugu',
-          university_name TEXT DEFAULT '',
-          registration_no TEXT DEFAULT '',
-          department TEXT DEFAULT '',
-          degree_course TEXT DEFAULT '',
-          academic_year TEXT DEFAULT '',
-          semester TEXT DEFAULT '',
-          faculty_id TEXT DEFAULT '',
-          designation TEXT DEFAULT '',
-          specialization TEXT DEFAULT '',
-          recovery_code_hash TEXT NOT NULL DEFAULT '',
-          failed_attempts INTEGER NOT NULL DEFAULT 0,
-          locked_until INTEGER NOT NULL DEFAULT 0,
-          created_at INTEGER NOT NULL,
-          UNIQUE (role, username)
-        );
-        CREATE TABLE IF NOT EXISTS auth_sessions (
-          token_hash TEXT PRIMARY KEY,
-          user_id TEXT NOT NULL,
-          role TEXT NOT NULL,
-          expires_at INTEGER NOT NULL,
-          created_at INTEGER NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS coding_submissions (
-          id TEXT PRIMARY KEY,
-          user_id TEXT NOT NULL,
-          language TEXT NOT NULL,
-          code TEXT NOT NULL,
-          output TEXT NOT NULL,
-          passed INTEGER NOT NULL DEFAULT 1,
-          created_at INTEGER NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS app_kv (
-          k TEXT PRIMARY KEY,
-          v TEXT NOT NULL,
-          updated_at INTEGER NOT NULL
-        );
-      `);
-      const upsertSeed = db.prepare(`
-        INSERT OR IGNORE INTO users (
-          id, role, username, password_hash, full_name, account_status,
-          school_name, class_grade, student_roll_no, preferred_language,
-          university_name, registration_no, department, degree_course, academic_year, semester,
-          faculty_id, designation, specialization, recovery_code_hash, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `);
-      for (const s of defaultSeedRows()) {
-        upsertSeed.run(
-          s.id, s.role, s.username, s.password_hash, s.full_name, s.account_status,
-          s.school_name, s.class_grade, s.student_roll_no, s.preferred_language,
-          s.university_name, s.registration_no, s.department, s.degree_course, s.academic_year, s.semester,
-          s.faculty_id, s.designation, s.specialization, s.recovery_code_hash, s.created_at
-        );
+const supabaseStore = {
+  async findUserById(id) {
+    const r = await sbFetch(`/users?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);
+    if (!r.ok) return null;
+    return Array.isArray(r.data) ? r.data[0] || null : null;
+  },
+  async findUserByRoleUsername(role, username) {
+    await ensureSeedUsers();
+    const r = await sbFetch(
+      `/users?role=eq.${encodeURIComponent(role)}&username=eq.${encodeURIComponent(username)}&select=*&limit=1`
+    );
+    if (!r.ok) {
+      if (r.data?.code === 'PGRST205') {
+        throw new Error('Supabase tables are not initialized yet. Run supabase/schema.sql in Supabase SQL Editor.');
       }
-
-      return {
-        kind: 'sqlite',
-        sqliteDb: db,
-        findUserById: (id) => db.prepare('SELECT * FROM users WHERE id = ?').get(id),
-        findUserByRoleUsername: (role, username) =>
-          db.prepare('SELECT * FROM users WHERE role = ? AND username = ?').get(role, username),
-        insertUser: (u) => {
-          db.prepare(`
-            INSERT INTO users (
-              id, role, username, password_hash, full_name, account_status,
-              school_name, class_grade, student_roll_no, preferred_language,
-              university_name, registration_no, department, degree_course, academic_year, semester,
-              faculty_id, designation, specialization, recovery_code_hash, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          `).run(
-            u.id, u.role, u.username, u.password_hash, u.full_name, u.account_status,
-            u.school_name, u.class_grade, u.student_roll_no, u.preferred_language,
-            u.university_name, u.registration_no, u.department, u.degree_course, u.academic_year, u.semester,
-            u.faculty_id, u.designation, u.specialization, u.recovery_code_hash, u.created_at
-          );
-        },
-        updateUserFields: (id, patch) => {
-          const cols = Object.keys(patch);
-          const sets = cols.map((c) => `${c} = ?`).join(', ');
-          db.prepare(`UPDATE users SET ${sets} WHERE id = ?`).run(...cols.map((c) => patch[c]), id);
-        },
-        listPendingFaculty: () =>
-          db.prepare("SELECT * FROM users WHERE role = 'FACULTY' AND account_status = 'PENDING'").all(),
-        approveFaculty: (id) => {
-          db.prepare("UPDATE users SET account_status = 'ACTIVE' WHERE id = ? AND role = 'FACULTY'").run(id);
-        },
-        getKv: (k) => {
-          const row = db.prepare('SELECT v FROM app_kv WHERE k = ?').get(k);
-          return row ? JSON.parse(row.v) : null;
-        },
-        setKv: (k, v) => {
-          db.prepare('INSERT OR REPLACE INTO app_kv (k, v, updated_at) VALUES (?, ?, ?)').run(
-            k,
-            JSON.stringify(v),
-            Date.now()
-          );
-        },
-        saveSubmission: (sub) => {
-          db.prepare(
-            'INSERT INTO coding_submissions (id, user_id, language, code, output, passed, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
-          ).run(sub.id, sub.user_id, sub.language, sub.code, sub.output, sub.passed ? 1 : 0, sub.created_at);
-        },
-      };
+      throw new Error(r.data?.message || 'Database query failed.');
     }
-
-    // Fallback JSON persistence in /tmp when node:sqlite isn't exposed without experimental flags
-    const jsonPath = path.join(DATA_DIR, 'atoai-store.json');
-    const loadJson = () => {
-      try {
-        if (fs.existsSync(jsonPath)) {
-          return JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-        }
-      } catch {
-        // ignore
-      }
-      const seeded = { users: defaultSeedRows(), kv: {}, submissions: [] };
-      try {
-        fs.writeFileSync(jsonPath, JSON.stringify(seeded));
-      } catch {
-        // ignore
-      }
-      return seeded;
-    };
-    const saveJson = (mem) => {
-      try {
-        fs.writeFileSync(jsonPath, JSON.stringify(mem));
-      } catch {
-        // ignore
-      }
-    };
-
-    const mem = loadJson();
-    return {
-      kind: 'json',
-      findUserById: (id) => mem.users.find((u) => u.id === id) || null,
-      findUserByRoleUsername: (role, username) =>
-        mem.users.find((u) => u.role === role && u.username === username) || null,
-      insertUser: (u) => {
-        mem.users.push(u);
-        saveJson(mem);
-      },
-      updateUserFields: (id, patch) => {
-        const idx = mem.users.findIndex((u) => u.id === id);
-        if (idx >= 0) {
-          mem.users[idx] = { ...mem.users[idx], ...patch };
-          saveJson(mem);
-        }
-      },
-      listPendingFaculty: () =>
-        mem.users.filter((u) => u.role === 'FACULTY' && u.account_status === 'PENDING'),
-      approveFaculty: (id) => {
-        const idx = mem.users.findIndex((u) => u.id === id && u.role === 'FACULTY');
-        if (idx >= 0) {
-          mem.users[idx].account_status = 'ACTIVE';
-          saveJson(mem);
-        }
-      },
-      getKv: (k) => (k in mem.kv ? mem.kv[k] : null),
-      setKv: (k, v) => {
-        mem.kv[k] = v;
-        saveJson(mem);
-      },
-      saveSubmission: (sub) => {
-        mem.submissions.unshift(sub);
-        if (mem.submissions.length > 200) mem.submissions.length = 200;
-        saveJson(mem);
-      },
-    };
-  })();
-  return storePromise;
-}
-
-async function syncUserToSupabase(row) {
-  if (!SUPABASE_URL || !SUPABASE_KEY) return;
-  try {
-    await fetch(`${SUPABASE_URL}/rest/v1/users`, {
+    return Array.isArray(r.data) ? r.data[0] || null : null;
+  },
+  async insertUser(u) {
+    const r = await sbFetch('/users', {
       method: 'POST',
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        'Content-Type': 'application/json',
-        Prefer: 'resolution=merge-duplicates',
-      },
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(u),
+    });
+    if (!r.ok) {
+      if (r.data?.code === 'PGRST205') {
+        throw new Error('Supabase tables are not initialized yet. Run supabase/schema.sql in Supabase SQL Editor.');
+      }
+      throw new Error(r.data?.message || 'Failed to create user in Supabase.');
+    }
+    return Array.isArray(r.data) ? r.data[0] : u;
+  },
+  async updateUserFields(id, patch) {
+    await sbFetch(`/users?id=eq.${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+  },
+  async listPendingFaculty() {
+    const r = await sbFetch("/users?role=eq.FACULTY&account_status=eq.PENDING&select=*");
+    return r.ok && Array.isArray(r.data) ? r.data : [];
+  },
+  async approveFaculty(id) {
+    await sbFetch(`/users?id=eq.${encodeURIComponent(id)}&role=eq.FACULTY`, {
+      method: 'PATCH',
+      body: JSON.stringify({ account_status: 'ACTIVE' }),
+    });
+  },
+  async saveAuthSession(tokenHash, user) {
+    await sbFetch('/auth_sessions', {
+      method: 'POST',
       body: JSON.stringify({
-        id: row.id,
-        role: row.role,
-        username: row.username,
-        password_hash: row.password_hash,
-        full_name: row.full_name,
-        account_status: row.account_status,
-        school_name: row.school_name,
-        class_grade: row.class_grade,
-        student_roll_no: row.student_roll_no,
-        preferred_language: row.preferred_language,
-        university_name: row.university_name,
-        registration_no: row.registration_no,
-        department: row.department,
-        degree_course: row.degree_course,
-        academic_year: row.academic_year,
-        semester: row.semester,
-        faculty_id: row.faculty_id,
-        designation: row.designation,
-        specialization: row.specialization,
-        recovery_code_hash: row.recovery_code_hash,
+        id: crypto.randomUUID(),
+        token_hash: tokenHash,
+        user_id: user.id,
+        role: user.role,
+        expires_at: Date.now() + 7 * 24 * 60 * 60 * 1000,
       }),
     });
-  } catch {
-    // Non-blocking mirror
-  }
-}
+  },
+  async deleteAuthSession(tokenHash) {
+    await sbFetch(`/auth_sessions?token_hash=eq.${encodeURIComponent(tokenHash)}`, {
+      method: 'DELETE',
+    });
+  },
+  async getKv(k) {
+    const r = await sbFetch(`/app_kv?k=eq.${encodeURIComponent(k)}&select=v&limit=1`);
+    if (!r.ok || !Array.isArray(r.data) || r.data.length === 0) return null;
+    return r.data[0].v;
+  },
+  async setKv(k, v) {
+    await sbFetch('/app_kv?on_conflict=k', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates' },
+      body: JSON.stringify({ k, v, updated_at: Date.now() }),
+    });
+  },
+  async saveSubmission(sub) {
+    await sbFetch('/coding_submissions', {
+      method: 'POST',
+      body: JSON.stringify(sub),
+    });
+  },
+};
 
 function parseCookies(req) {
   const raw = req.headers.cookie || '';
@@ -442,15 +332,15 @@ function parseCookies(req) {
   return out;
 }
 
-function getSessionUser(req, store) {
+async function getSessionUser(req) {
   const cookies = parseCookies(req);
   const token = cookies.atoai_session;
   if (!token) return null;
   const uid = verifySignedToken(token);
   if (!uid) return null;
-  const user = store.findUserById(uid);
+  const user = await supabaseStore.findUserById(uid);
   if (!user || user.account_status !== 'ACTIVE') return null;
-  return { user };
+  return { user, tokenHash: sha256(token) };
 }
 
 function createSessionCookie(res, user) {
@@ -460,6 +350,7 @@ function createSessionCookie(res, user) {
     'Set-Cookie',
     `atoai_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax${secureFlag}; Max-Age=${7 * 24 * 3600}`
   );
+  return sha256(token);
 }
 
 function clearSessionCookie(res) {
@@ -542,43 +433,118 @@ function runPythonSandbox(code, stdinText) {
   });
 }
 
-async function runSqlSandbox(statementsText) {
-  const sqlite = await getSqliteModule();
-  if (!sqlite?.DatabaseSync) {
-    return {
-      ok: false,
-      error: 'In-memory SQLite engine requires Node 24+ runtime.',
-    };
+// Pure in-memory JS SQL sandbox (Zero SQLite dependency)
+function parseSqlValuesList(rawList) {
+  const items = [];
+  let cur = '';
+  let inQuote = false;
+  let quoteChar = '';
+  for (let i = 0; i < rawList.length; i++) {
+    const ch = rawList[i];
+    if (inQuote) {
+      if (ch === quoteChar && rawList[i + 1] === quoteChar) {
+        cur += ch;
+        i++;
+      } else if (ch === quoteChar) {
+        inQuote = false;
+      } else {
+        cur += ch;
+      }
+    } else if (ch === "'" || ch === '"') {
+      inQuote = true;
+      quoteChar = ch;
+    } else if (ch === ',') {
+      items.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
   }
-  const memDb = new sqlite.DatabaseSync(':memory:');
+  if (cur.trim()) items.push(cur.trim());
+  return items.map((tok) => {
+    if (/^NULL$/i.test(tok)) return null;
+    if (/^TRUE$/i.test(tok)) return true;
+    if (/^FALSE$/i.test(tok)) return false;
+    if (/^-?\d+(\.\d+)?$/.test(tok)) return Number(tok);
+    return tok.replace(/^['"]|['"]$/g, '');
+  });
+}
+
+function evalWhereClause(row, whereClause) {
+  if (!whereClause) return true;
+  const orParts = whereClause.split(/\s+OR\s+/i);
+  return orParts.some((orPart) => {
+    const andParts = orPart.split(/\s+AND\s+/i);
+    return andParts.every((cond) => {
+      const m = cond.trim().match(/^([a-zA-Z_][\w]*)\s*(>=|<=|!=|<>|=|>|<|LIKE)\s*(.+)$/i);
+      if (!m) return true;
+      const [, col, opRaw, rawVal] = m;
+      const val = row[col];
+      const op = opRaw.toUpperCase();
+      const rhs = parseSqlValuesList(rawVal)[0];
+      if (op === 'LIKE') {
+        const pattern = String(rhs).replace(/%/g, '.*').replace(/_/g, '.');
+        return new RegExp(`^${pattern}$`, 'i').test(String(val ?? ''));
+      }
+      if (op === '=') return val == rhs;
+      if (op === '!=' || op === '<>') return val != rhs;
+      if (op === '>') return Number(val) > Number(rhs);
+      if (op === '>=') return Number(val) >= Number(rhs);
+      if (op === '<') return Number(val) < Number(rhs);
+      if (op === '<=') return Number(val) <= Number(rhs);
+      return true;
+    });
+  });
+}
+
+function computeSqlAgg(expr, rows) {
+  const clean = expr.trim();
+  const roundMatch = clean.match(/^ROUND\((.+),\s*(\d+)\)$/i);
+  if (roundMatch) {
+    const inner = computeSqlAgg(roundMatch[1], rows);
+    const digits = Number(roundMatch[2]);
+    return typeof inner === 'number' ? Number(inner.toFixed(digits)) : inner;
+  }
+  if (/^COUNT\(\*\)$/i.test(clean)) return rows.length;
+  const fnMatch = clean.match(/^(COUNT|SUM|AVG|MIN|MAX)\(([a-zA-Z_][\w]*)\)$/i);
+  if (fnMatch) {
+    const fn = fnMatch[1].toUpperCase();
+    const col = fnMatch[2];
+    const nums = rows.map((r) => r[col]).filter((v) => v !== null && v !== undefined);
+    if (fn === 'COUNT') return nums.length;
+    const numeric = nums.map(Number).filter((n) => !Number.isNaN(n));
+    if (numeric.length === 0) return null;
+    if (fn === 'SUM') return numeric.reduce((a, b) => a + b, 0);
+    if (fn === 'AVG') return numeric.reduce((a, b) => a + b, 0) / numeric.length;
+    if (fn === 'MIN') return Math.min(...numeric);
+    if (fn === 'MAX') return Math.max(...numeric);
+  }
+  return rows[0]?.[clean] ?? null;
+}
+
+function runSqlSandbox(statementsText) {
+  const tables = {
+    books: {
+      columns: ['book_id', 'title', 'author', 'category', 'marks_recommended'],
+      rows: [
+        { book_id: 1, title: 'My AI Journey Book', author: 'A2AI Team', category: 'AI Basics', marks_recommended: 100 },
+        { book_id: 2, title: 'Python for Young Coders', author: 'Rao Sir', category: 'Python', marks_recommended: 92 },
+        { book_id: 3, title: 'Data & SQL Adventures', author: 'Lakshmi Mam', category: 'SQL', marks_recommended: 88 },
+        { book_id: 4, title: 'Machine Learning Stories', author: 'Kiran Sir', category: 'ML', marks_recommended: 95 },
+      ],
+    },
+    students: {
+      columns: ['student_id', 'name', 'class_grade', 'marks'],
+      rows: [
+        { student_id: 101, name: 'Aarav', class_grade: 'Class 9', marks: 94 },
+        { student_id: 102, name: 'Sita', class_grade: 'Class 9', marks: 88 },
+        { student_id: 103, name: 'Kiran', class_grade: 'Class 8', marks: 76 },
+        { student_id: 104, name: 'Divya', class_grade: 'Class 10', marks: 97 },
+      ],
+    },
+  };
+
   try {
-    memDb.exec(`
-      CREATE TABLE books (
-        book_id INTEGER PRIMARY KEY,
-        title TEXT NOT NULL,
-        author TEXT NOT NULL,
-        category TEXT NOT NULL,
-        marks_recommended INTEGER DEFAULT 1
-      );
-      INSERT INTO books VALUES
-        (1, 'My AI Journey Book', 'A2AI Team', 'AI Basics', 100),
-        (2, 'Python for Young Coders', 'Rao Sir', 'Python', 92),
-        (3, 'Data & SQL Adventures', 'Lakshmi Mam', 'SQL', 88),
-        (4, 'Machine Learning Stories', 'Kiran Sir', 'ML', 95);
-
-      CREATE TABLE students (
-        student_id INTEGER PRIMARY KEY,
-        name TEXT NOT NULL,
-        class_grade TEXT NOT NULL,
-        marks INTEGER NOT NULL
-      );
-      INSERT INTO students VALUES
-        (101, 'Aarav', 'Class 9', 94),
-        (102, 'Sita', 'Class 9', 88),
-        (103, 'Kiran', 'Class 8', 76),
-        (104, 'Divya', 'Class 10', 97);
-    `);
-
     const chunks = String(statementsText || '')
       .split(';')
       .map((s) => s.trim())
@@ -590,27 +556,159 @@ async function runSqlSandbox(statementsText) {
 
     const results = [];
     for (const sql of chunks) {
-      const upper = sql.toUpperCase();
-      if (/^(SELECT|PRAGMA|EXPLAIN|WITH)\b/.test(upper)) {
-        const rows = memDb.prepare(sql).all();
-        const columns = rows.length > 0 ? Object.keys(rows[0]) : [];
-        results.push({ type: 'rows', sql, columns, rows });
-      } else {
-        const info = memDb.prepare(sql).run();
-        results.push({
-          type: 'exec',
-          sql,
-          changes: Number(info.changes || 0),
-          message: `Executed cleanly (${info.changes ?? 0} row(s) affected).`,
-        });
+      const normalized = sql.replace(/\s+/g, ' ').trim();
+      const createMatch = normalized.match(/^CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-zA-Z_][\w]*)\s*\((.+)\)$/i);
+      if (createMatch) {
+        const tableName = createMatch[1].toLowerCase();
+        const colDefs = createMatch[2].split(',').map((c) => c.trim().split(/\s+/)[0]).filter(Boolean);
+        tables[tableName] = { columns: colDefs, rows: [] };
+        results.push({ type: 'exec', sql, changes: 0, message: `Table '${tableName}' created.` });
+        continue;
       }
+
+      const insertMatch = normalized.match(/^INSERT\s+INTO\s+([a-zA-Z_][\w]*)\s*(?:\(([^)]+)\))?\s*VALUES\s*\((.+)\)$/i);
+      if (insertMatch) {
+        const tableName = insertMatch[1].toLowerCase();
+        const tbl = tables[tableName];
+        if (!tbl) return { ok: false, error: `No such table: ${tableName}` };
+        const cols = insertMatch[2]
+          ? insertMatch[2].split(',').map((c) => c.trim())
+          : tbl.columns;
+        const vals = parseSqlValuesList(insertMatch[3]);
+        const row = {};
+        tbl.columns.forEach((c) => { row[c] = null; });
+        cols.forEach((c, idx) => { row[c] = vals[idx] ?? null; });
+        tbl.rows.push(row);
+        results.push({ type: 'exec', sql, changes: 1, message: 'Executed cleanly (1 row inserted).' });
+        continue;
+      }
+
+      const updateMatch = normalized.match(/^UPDATE\s+([a-zA-Z_][\w]*)\s+SET\s+(.+?)(?:\s+WHERE\s+(.+))?$/i);
+      if (updateMatch) {
+        const tbl = tables[updateMatch[1].toLowerCase()];
+        if (!tbl) return { ok: false, error: `No such table: ${updateMatch[1]}` };
+        const sets = updateMatch[2].split(',').map((s) => s.split('=').map((p) => p.trim()));
+        let count = 0;
+        for (const r of tbl.rows) {
+          if (evalWhereClause(r, updateMatch[3])) {
+            for (const [k, rawV] of sets) {
+              r[k] = parseSqlValuesList(rawV)[0];
+            }
+            count++;
+          }
+        }
+        results.push({ type: 'exec', sql, changes: count, message: `Executed cleanly (${count} row(s) updated).` });
+        continue;
+      }
+
+      const deleteMatch = normalized.match(/^DELETE\s+FROM\s+([a-zA-Z_][\w]*)(?:\s+WHERE\s+(.+))?$/i);
+      if (deleteMatch) {
+        const tbl = tables[deleteMatch[1].toLowerCase()];
+        if (!tbl) return { ok: false, error: `No such table: ${deleteMatch[1]}` };
+        const before = tbl.rows.length;
+        tbl.rows = tbl.rows.filter((r) => !evalWhereClause(r, deleteMatch[2]));
+        const count = before - tbl.rows.length;
+        results.push({ type: 'exec', sql, changes: count, message: `Executed cleanly (${count} row(s) deleted).` });
+        continue;
+      }
+
+      const selectMatch = normalized.match(
+        /^SELECT\s+(.+?)\s+FROM\s+([a-zA-Z_][\w]*)(?:\s+WHERE\s+(.+?))?(?:\s+GROUP\s+BY\s+([a-zA-Z_][\w]*))?(?:\s+ORDER\s+BY\s+([a-zA-Z_][\w]*)(?:\s+(ASC|DESC))?)?(?:\s+LIMIT\s+(\d+))?$/i
+      );
+      if (selectMatch) {
+        const [, fieldsRaw, tableRaw, whereClause, groupCol, orderCol, orderDir, limitRaw] = selectMatch;
+        const tbl = tables[tableRaw.toLowerCase()];
+        if (!tbl) return { ok: false, error: `No such table: ${tableRaw}` };
+
+        let filtered = tbl.rows.filter((r) => evalWhereClause(r, whereClause));
+        const selectSpecs =
+          fieldsRaw.trim() === '*'
+            ? tbl.columns.map((c) => ({ expr: c, alias: c }))
+            : parseSqlSelectFields(fieldsRaw);
+
+        const hasAgg = selectSpecs.some((s) => /\b(COUNT|SUM|AVG|MIN|MAX|ROUND)\(/i.test(s.expr));
+        let outRows = [];
+
+        if (groupCol) {
+          const buckets = new Map();
+          for (const r of filtered) {
+            const key = r[groupCol];
+            if (!buckets.has(key)) buckets.set(key, []);
+            buckets.get(key).push(r);
+          }
+          for (const groupRows of buckets.values()) {
+            const rec = {};
+            for (const sp of selectSpecs) {
+              rec[sp.alias] = computeSqlAgg(sp.expr, groupRows);
+            }
+            outRows.push(rec);
+          }
+        } else if (hasAgg) {
+          const rec = {};
+          for (const sp of selectSpecs) {
+            rec[sp.alias] = computeSqlAgg(sp.expr, filtered);
+          }
+          outRows.push(rec);
+        } else {
+          outRows = filtered.map((r) => {
+            const rec = {};
+            for (const sp of selectSpecs) {
+              rec[sp.alias] = r[sp.expr] ?? null;
+            }
+            return rec;
+          });
+        }
+
+        if (orderCol) {
+          const desc = String(orderDir || 'ASC').toUpperCase() === 'DESC';
+          outRows.sort((a, b) => {
+            const av = a[orderCol];
+            const bv = b[orderCol];
+            if (av === bv) return 0;
+            return (av > bv ? 1 : -1) * (desc ? -1 : 1);
+          });
+        }
+        if (limitRaw) outRows = outRows.slice(0, Number(limitRaw));
+
+        results.push({
+          type: 'rows',
+          sql,
+          columns: selectSpecs.map((s) => s.alias),
+          rows: outRows,
+        });
+        continue;
+      }
+
+      return { ok: false, error: `Unsupported or invalid SQL syntax near: ${sql.slice(0, 60)}` };
     }
+
     return { ok: true, results };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'SQL syntax error.' };
-  } finally {
-    memDb.close();
   }
+}
+
+function parseSqlSelectFields(fieldsRaw) {
+  const parts = [];
+  let cur = '';
+  let depth = 0;
+  for (const ch of fieldsRaw) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) {
+      parts.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) parts.push(cur.trim());
+
+  return parts.map((p) => {
+    const asMatch = p.match(/^(.+?)\s+AS\s+([a-zA-Z_][\w]*)$/i);
+    if (asMatch) return { expr: asMatch[1].trim(), alias: asMatch[2].trim() };
+    return { expr: p, alias: p };
+  });
 }
 
 export async function handleRequest(req, res) {
@@ -618,12 +716,12 @@ export async function handleRequest(req, res) {
   const method = req.method || 'GET';
 
   try {
-    const store = await getStore();
-
     if (method === 'GET' && url.pathname === '/api/health') {
+      const ready = await ensureSeedUsers().catch(() => false);
       sendJson(res, 200, {
         ok: true,
-        database: SUPABASE_URL && SUPABASE_KEY ? `supabase+${store.kind}` : store.kind,
+        database: 'supabase',
+        tablesReady: ready,
         aiConfigured: Boolean(GEMINI_API_KEY),
         aiModel: GEMINI_MODEL,
       });
@@ -631,7 +729,7 @@ export async function handleRequest(req, res) {
     }
 
     if (method === 'GET' && url.pathname === '/api/auth/me') {
-      const active = getSessionUser(req, store);
+      const active = await getSessionUser(req);
       sendJson(res, 200, { user: active ? toSafeUser(active.user) : null });
       return;
     }
@@ -660,7 +758,7 @@ export async function handleRequest(req, res) {
         return;
       }
 
-      if (store.findUserByRoleUsername(role, username)) {
+      if (await supabaseStore.findUserByRoleUsername(role, username)) {
         sendJson(res, 409, { error: 'That username is already registered in this portal.' });
         return;
       }
@@ -691,18 +789,17 @@ export async function handleRequest(req, res) {
         recovery_code_hash: sha256(recoveryCode),
         failed_attempts: 0,
         locked_until: 0,
-        created_at: Date.now(),
+        created_at: new Date().toISOString(),
       };
 
-      store.insertUser(newUser);
-      void syncUserToSupabase(newUser);
-
+      const saved = await supabaseStore.insertUser(newUser);
       if (accountStatus === 'ACTIVE') {
-        createSessionCookie(res, newUser);
+        const tokenHash = createSessionCookie(res, saved);
+        void supabaseStore.saveAuthSession(tokenHash, saved);
       }
 
       sendJson(res, 201, {
-        user: toSafeUser(newUser),
+        user: toSafeUser(saved),
         pendingApproval: accountStatus === 'PENDING',
         recoveryCode,
       });
@@ -715,20 +812,20 @@ export async function handleRequest(req, res) {
       const username = String(body.username || '').trim().toLowerCase();
       const password = String(body.password || '');
 
-      const row = store.findUserByRoleUsername(role, username);
+      const row = await supabaseStore.findUserByRoleUsername(role, username);
       if (!row) {
         sendJson(res, 401, { error: 'Invalid username or password for this role portal.' });
         return;
       }
-      if (row.locked_until > Date.now()) {
-        const secsLeft = Math.ceil((row.locked_until - Date.now()) / 1000);
+      if (Number(row.locked_until || 0) > Date.now()) {
+        const secsLeft = Math.ceil((Number(row.locked_until) - Date.now()) / 1000);
         sendJson(res, 429, { error: `Too many failed attempts. Try again in ${secsLeft}s.` });
         return;
       }
       if (!verifyPassword(password, row.password_hash)) {
         const fails = Number(row.failed_attempts || 0) + 1;
         const lockUntil = fails >= 5 ? Date.now() + 60_000 : 0;
-        store.updateUserFields(row.id, {
+        await supabaseStore.updateUserFields(row.id, {
           failed_attempts: fails >= 5 ? 0 : fails,
           locked_until: lockUntil,
         });
@@ -742,13 +839,18 @@ export async function handleRequest(req, res) {
         return;
       }
 
-      store.updateUserFields(row.id, { failed_attempts: 0, locked_until: 0 });
-      createSessionCookie(res, row);
+      await supabaseStore.updateUserFields(row.id, { failed_attempts: 0, locked_until: 0 });
+      const tokenHash = createSessionCookie(res, row);
+      void supabaseStore.saveAuthSession(tokenHash, row);
       sendJson(res, 200, { user: toSafeUser(row) });
       return;
     }
 
     if (method === 'POST' && url.pathname === '/api/auth/logout') {
+      const cookies = parseCookies(req);
+      if (cookies.atoai_session) {
+        void supabaseStore.deleteAuthSession(sha256(cookies.atoai_session));
+      }
       clearSessionCookie(res);
       sendJson(res, 200, { ok: true });
       return;
@@ -765,12 +867,12 @@ export async function handleRequest(req, res) {
         sendJson(res, 400, { error: 'New password must be at least 6 characters.' });
         return;
       }
-      const row = store.findUserByRoleUsername(role, username);
+      const row = await supabaseStore.findUserByRoleUsername(role, username);
       if (!row || row.recovery_code_hash !== sha256(recoveryCode)) {
         sendJson(res, 403, { error: 'Invalid username, role, or recovery code.' });
         return;
       }
-      store.updateUserFields(row.id, {
+      await supabaseStore.updateUserFields(row.id, {
         password_hash: hashPassword(newPassword),
         failed_attempts: 0,
         locked_until: 0,
@@ -780,7 +882,7 @@ export async function handleRequest(req, res) {
     }
 
     if (method === 'POST' && url.pathname === '/api/auth/change-password') {
-      const active = getSessionUser(req, store);
+      const active = await getSessionUser(req);
       if (!active) {
         sendJson(res, 401, { error: 'Authentication required.' });
         return;
@@ -794,7 +896,7 @@ export async function handleRequest(req, res) {
         sendJson(res, 400, { error: 'New password must be at least 6 characters.' });
         return;
       }
-      store.updateUserFields(active.user.id, {
+      await supabaseStore.updateUserFields(active.user.id, {
         password_hash: hashPassword(String(body.newPassword)),
       });
       sendJson(res, 200, { ok: true });
@@ -802,24 +904,24 @@ export async function handleRequest(req, res) {
     }
 
     if (method === 'GET' && url.pathname === '/api/faculty/pending') {
-      const active = getSessionUser(req, store);
+      const active = await getSessionUser(req);
       if (!active || active.user.role !== 'FACULTY') {
         sendJson(res, 403, { error: 'Faculty access required.' });
         return;
       }
-      const pending = store.listPendingFaculty().map(toSafeUser);
+      const pending = (await supabaseStore.listPendingFaculty()).map(toSafeUser);
       sendJson(res, 200, { pending });
       return;
     }
 
     if (method === 'POST' && url.pathname === '/api/faculty/approve') {
-      const active = getSessionUser(req, store);
+      const active = await getSessionUser(req);
       if (!active || active.user.role !== 'FACULTY') {
         sendJson(res, 403, { error: 'Faculty access required.' });
         return;
       }
       const body = await readBody(req);
-      store.approveFaculty(String(body.userId || ''));
+      await supabaseStore.approveFaculty(String(body.userId || ''));
       sendJson(res, 200, { ok: true });
       return;
     }
@@ -827,16 +929,15 @@ export async function handleRequest(req, res) {
     if (method === 'POST' && url.pathname === '/api/sandbox/python') {
       const body = await readBody(req);
       const result = await runPythonSandbox(String(body.code || ''), String(body.stdin || ''));
-      const active = getSessionUser(req, store);
+      const active = await getSessionUser(req);
       if (active) {
-        store.saveSubmission({
+        void supabaseStore.saveSubmission({
           id: crypto.randomUUID(),
           user_id: active.user.id,
           language: 'python',
           code: String(body.code || ''),
           output: result.ok ? result.stdout : result.stderr,
           passed: result.ok,
-          created_at: Date.now(),
         });
       }
       sendJson(res, 200, result);
@@ -845,17 +946,16 @@ export async function handleRequest(req, res) {
 
     if (method === 'POST' && url.pathname === '/api/sandbox/sql') {
       const body = await readBody(req);
-      const result = await runSqlSandbox(String(body.sql || ''));
-      const active = getSessionUser(req, store);
+      const result = runSqlSandbox(String(body.sql || ''));
+      const active = await getSessionUser(req);
       if (active) {
-        store.saveSubmission({
+        void supabaseStore.saveSubmission({
           id: crypto.randomUUID(),
           user_id: active.user.id,
           language: 'sql',
           code: String(body.sql || ''),
           output: JSON.stringify(result).slice(0, 2000),
           passed: result.ok,
-          created_at: Date.now(),
         });
       }
       sendJson(res, 200, result);
@@ -863,13 +963,14 @@ export async function handleRequest(req, res) {
     }
 
     if (method === 'GET' && url.pathname === '/api/state') {
-      sendJson(res, 200, { data: store.getKv('db_blob') });
+      const blob = await supabaseStore.getKv('db_blob').catch(() => null);
+      sendJson(res, 200, { data: blob });
       return;
     }
 
     if (method === 'PUT' && url.pathname === '/api/state') {
       const body = await readBody(req);
-      store.setKv('db_blob', body.data || {});
+      await supabaseStore.setKv('db_blob', body.data || {}).catch(() => {});
       sendJson(res, 200, { ok: true });
       return;
     }
