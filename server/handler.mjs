@@ -312,6 +312,329 @@ const supabaseStore = {
       body: JSON.stringify({ k, v, updated_at: Date.now() }),
     });
   },
+  async upsertTable(table, onConflict, rows) {
+    if (!Array.isArray(rows) || rows.length === 0) return;
+    await sbFetch(`/${table}?on_conflict=${encodeURIComponent(onConflict)}`, {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates' },
+      body: JSON.stringify(rows),
+    });
+  },
+  async syncAllPlatformTables(data) {
+    if (!data || typeof data !== 'object') return;
+    const tasks = [];
+
+    if (Array.isArray(data.courses) && data.courses.length > 0) {
+      tasks.push(
+        this.upsertTable(
+          'courses',
+          'id',
+          data.courses.map((c) => ({
+            id: String(c.id),
+            class_code: String(c.classCode || ''),
+            title: String(c.title || ''),
+            description: String(c.description || ''),
+            subject: String(c.subject || ''),
+            academic_level: String(c.academicLevel || 'SCHOOL'),
+            faculty_id: String(c.facultyId || 'faculty_admin'),
+            faculty_name: String(c.facultyName || 'Faculty Admin'),
+            published: c.published !== false,
+            require_all_lessons: c.requireAllLessons !== false,
+            require_assignments: Boolean(c.requireAssignments),
+            min_quiz_score: Number(c.minQuizScore || 60),
+            require_final_exam: Boolean(c.requireFinalExam),
+            unit_count: Number(c.unitCount || 0),
+            lesson_count: Number(c.lessonCount || 0),
+            enrolled_count: Number(c.enrolledCount || 0),
+            created_at: Number(c.createdAt?.seconds || 0),
+          }))
+        )
+      );
+    }
+
+    if (Array.isArray(data.units) && data.units.length > 0) {
+      tasks.push(
+        this.upsertTable(
+          'course_units',
+          'id',
+          data.units.map((u) => ({
+            id: String(u.id),
+            course_id: String(u.courseId || ''),
+            faculty_id: String(u.facultyId || 'faculty_admin'),
+            published: u.published !== false,
+            title: String(u.title || ''),
+            description: String(u.description || ''),
+            order_index: Number(u.orderIndex || 0),
+          }))
+        )
+      );
+    }
+
+    if (Array.isArray(data.lessons) && data.lessons.length > 0) {
+      tasks.push(
+        this.upsertTable(
+          'lessons',
+          'id',
+          data.lessons.map((l) => ({
+            id: String(l.id),
+            course_id: String(l.courseId || ''),
+            unit_id: String(l.unitId || ''),
+            faculty_id: String(l.facultyId || 'faculty_admin'),
+            published: l.published !== false,
+            title: String(l.title || ''),
+            summary: String(l.summary || ''),
+            content: String(l.content || ''),
+            simple_analogies: String(l.simpleAnalogies || ''),
+            code_snippet: String(l.codeSnippet || ''),
+            activity_prompt: String(l.activityPrompt || ''),
+            quiz_question: String(l.quizQuestion || ''),
+            quiz_options: Array.isArray(l.quizOptions) ? l.quizOptions : [],
+            quiz_correct_index: Number(l.quizCorrectIndex || 0),
+            duration_minutes: Number(l.durationMinutes || 40),
+            order_index: Number(l.orderIndex || 0),
+          }))
+        )
+      );
+    }
+
+    if (Array.isArray(data.enrollments) && data.enrollments.length > 0) {
+      tasks.push(
+        this.upsertTable(
+          'enrollments',
+          'id',
+          data.enrollments.map((e) => ({
+            id: String(e.id),
+            course_id: String(e.courseId || ''),
+            course_title: String(e.courseTitle || ''),
+            course_subject: String(e.courseSubject || ''),
+            academic_level: String(e.academicLevel || 'SCHOOL'),
+            faculty_id: String(e.facultyId || 'faculty_admin'),
+            faculty_name: String(e.facultyName || 'Faculty Admin'),
+            student_id: String(e.studentId || ''),
+            student_name: String(e.studentName || ''),
+            progress_percent: Number(e.progressPercent || 0),
+            average_quiz_score: Number(e.averageQuizScore || 0),
+            completed_lesson_ids: Array.isArray(e.completedLessonIds) ? e.completedLessonIds : [],
+            completed_activity_ids: Array.isArray(e.completedActivityIds) ? e.completedActivityIds : [],
+            quiz_scores: e.quizScores || {},
+            course_completed: Boolean(e.courseCompleted),
+            updated_at: new Date().toISOString(),
+          }))
+        )
+      );
+    }
+
+    if (Array.isArray(data.assignments) && data.assignments.length > 0) {
+      tasks.push(
+        this.upsertTable(
+          'assignments',
+          'id',
+          data.assignments.map((a) => ({
+            id: String(a.id),
+            course_id: String(a.courseId || ''),
+            course_title: String(a.courseTitle || ''),
+            faculty_id: String(a.facultyId || 'faculty_admin'),
+            published: a.published !== false,
+            title: String(a.title || ''),
+            description: String(a.description || ''),
+            instructions: String(a.instructions || ''),
+            due_date_millis: Number(a.dueDateMillis || 0),
+            max_marks: Number(a.maxMarks || 100),
+            allowed_file_types: String(a.allowedFileTypes || 'PDF, TXT, PY'),
+          }))
+        )
+      );
+    }
+
+    if (Array.isArray(data.submissions) && data.submissions.length > 0) {
+      tasks.push(
+        this.upsertTable(
+          'assignment_submissions',
+          'id',
+          data.submissions.map((s) => ({
+            id: String(s.id),
+            assignment_id: String(s.assignmentId || ''),
+            assignment_title: String(s.assignmentTitle || ''),
+            course_id: String(s.courseId || ''),
+            faculty_id: String(s.facultyId || 'faculty_admin'),
+            student_id: String(s.studentId || ''),
+            student_name: String(s.studentName || ''),
+            answer_text: String(s.answerText || ''),
+            attachment_name: String(s.attachmentName || ''),
+            marks: Number(s.marks || 0),
+            max_marks: Number(s.maxMarks || 100),
+            feedback: String(s.feedback || ''),
+            status: String(s.status || 'SUBMITTED'),
+            submitted_at: new Date().toISOString(),
+          }))
+        )
+      );
+    }
+
+    if (Array.isArray(data.exams) && data.exams.length > 0) {
+      tasks.push(
+        this.upsertTable(
+          'exams',
+          'id',
+          data.exams.map((ex) => ({
+            id: String(ex.id),
+            course_id: String(ex.courseId || ''),
+            course_title: String(ex.courseTitle || ''),
+            target_level: String(ex.targetLevel || 'ALL'),
+            faculty_id: String(ex.facultyId || 'faculty_admin'),
+            faculty_name: String(ex.facultyName || 'Faculty Admin'),
+            title: String(ex.title || ''),
+            description: String(ex.description || ''),
+            instructions: String(ex.instructions || ''),
+            access_token: String(ex.accessToken || ''),
+            status: String(ex.status || 'LIVE'),
+            start_time_millis: Number(ex.startTimeMillis || 0),
+            end_time_millis: Number(ex.endTimeMillis || 0),
+            duration_minutes: Number(ex.durationMinutes || 15),
+            total_marks: Number(ex.totalMarks || 15),
+            passing_marks: Number(ex.passingMarks || 9),
+            max_attempts: Number(ex.maxAttempts || 3),
+            results_published: ex.resultsPublished !== false,
+            questions: Array.isArray(ex.questions) ? ex.questions : [],
+          }))
+        )
+      );
+    }
+
+    if (data.answerKeys && typeof data.answerKeys === 'object') {
+      const keyRows = Object.values(data.answerKeys).map((ak) => ({
+        id: String(ak.id || ak.examId),
+        exam_id: String(ak.examId || ak.id),
+        faculty_id: String(ak.facultyId || 'faculty_admin'),
+        answers: ak.answers || {},
+      }));
+      if (keyRows.length > 0) tasks.push(this.upsertTable('exam_answer_keys', 'id', keyRows));
+    }
+
+    if (Array.isArray(data.attempts) && data.attempts.length > 0) {
+      tasks.push(
+        this.upsertTable(
+          'exam_attempts',
+          'id',
+          data.attempts.map((at) => ({
+            id: String(at.id),
+            exam_id: String(at.examId || ''),
+            exam_title: String(at.examTitle || ''),
+            course_id: String(at.courseId || ''),
+            student_id: String(at.studentId || ''),
+            student_name: String(at.studentName || ''),
+            attempt_number: Number(at.attemptNumber || 1),
+            status: String(at.status || 'IN_PROGRESS'),
+            started_at_millis: Number(at.startedAtMillis || 0),
+            expires_at_millis: Number(at.expiresAtMillis || 0),
+            submitted_at_millis: Number(at.submittedAtMillis || 0),
+            answers: at.answers || {},
+            question_scores: at.questionScores || {},
+            score: Number(at.score || 0),
+            total_marks: Number(at.totalMarks || 0),
+            passed: Boolean(at.passed),
+          }))
+        )
+      );
+    }
+
+    if (Array.isArray(data.announcements) && data.announcements.length > 0) {
+      tasks.push(
+        this.upsertTable(
+          'announcements',
+          'id',
+          data.announcements.map((an) => ({
+            id: String(an.id),
+            course_id: String(an.courseId || ''),
+            course_title: String(an.courseTitle || ''),
+            target_level: String(an.targetLevel || 'ALL'),
+            faculty_id: String(an.facultyId || 'faculty_admin'),
+            faculty_name: String(an.facultyName || 'Faculty Admin'),
+            published: an.published !== false,
+            title: String(an.title || ''),
+            body: String(an.body || ''),
+            created_at: new Date().toISOString(),
+          }))
+        )
+      );
+    }
+
+    if (Array.isArray(data.certificates) && data.certificates.length > 0) {
+      tasks.push(
+        this.upsertTable(
+          'certificates',
+          'id',
+          data.certificates.map((cert) => ({
+            id: String(cert.id),
+            course_id: String(cert.courseId || ''),
+            course_title: String(cert.courseTitle || ''),
+            student_id: String(cert.studentId || ''),
+            student_name: String(cert.studentName || ''),
+            faculty_name: String(cert.facultyName || 'Faculty Admin'),
+            academic_level: String(cert.academicLevel || 'SCHOOL'),
+            verification_token: String(cert.verificationToken || ''),
+            status: String(cert.status || 'ISSUED'),
+            issued_at_millis: Number(cert.issuedAtMillis || 0),
+          }))
+        )
+      );
+    }
+
+    if (Array.isArray(data.notifications) && data.notifications.length > 0) {
+      tasks.push(
+        this.upsertTable(
+          'notifications',
+          'id',
+          data.notifications.map((n) => ({
+            id: String(n.id),
+            user_id: String(n.userId || ''),
+            title: String(n.title || ''),
+            body: String(n.body || ''),
+            type: String(n.type || 'INFO'),
+            read: Boolean(n.read),
+            created_at: new Date().toISOString(),
+          }))
+        )
+      );
+    }
+
+    if (Array.isArray(data.documents) && data.documents.length > 0) {
+      tasks.push(
+        this.upsertTable(
+          'user_documents',
+          'id',
+          data.documents.map((doc) => ({
+            id: String(doc.id),
+            user_id: String(doc.userId || ''),
+            title: String(doc.title || ''),
+            file_type: String(doc.fileType || 'txt'),
+            text_preview: String(doc.textPreview || ''),
+            chunks: Array.isArray(doc.chunks) ? doc.chunks : [],
+          }))
+        )
+      );
+    }
+
+    if (Array.isArray(data.conversations) && data.conversations.length > 0) {
+      const msgMap = data.messages || {};
+      tasks.push(
+        this.upsertTable(
+          'ai_conversations',
+          'id',
+          data.conversations.map((conv) => ({
+            id: String(conv.id),
+            user_id: String(conv.userId || ''),
+            title: String(conv.title || ''),
+            role: String(conv.role || 'SCHOOL_STUDENT'),
+            document_id: conv.documentId ? String(conv.documentId) : null,
+            messages: Array.isArray(msgMap[conv.id]) ? msgMap[conv.id] : [],
+          }))
+        )
+      );
+    }
+
+    await Promise.allSettled(tasks);
+  },
   async saveSubmission(sub) {
     await sbFetch('/coding_submissions', {
       method: 'POST',
@@ -375,7 +698,7 @@ async function readBody(req) {
   const chunks = [];
   for await (const chunk of req) {
     chunks.push(chunk);
-    if (Buffer.concat(chunks).length > 1_000_000) throw new Error('Payload too large');
+    if (Buffer.concat(chunks).length > 4_000_000) throw new Error('Payload too large');
   }
   const text = Buffer.concat(chunks).toString('utf8').trim();
   return text ? JSON.parse(text) : {};
@@ -970,7 +1293,11 @@ export async function handleRequest(req, res) {
 
     if (method === 'PUT' && url.pathname === '/api/state') {
       const body = await readBody(req);
-      await supabaseStore.setKv('db_blob', body.data || {}).catch(() => {});
+      const data = body.data || {};
+      await Promise.allSettled([
+        supabaseStore.setKv('db_blob', data),
+        supabaseStore.syncAllPlatformTables(data),
+      ]);
       sendJson(res, 200, { ok: true });
       return;
     }

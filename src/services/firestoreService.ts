@@ -204,6 +204,8 @@ export async function hydrateFromBackend(): Promise<void> {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
         if (changed) scheduleBackendSync(cleaned);
         notifyAll();
+      } else {
+        scheduleBackendSync(readDb());
       }
     }
     if (meRes.ok) {

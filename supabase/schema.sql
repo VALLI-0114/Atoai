@@ -1,6 +1,7 @@
 -- ============================================================================
--- A to AI — Supabase PostgreSQL Database Schema (No Email Auth)
--- Compatible with PostgreSQL 15+ / Supabase SQL Editor
+-- A to AI — Complete Supabase PostgreSQL Database Schema (No Email Auth)
+-- Run this in Supabase SQL Editor:
+-- https://supabase.com/dashboard/project/lxugvwblwnlwvxzzcdey/sql/new
 -- ============================================================================
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
@@ -13,23 +14,19 @@ CREATE TABLE IF NOT EXISTS public.users (
   password_hash TEXT NOT NULL,
   full_name TEXT NOT NULL,
   account_status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (account_status IN ('ACTIVE', 'PENDING', 'LOCKED')),
-  -- School Student Profile Fields
   school_name TEXT DEFAULT '',
   class_grade TEXT DEFAULT '',
   student_roll_no TEXT DEFAULT '',
   preferred_language TEXT DEFAULT 'Telugu',
-  -- University Student Profile Fields
   university_name TEXT DEFAULT '',
   registration_no TEXT DEFAULT '',
   department TEXT DEFAULT '',
   degree_course TEXT DEFAULT '',
   academic_year TEXT DEFAULT '',
   semester TEXT DEFAULT '',
-  -- Faculty Profile Fields
   faculty_id TEXT DEFAULT '',
   designation TEXT DEFAULT '',
   specialization TEXT DEFAULT '',
-  -- Security & Non-Email Recovery
   recovery_code_hash TEXT NOT NULL DEFAULT '',
   failed_attempts INTEGER NOT NULL DEFAULT 0,
   locked_until BIGINT NOT NULL DEFAULT 0,
@@ -37,7 +34,7 @@ CREATE TABLE IF NOT EXISTS public.users (
   UNIQUE (role, username)
 );
 
--- 2. Server-Side HTTP-Only Cookie Sessions
+-- 2. HTTP-Only Cookie Sessions
 CREATE TABLE IF NOT EXISTS public.auth_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   token_hash TEXT UNIQUE NOT NULL,
@@ -47,40 +44,43 @@ CREATE TABLE IF NOT EXISTS public.auth_sessions (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 3. Courses (School + University + Faculty Authored)
+-- 3. Courses, Units & Lessons
 CREATE TABLE IF NOT EXISTS public.courses (
   id TEXT PRIMARY KEY,
-  class_code TEXT UNIQUE NOT NULL,
+  class_code TEXT NOT NULL,
   title TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
   subject TEXT NOT NULL DEFAULT '',
   academic_level TEXT NOT NULL CHECK (academic_level IN ('SCHOOL', 'UNIVERSITY', 'ALL')),
-  faculty_id UUID REFERENCES public.users(id),
+  faculty_id TEXT NOT NULL DEFAULT 'faculty_admin',
   faculty_name TEXT NOT NULL DEFAULT 'Faculty Admin',
   published BOOLEAN NOT NULL DEFAULT TRUE,
   require_all_lessons BOOLEAN NOT NULL DEFAULT TRUE,
   require_assignments BOOLEAN NOT NULL DEFAULT FALSE,
   min_quiz_score INTEGER NOT NULL DEFAULT 60,
   require_final_exam BOOLEAN NOT NULL DEFAULT FALSE,
-  created_at BIGINT NOT NULL
+  unit_count INTEGER NOT NULL DEFAULT 0,
+  lesson_count INTEGER NOT NULL DEFAULT 0,
+  enrolled_count INTEGER NOT NULL DEFAULT 0,
+  created_at BIGINT NOT NULL DEFAULT 0
 );
 
--- 4. Units & Sessions (10 x 2-hour sessions for AI Fundamentals)
 CREATE TABLE IF NOT EXISTS public.course_units (
   id TEXT PRIMARY KEY,
-  course_id TEXT NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+  course_id TEXT NOT NULL,
+  faculty_id TEXT NOT NULL DEFAULT 'faculty_admin',
+  published BOOLEAN NOT NULL DEFAULT TRUE,
   title TEXT NOT NULL,
   description TEXT DEFAULT '',
-  order_index INTEGER NOT NULL DEFAULT 1,
-  planned_hours NUMERIC(4,1) NOT NULL DEFAULT 4.0
+  order_index INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS public.lessons (
   id TEXT PRIMARY KEY,
-  course_id TEXT NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
-  unit_id TEXT NOT NULL REFERENCES public.course_units(id) ON DELETE CASCADE,
-  session_number INTEGER NOT NULL DEFAULT 1,
-  planned_minutes INTEGER NOT NULL DEFAULT 60,
+  course_id TEXT NOT NULL,
+  unit_id TEXT NOT NULL,
+  faculty_id TEXT NOT NULL DEFAULT 'faculty_admin',
+  published BOOLEAN NOT NULL DEFAULT TRUE,
   title TEXT NOT NULL,
   summary TEXT DEFAULT '',
   content TEXT NOT NULL DEFAULT '',
@@ -90,85 +90,103 @@ CREATE TABLE IF NOT EXISTS public.lessons (
   quiz_question TEXT DEFAULT '',
   quiz_options JSONB NOT NULL DEFAULT '[]'::jsonb,
   quiz_correct_index INTEGER NOT NULL DEFAULT 0,
-  order_index INTEGER NOT NULL DEFAULT 1
+  duration_minutes INTEGER NOT NULL DEFAULT 40,
+  order_index INTEGER NOT NULL DEFAULT 0
 );
 
--- 5. Enrollments & Progress History
+-- 4. Enrollments & Student Progress / Quiz Marks
 CREATE TABLE IF NOT EXISTS public.enrollments (
   id TEXT PRIMARY KEY,
-  course_id TEXT NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+  course_id TEXT NOT NULL,
   course_title TEXT NOT NULL,
-  student_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  course_subject TEXT DEFAULT '',
+  academic_level TEXT DEFAULT 'SCHOOL',
+  faculty_id TEXT DEFAULT 'faculty_admin',
+  faculty_name TEXT DEFAULT 'Faculty Admin',
+  student_id TEXT NOT NULL,
   student_name TEXT NOT NULL,
   progress_percent INTEGER NOT NULL DEFAULT 0,
+  average_quiz_score INTEGER NOT NULL DEFAULT 0,
   completed_lesson_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
   completed_activity_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
   quiz_scores JSONB NOT NULL DEFAULT '{}'::jsonb,
-  last_lesson_id TEXT DEFAULT '',
   course_completed BOOLEAN NOT NULL DEFAULT FALSE,
-  enrolled_at BIGINT NOT NULL,
-  completed_at BIGINT DEFAULT 0,
-  UNIQUE (course_id, student_id)
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 6. Assignments & Practical File Submissions
+-- 5. Assignments & Student Submissions / Marks
 CREATE TABLE IF NOT EXISTS public.assignments (
   id TEXT PRIMARY KEY,
   course_id TEXT NOT NULL,
   course_title TEXT NOT NULL,
-  faculty_id UUID REFERENCES public.users(id),
+  faculty_id TEXT NOT NULL DEFAULT 'faculty_admin',
+  published BOOLEAN NOT NULL DEFAULT TRUE,
   title TEXT NOT NULL,
+  description TEXT DEFAULT '',
   instructions TEXT DEFAULT '',
-  due_date_millis BIGINT NOT NULL,
-  max_marks INTEGER NOT NULL DEFAULT 25,
-  created_at BIGINT NOT NULL
+  due_date_millis BIGINT NOT NULL DEFAULT 0,
+  max_marks INTEGER NOT NULL DEFAULT 100,
+  allowed_file_types TEXT DEFAULT 'PDF, TXT, PY'
 );
 
 CREATE TABLE IF NOT EXISTS public.assignment_submissions (
   id TEXT PRIMARY KEY,
-  assignment_id TEXT NOT NULL REFERENCES public.assignments(id) ON DELETE CASCADE,
+  assignment_id TEXT NOT NULL,
+  assignment_title TEXT DEFAULT '',
   course_id TEXT NOT NULL,
-  student_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  faculty_id TEXT DEFAULT 'faculty_admin',
+  student_id TEXT NOT NULL,
   student_name TEXT NOT NULL,
-  text_submission TEXT DEFAULT '',
+  answer_text TEXT DEFAULT '',
   attachment_name TEXT DEFAULT '',
-  marks_obtained INTEGER,
+  marks INTEGER NOT NULL DEFAULT 0,
+  max_marks INTEGER NOT NULL DEFAULT 100,
   feedback TEXT DEFAULT '',
   status TEXT NOT NULL DEFAULT 'SUBMITTED',
-  submitted_at BIGINT NOT NULL
+  submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 7. QR-Gated Timed Examinations & Attempts
+-- 6. QR-Gated Timed Exams, Answer Keys & Student Attempts / Marks
 CREATE TABLE IF NOT EXISTS public.exams (
   id TEXT PRIMARY KEY,
   course_id TEXT NOT NULL,
   course_title TEXT NOT NULL,
   target_level TEXT NOT NULL DEFAULT 'ALL',
-  faculty_id UUID REFERENCES public.users(id),
+  faculty_id TEXT NOT NULL DEFAULT 'faculty_admin',
+  faculty_name TEXT DEFAULT 'Faculty Admin',
   title TEXT NOT NULL,
   description TEXT DEFAULT '',
   instructions TEXT DEFAULT '',
   access_token TEXT UNIQUE NOT NULL,
   status TEXT NOT NULL DEFAULT 'LIVE',
+  start_time_millis BIGINT NOT NULL DEFAULT 0,
+  end_time_millis BIGINT NOT NULL DEFAULT 0,
   duration_minutes INTEGER NOT NULL DEFAULT 15,
   total_marks INTEGER NOT NULL DEFAULT 15,
   passing_marks INTEGER NOT NULL DEFAULT 9,
   max_attempts INTEGER NOT NULL DEFAULT 3,
-  questions JSONB NOT NULL DEFAULT '[]'::jsonb,
-  created_at BIGINT NOT NULL
+  results_published BOOLEAN NOT NULL DEFAULT TRUE,
+  questions JSONB NOT NULL DEFAULT '[]'::jsonb
+);
+
+CREATE TABLE IF NOT EXISTS public.exam_answer_keys (
+  id TEXT PRIMARY KEY,
+  exam_id TEXT NOT NULL,
+  faculty_id TEXT NOT NULL DEFAULT 'faculty_admin',
+  answers JSONB NOT NULL DEFAULT '{}'::jsonb
 );
 
 CREATE TABLE IF NOT EXISTS public.exam_attempts (
   id TEXT PRIMARY KEY,
-  exam_id TEXT NOT NULL REFERENCES public.exams(id) ON DELETE CASCADE,
+  exam_id TEXT NOT NULL,
   exam_title TEXT NOT NULL,
   course_id TEXT NOT NULL,
-  student_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  student_id TEXT NOT NULL,
   student_name TEXT NOT NULL,
   attempt_number INTEGER NOT NULL DEFAULT 1,
   status TEXT NOT NULL DEFAULT 'IN_PROGRESS',
-  started_at_millis BIGINT NOT NULL,
-  expires_at_millis BIGINT NOT NULL,
+  started_at_millis BIGINT NOT NULL DEFAULT 0,
+  expires_at_millis BIGINT NOT NULL DEFAULT 0,
   submitted_at_millis BIGINT NOT NULL DEFAULT 0,
   answers JSONB NOT NULL DEFAULT '{}'::jsonb,
   question_scores JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -177,13 +195,13 @@ CREATE TABLE IF NOT EXISTS public.exam_attempts (
   passed BOOLEAN NOT NULL DEFAULT FALSE
 );
 
--- 8. Announcements & Platform Sync Store
+-- 7. Announcements, Notifications & Certificates
 CREATE TABLE IF NOT EXISTS public.announcements (
   id TEXT PRIMARY KEY,
   course_id TEXT NOT NULL,
   course_title TEXT DEFAULT '',
   target_level TEXT NOT NULL DEFAULT 'ALL',
-  faculty_id UUID REFERENCES public.users(id),
+  faculty_id TEXT DEFAULT 'faculty_admin',
   faculty_name TEXT NOT NULL DEFAULT 'Faculty Admin',
   published BOOLEAN NOT NULL DEFAULT TRUE,
   title TEXT NOT NULL,
@@ -191,30 +209,61 @@ CREATE TABLE IF NOT EXISTS public.announcements (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS public.app_kv (
-  k TEXT PRIMARY KEY,
-  v JSONB NOT NULL DEFAULT '{}'::jsonb,
-  updated_at BIGINT NOT NULL
-);
-
--- 9. Certificates & Sandbox Coding Submissions
 CREATE TABLE IF NOT EXISTS public.certificates (
   id TEXT PRIMARY KEY,
   course_id TEXT NOT NULL,
   course_title TEXT NOT NULL,
-  student_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  student_id TEXT NOT NULL,
   student_name TEXT NOT NULL,
+  faculty_name TEXT DEFAULT 'Faculty Admin',
+  academic_level TEXT DEFAULT 'SCHOOL',
   verification_token TEXT UNIQUE NOT NULL,
   status TEXT NOT NULL DEFAULT 'ISSUED',
-  issued_at BIGINT NOT NULL
+  issued_at_millis BIGINT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS public.notifications (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  type TEXT DEFAULT 'INFO',
+  read BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 8. Ask A to AI Conversations, Study Documents & Code/SQL Sandbox Logs
+CREATE TABLE IF NOT EXISTS public.user_documents (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  file_type TEXT DEFAULT 'txt',
+  text_preview TEXT DEFAULT '',
+  chunks JSONB NOT NULL DEFAULT '[]'::jsonb
+);
+
+CREATE TABLE IF NOT EXISTS public.ai_conversations (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  role TEXT NOT NULL,
+  document_id TEXT,
+  messages JSONB NOT NULL DEFAULT '[]'::jsonb
 );
 
 CREATE TABLE IF NOT EXISTS public.coding_submissions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL,
   language TEXT NOT NULL CHECK (language IN ('python', 'sql')),
   code TEXT NOT NULL,
   output TEXT NOT NULL DEFAULT '',
   passed BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 9. Fast Full-State Sync Store
+CREATE TABLE IF NOT EXISTS public.app_kv (
+  k TEXT PRIMARY KEY,
+  v JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at BIGINT NOT NULL
 );
