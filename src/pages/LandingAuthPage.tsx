@@ -156,7 +156,7 @@ export function LandingAuthPage({
   const openLoginForRole = (role?: UserRole) => {
     if (role) {
       setSelectedRole(role);
-      if (role === 'SCHOOL_STUDENT') setAuthMode('login');
+      setAuthMode(role === 'SCHOOL_STUDENT' ? 'login' : 'register');
     }
     setLocalError(null);
     setStatusNotice(null);
@@ -475,9 +475,7 @@ export function LandingAuthPage({
                   type="button"
                   onClick={() => {
                     setSelectedRole(opt.role);
-                    if (opt.role === 'SCHOOL_STUDENT' && authMode === 'register') {
-                      setAuthMode('login');
-                    }
+                    setAuthMode(opt.role === 'SCHOOL_STUDENT' ? 'login' : 'register');
                     setLocalError(null);
                     setStatusNotice(null);
                     onClearError();
@@ -540,7 +538,7 @@ export function LandingAuthPage({
                 <h1 className="text-2xl font-extrabold text-[#1D2D35]">{current.title}</h1>
               </div>
 
-              {/* Mode Switcher: Create Account disabled for School Students (pre-provisioned by school) */}
+              {/* Mode Switcher: School Students Sign In only; Intermediate–Researchers show Create Account first */}
               <div className="flex gap-1.5 p-1 rounded-2xl bg-[#F5F6F8] border border-[#E5E7EB]">
                 {(
                   (selectedRole === 'SCHOOL_STUDENT'
@@ -549,8 +547,8 @@ export function LandingAuthPage({
                         { id: 'recover', label: 'Recover Password' },
                       ]
                     : [
-                        { id: 'login', label: 'Sign In' },
                         { id: 'register', label: 'Create Account' },
+                        { id: 'login', label: 'Sign In' },
                         { id: 'recover', label: 'Recover Password' },
                       ]) as { id: 'login' | 'register' | 'recover'; label: string }[]
                 ).map((m) => (
