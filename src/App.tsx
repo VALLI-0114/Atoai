@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Award,
   BookOpen,
+  Building2,
   ClipboardList,
   Code2,
   Home,
@@ -20,6 +21,7 @@ import { CertificatesPage } from './pages/CertificatesPage';
 import { CoursesPage } from './pages/CoursesPage';
 import { DashboardPage, type NavTab } from './pages/DashboardPage';
 import { ExamFlowPage } from './pages/ExamFlowPage';
+import { FacultySchoolRosterPage } from './pages/FacultySchoolRosterPage';
 import { LandingAuthPage } from './pages/LandingAuthPage';
 import { PracticePlaygroundPage } from './pages/PracticePlaygroundPage';
 import { NotificationsPage, ProfilePage, ProgressPage } from './pages/ProgressAndProfilePages';
@@ -185,6 +187,9 @@ function WorkspaceShell({
     { id: 'assignments', label: 'Assignments', icon: <ClipboardList className="w-4 h-4" /> },
     { id: 'certificates', label: 'Certificates', icon: <Award className="w-4 h-4" /> },
     { id: 'progress', label: 'Progress', icon: <TrendingUp className="w-4 h-4" /> },
+    ...(isFaculty
+      ? [{ id: 'schools' as NavTab, label: 'School Roster', icon: <Building2 className="w-4 h-4" /> }]
+      : []),
     { id: 'profile', label: 'Profile', icon: <UserIcon className="w-4 h-4" /> },
   ];
 
@@ -501,6 +506,8 @@ function WorkspaceShell({
               certificates={certificates}
             />
           )}
+
+          {tab === 'schools' && isFaculty && <FacultySchoolRosterPage profile={profile} />}
 
           {tab === 'playground' && <PracticePlaygroundPage role={profile.role} />}
 

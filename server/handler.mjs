@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
-import { SCHOOLS, SCHOOL_STUDENTS } from '../shared/schoolRoster.mjs';
+import { SCHOOLS, SCHOOL_STUDENTS, getStudentsForSchool } from './schoolRosterPrivate.mjs';
 
 const ROOT = process.cwd();
 const IS_VERCEL = Boolean(process.env.VERCEL);
@@ -1428,6 +1428,22 @@ export async function handleRequest(req, res) {
       }
       const pending = (await supabaseStore.listPendingFaculty()).map(toSafeUser);
       sendJson(res, 200, { pending });
+      return;
+    }
+
+    if (method === 'GET' && url.pathname === '/api/faculty/school-roster') {
+      const active = await getSessionUser(req);
+      if (!active || active.user.role !== 'FACULTY') {
+        sendJson(res, 403, { error: 'Faculty access required to view school rosters and credentials.' });
+        return;
+      }
+      const filterCode = String(url.searchParams.get('schoolCode') || '').trim().toUpperCase();
+      const students = filterCode && filterCode !== 'ALL' ? getStudentsForSchool(filterCode) : SCHOOL_STUDENTS;
+      sendJson(res, 200, {
+        schools: SCHOOLS,
+        students,
+        totalStudents: SCHOOL_STUDENTS.length,
+      });
       return;
     }
 

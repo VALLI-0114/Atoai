@@ -24,5 +24,3 @@ export interface SchoolRosterStudent {
 }
 
 export declare const SCHOOLS: SchoolCatalogEntry[];
-export declare const SCHOOL_STUDENTS: SchoolRosterStudent[];
-export declare function getStudentsForSchool(schoolCode: string): SchoolRosterStudent[];

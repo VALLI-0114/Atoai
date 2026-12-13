@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
+  Building2,
   Code2,
   Megaphone,
   Plus,
@@ -44,6 +45,7 @@ export type NavTab =
   | 'assignments'
   | 'certificates'
   | 'progress'
+  | 'schools'
   | 'notifications'
   | 'profile';
 
@@ -412,6 +414,27 @@ export function DashboardPage({
               </div>
             </SoftCard>
           )}
+          <SoftCard className="bg-white border-[#FECDD3] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-sm font-extrabold text-[#1D2D35] flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-[#F28B82]" /> School Roster &amp; Credentials (4 Schools · 311 Students)
+              </div>
+              <p className="text-xs text-[#4B5563]">
+                View unique School Codes (<code className="font-mono font-bold">KGBV-BHP</code>,{' '}
+                <code className="font-mono font-bold">KGBV-NLM</code>,{' '}
+                <code className="font-mono font-bold">KGBV-STM</code>,{' '}
+                <code className="font-mono font-bold">KGBV-GTD</code>), student usernames, passwords, and export CSVs.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('schools')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2D3134] hover:bg-[#1D2D35] text-white text-xs font-bold shrink-0"
+            >
+              <Building2 className="w-4 h-4" /> Open School Roster
+            </button>
+          </SoftCard>
+
           {onSeedCurriculum && missingCuratedCount > 0 && (
             <SoftCard className="bg-[#FFF5F5] border-[#FECDD3] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="space-y-1">

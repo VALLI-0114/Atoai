@@ -5,9 +5,6 @@ import {
   Award,
   BookOpen,
   Building2,
-  Download,
-  Eye,
-  EyeOff,
   GraduationCap,
   KeyRound,
   Layers,
@@ -24,7 +21,7 @@ import {
   recoverAccountWithBackend,
   registerWithBackend,
 } from '../services/firestoreService';
-import { getStudentsForSchool, SCHOOLS } from '../../shared/schoolRoster.mjs';
+import { SCHOOLS } from '../../shared/schoolRoster.mjs';
 import type { UserRole } from '../types/models';
 
 const ROLE_OPTIONS: {
@@ -38,9 +35,9 @@ const ROLE_OPTIONS: {
   {
     role: 'SCHOOL_STUDENT',
     tabLabel: 'School Students',
-    badge: '4 Schools · 311 DB',
+    badge: 'School Code Login',
     title: 'School Students Portal',
-    demoUser: 'bhp01',
+    demoUser: 'assigned-id',
     icon: <BookOpen className="w-4 h-4" />,
   },
   {
@@ -116,10 +113,6 @@ export function LandingAuthPage({
 
   // Pre-provisioned School Student Login selector (4 schools with unique school codes)
   const [selectedSchoolCode, setSelectedSchoolCode] = useState<string>(SCHOOLS[0]?.schoolCode || 'KGBV-BHP');
-  const [selectedStudentUsername, setSelectedStudentUsername] = useState<string>('');
-  const [showCredentialsList, setShowCredentialsList] = useState(false);
-  const [credentialSearch, setCredentialSearch] = useState('');
-  const [credentialClassFilter, setCredentialClassFilter] = useState<'ALL' | '8th' | '9th'>('ALL');
 
   // Shared language & roll states for student registration portals
   const [regFullName, setRegFullName] = useState('');
@@ -342,56 +335,10 @@ export function LandingAuthPage({
   const current = ROLE_OPTIONS.find((r) => r.role === selectedRole) || ROLE_OPTIONS[0];
   const combinedError = localError || authError;
   const activeSchool = SCHOOLS.find((s) => s.schoolCode === selectedSchoolCode) || SCHOOLS[0];
-  const activeSchoolStudents = getStudentsForSchool(activeSchool.schoolCode);
-  const filteredRosterStudents = activeSchoolStudents.filter((st) => {
-    const matchesClass =
-      credentialClassFilter === 'ALL' || st.classGrade.includes(credentialClassFilter);
-    const q = credentialSearch.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
-      st.fullName.toLowerCase().includes(q) ||
-      st.username.toLowerCase().includes(q) ||
-      st.rollNo.toLowerCase().includes(q);
-    return matchesClass && matchesSearch;
-  });
-
-  const downloadSchoolCredentialsCsv = () => {
-    const headers = ['S.No', 'School Code', 'School Name', 'Student Name', 'Class', 'Roll No', 'Username', 'Password', 'Recovery Code'];
-    const lines = [
-      headers.join(','),
-      ...activeSchoolStudents.map((st) =>
-        [
-          st.sno,
-          st.schoolCode,
-          `"${st.schoolName.replace(/"/g, '""')}"`,
-          `"${st.fullName.replace(/"/g, '""')}"`,
-          st.classGrade,
-          st.rollNo,
-          st.username,
-          st.defaultPassword,
-          st.recoveryCode,
-        ].join(',')
-      ),
-    ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${activeSchool.schoolCode.toLowerCase()}_credentials.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
   const fillDemoForRole = () => {
     setLocalError(null);
-    if (selectedRole === 'SCHOOL_STUDENT') {
-      const firstStudent = activeSchoolStudents[0];
-      if (firstStudent) {
-        setSelectedStudentUsername(firstStudent.username);
-        setLoginUsername(firstStudent.username);
-        setLoginPassword(firstStudent.defaultPassword);
-      }
-    } else if (selectedRole === 'INTERMEDIATE_STUDENT') {
+    if (selectedRole === 'INTERMEDIATE_STUDENT') {
       setLoginUsername('kiran');
       setLoginPassword('inter123');
     } else if (selectedRole === 'DEGREE_STUDENT') {
@@ -655,171 +602,46 @@ export function LandingAuthPage({
                       <span className="text-xs font-bold text-[#1D2D35] flex items-center gap-1.5">
                         <KeyRound className="w-3.5 h-3.5 text-[#F28B82]" /> {current.tabLabel} Login
                       </span>
-                      <button
-                        type="button"
-                        onClick={fillDemoForRole}
-                        className="text-[11px] font-semibold text-[#E15B64] hover:underline"
-                      >
-                        Fill Demo ({selectedRole === 'SCHOOL_STUDENT' ? activeSchoolStudents[0]?.username || 'bhp01' : current.demoUser})
-                      </button>
+                      {selectedRole !== 'SCHOOL_STUDENT' && (
+                        <button
+                          type="button"
+                          onClick={fillDemoForRole}
+                          className="text-[11px] font-semibold text-[#E15B64] hover:underline"
+                        >
+                          Fill Demo ({current.demoUser})
+                        </button>
+                      )}
                     </div>
 
                     {selectedRole === 'SCHOOL_STUDENT' && (
-                      <div className="p-3.5 rounded-2xl bg-white border border-[#FECDD3] space-y-3">
+                      <div className="p-3.5 rounded-2xl bg-white border border-[#FECDD3] space-y-2.5">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <span className="text-xs font-bold text-[#1D2D35] flex items-center gap-1.5">
-                            <Building2 className="w-3.5 h-3.5 text-[#F28B82]" /> Select School (Account Pre-Provisioned)
+                            <Building2 className="w-3.5 h-3.5 text-[#F28B82]" /> Select Your School *
                           </span>
                           <span className="px-2.5 py-0.5 rounded-full bg-[#FFF0F1] border border-[#FECDD3] text-[#E15B64] text-[11px] font-extrabold font-mono">
                             Code: {activeSchool.schoolCode}
                           </span>
                         </div>
 
-                        <div className="grid sm:grid-cols-2 gap-2.5">
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
-                              School Name *
-                            </label>
-                            <select
-                              value={selectedSchoolCode}
-                              onChange={(e) => {
-                                setSelectedSchoolCode(e.target.value);
-                                setSelectedStudentUsername('');
-                                setLoginUsername('');
-                                setLoginPassword('');
-                                setLocalError(null);
-                              }}
-                              className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] text-[#1D2D35] text-xs font-semibold"
-                            >
-                              {SCHOOLS.map((sc) => (
-                                <option key={sc.schoolCode} value={sc.schoolCode}>
-                                  {sc.schoolName} ({sc.schoolCode}) — {sc.studentCount} students
-                                </option>
-                              ))}
-                            </select>
-                          </div>
+                        <select
+                          value={selectedSchoolCode}
+                          onChange={(e) => {
+                            setSelectedSchoolCode(e.target.value);
+                            setLocalError(null);
+                          }}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] text-[#1D2D35] text-sm font-semibold"
+                        >
+                          {SCHOOLS.map((sc) => (
+                            <option key={sc.schoolCode} value={sc.schoolCode}>
+                              {sc.schoolName} ({sc.schoolCode})
+                            </option>
+                          ))}
+                        </select>
 
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
-                              Find Your Name (Fills Username)
-                            </label>
-                            <select
-                              value={selectedStudentUsername}
-                              onChange={(e) => {
-                                const uname = e.target.value;
-                                setSelectedStudentUsername(uname);
-                                if (uname) setLoginUsername(uname);
-                              }}
-                              className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] text-[#1D2D35] text-xs"
-                            >
-                              <option value="">-- Select student from {activeSchool.schoolName} --</option>
-                              <optgroup label="Class 8th">
-                                {activeSchoolStudents
-                                  .filter((st) => st.classNum === '8')
-                                  .map((st) => (
-                                    <option key={st.username} value={st.username}>
-                                      {String(st.sno).padStart(2, '0')}. {st.fullName} ({st.username})
-                                    </option>
-                                  ))}
-                              </optgroup>
-                              <optgroup label="Class 9th">
-                                {activeSchoolStudents
-                                  .filter((st) => st.classNum === '9')
-                                  .map((st) => (
-                                    <option key={st.username} value={st.username}>
-                                      {String(st.sno).padStart(2, '0')}. {st.fullName} ({st.username})
-                                    </option>
-                                  ))}
-                              </optgroup>
-                            </select>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-2 flex-wrap pt-1 text-[11px] text-[#4B5563]">
-                          <span>
-                            {activeSchool.principalName ? `Principal: ${activeSchool.principalName} · ` : ''}
-                            {activeSchool.mappedCollege ? `Mapped: ${activeSchool.mappedCollege} · ` : ''}
-                            Username format: <code className="font-mono font-bold text-[#1D2D35]">{activeSchool.shortPrefix}01</code>
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={downloadSchoolCredentialsCsv}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] hover:bg-white text-[11px] font-semibold text-[#1D2D35]"
-                            >
-                              <Download className="w-3 h-3" /> CSV
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setShowCredentialsList((v) => !v)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF0F1] border border-[#FECDD3] text-[11px] font-bold text-[#E15B64]"
-                            >
-                              {showCredentialsList ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                              {showCredentialsList ? 'Hide Credentials' : `View ${activeSchool.schoolCode} Credentials`}
-                            </button>
-                          </div>
-                        </div>
-
-                        {showCredentialsList && (
-                          <div className="pt-2 border-t border-[#E5E7EB] space-y-2">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <input
-                                type="text"
-                                value={credentialSearch}
-                                onChange={(e) => setCredentialSearch(e.target.value)}
-                                placeholder="Search student name or username..."
-                                className="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] text-xs"
-                              />
-                              <select
-                                value={credentialClassFilter}
-                                onChange={(e) => setCredentialClassFilter(e.target.value as 'ALL' | '8th' | '9th')}
-                                className="px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] text-xs"
-                              >
-                                <option value="ALL">All Classes ({activeSchoolStudents.length})</option>
-                                <option value="8th">Class 8th</option>
-                                <option value="9th">Class 9th</option>
-                              </select>
-                            </div>
-                            <div className="max-h-52 overflow-y-auto rounded-xl border border-[#E5E7EB]">
-                              <table className="w-full text-left text-[11px]">
-                                <thead className="bg-[#F5F6F8] text-[#4B5563] sticky top-0">
-                                  <tr>
-                                    <th className="px-2.5 py-1.5">#</th>
-                                    <th className="px-2.5 py-1.5">Student Name</th>
-                                    <th className="px-2.5 py-1.5">Class</th>
-                                    <th className="px-2.5 py-1.5">Username</th>
-                                    <th className="px-2.5 py-1.5">Password</th>
-                                    <th className="px-2.5 py-1.5">Action</th>
-                                  </tr>
-                                </thead>
-                                <tbody className="divide-y divide-[#F3F4F6]">
-                                  {filteredRosterStudents.map((st) => (
-                                    <tr key={st.username} className="hover:bg-[#FFF5F5]">
-                                      <td className="px-2.5 py-1.5 font-mono">{st.sno}</td>
-                                      <td className="px-2.5 py-1.5 font-semibold text-[#1D2D35]">{st.fullName}</td>
-                                      <td className="px-2.5 py-1.5">{st.classGrade}</td>
-                                      <td className="px-2.5 py-1.5 font-mono font-bold">{st.username}</td>
-                                      <td className="px-2.5 py-1.5 font-mono text-[#E15B64] font-bold">{st.defaultPassword}</td>
-                                      <td className="px-2.5 py-1.5">
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            setSelectedStudentUsername(st.username);
-                                            setLoginUsername(st.username);
-                                            setLoginPassword(st.defaultPassword);
-                                          }}
-                                          className="px-2 py-0.5 rounded bg-[#F28B82] text-white font-semibold hover:bg-[#EC756C]"
-                                        >
-                                          Use
-                                        </button>
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                          </div>
-                        )}
+                        <p className="text-[11px] text-[#6B7280]">
+                          School accounts are managed by Faculty. Sign in using the Username and Password given by your school teacher.
+                        </p>
                       </div>
                     )}
 
@@ -833,7 +655,7 @@ export function LandingAuthPage({
                           required
                           value={loginUsername}
                           onChange={(e) => setLoginUsername(e.target.value)}
-                          placeholder={selectedRole === 'SCHOOL_STUDENT' ? activeSchoolStudents[0]?.username || 'bhp01' : current.demoUser}
+                          placeholder={selectedRole === 'SCHOOL_STUDENT' ? 'Enter your assigned username' : current.demoUser}
                           className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-[#1D2D35] text-sm"
                         />
                       </div>
