@@ -21,7 +21,7 @@ export function ProgressPage({
   attempts: ExamAttempt[];
   certificates: CourseCertificate[];
 }) {
-  const isFaculty = profile.role === 'FACULTY';
+  const isFaculty = profile.role === 'ADMIN';
   const passedExams = attempts.filter((a) => a.passed).length;
 
   return (
@@ -172,7 +172,7 @@ export function ProfilePage({
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-extrabold text-[#1D2D35]">
-            {profile.role === 'FACULTY' ? 'Profile & Role' : 'Profile'}
+            {profile.role === 'ADMIN' ? 'Profile & Role' : 'Profile'}
           </h1>
           <p className="text-sm text-[#4B5563]">
             {USER_ROLE_META[profile.role].label} • {profile.institution}
@@ -184,7 +184,7 @@ export function ProfilePage({
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#FCA5A5] bg-[#FEE2E2] text-xs font-semibold text-[#DC2626] hover:bg-[#FECACA]"
         >
           <LogOut className="w-4 h-4" />{' '}
-          {profile.role === 'FACULTY' ? 'Switch Role / Sign Out' : 'Sign Out'}
+          {profile.role === 'ADMIN' ? 'Switch Role / Sign Out' : 'Sign Out'}
         </button>
       </div>
 
@@ -202,9 +202,9 @@ export function ProfilePage({
             </div>
           </div>
         </div>
-        {profile.role === 'FACULTY' && profile.facultyVerified && (
+        {profile.role === 'ADMIN' && profile.facultyVerified && (
           <StatusPill tone="mint">
-            <ShieldCheck className="w-3.5 h-3.5" /> Verified Faculty
+            <ShieldCheck className="w-3.5 h-3.5" /> Verified Administrator
           </StatusPill>
         )}
       </SoftCard>

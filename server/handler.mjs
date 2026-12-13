@@ -93,6 +93,7 @@ const ROLE_USER_TABLES = {
   UNIVERSITY_STUDENT: 'university_students',
   FACULTY: 'faculty_members',
   RESEARCHER: 'researchers',
+  ADMIN: 'administrators',
 };
 
 function getRoleTable(role) {
@@ -128,7 +129,7 @@ function verifySignedToken(token) {
 function toSafeUser(row) {
   if (!row) return null;
   const inst =
-    row.school_name || row.college_name || row.university_name || row.institution_name || row.faculty_id || '';
+    row.school_name || row.college_name || row.university_name || row.institution_name || row.admin_id || row.faculty_id || '';
   const level =
     row.class_grade ||
     row.class_year ||
@@ -139,6 +140,7 @@ function toSafeUser(row) {
   const roll =
     row.student_roll_no ||
     row.registration_no ||
+    row.admin_id ||
     row.faculty_id ||
     row.researcher_id ||
     '';
@@ -159,7 +161,7 @@ function toSafeUser(row) {
     degreeCourse: row.degree_course || row.stream_group || row.research_track || '',
     academicYear: row.academic_year || row.class_year || '',
     semester: row.semester || '',
-    facultyId: row.faculty_id || row.researcher_id || '',
+    facultyId: row.admin_id || row.faculty_id || row.researcher_id || '',
     designation: row.designation || row.research_track || '',
     specialization: row.specialization || row.research_domain || '',
     institution: inst,
@@ -171,20 +173,38 @@ function toSafeUser(row) {
 function defaultSeedsByRole() {
   const nowIso = new Date().toISOString();
   return {
-    FACULTY: {
+    ADMIN: {
       id: '00000000-0000-4000-8000-000000000001',
-      role: 'FACULTY',
+      role: 'ADMIN',
       username: 'admin',
       password_hash: hashPassword('admin123'),
-      full_name: 'Faculty Admin',
+      full_name: 'Platform Administrator',
       account_status: 'ACTIVE',
       institution_name: 'A to AI Institute',
-      faculty_id: 'FAC-ADMIN-01',
-      department: 'AI & Data Science',
-      designation: 'Lead AI Educator',
-      specialization: 'AI, ML & Python',
+      admin_id: 'ADM-01',
+      department: 'Platform Administration',
+      designation: 'Lead Administrator',
+      specialization: 'Curriculum, Schools & ExamFlow',
       preferred_language: 'Indian English',
       recovery_code_hash: sha256('REC-ADMIN-2026'),
+      failed_attempts: 0,
+      locked_until: 0,
+      created_at: nowIso,
+    },
+    FACULTY: {
+      id: '00000000-0000-4000-8000-000000000007',
+      role: 'FACULTY',
+      username: 'faculty',
+      password_hash: hashPassword('faculty123'),
+      full_name: 'Prof. Anitha Rao',
+      account_status: 'ACTIVE',
+      institution_name: 'SITAM / KGBV FDP Center',
+      faculty_id: 'FAC-101',
+      department: 'AI & Computer Science',
+      designation: 'Assistant Professor',
+      specialization: 'Generative AI & Python',
+      preferred_language: 'Indian English',
+      recovery_code_hash: sha256('REC-FACULTY-2026'),
       failed_attempts: 0,
       locked_until: 0,
       created_at: nowIso,
@@ -403,11 +423,11 @@ const supabaseStore = {
     });
   },
   async listPendingFaculty() {
-    const r = await sbFetch("/faculty_members?account_status=eq.PENDING&select=*");
+    const r = await sbFetch("/administrators?account_status=eq.PENDING&select=*");
     return r.ok && Array.isArray(r.data) ? r.data : [];
   },
   async approveFaculty(id) {
-    await sbFetch(`/faculty_members?id=eq.${encodeURIComponent(id)}`, {
+    await sbFetch(`/administrators?id=eq.${encodeURIComponent(id)}`, {
       method: 'PATCH',
       body: JSON.stringify({ account_status: 'ACTIVE' }),
     });
@@ -1233,7 +1253,7 @@ export async function handleRequest(req, res) {
 
       const id = crypto.randomUUID();
       const recoveryCode = `REC-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
-      const accountStatus = role === 'FACULTY' ? 'PENDING' : 'ACTIVE';
+      const accountStatus = role === 'ADMIN' ? 'PENDING' : 'ACTIVE';
       const baseFields = {
         id,
         role,
@@ -1289,13 +1309,21 @@ export async function handleRequest(req, res) {
                       research_domain: String(body.researchDomain || 'AI & Machine Learning'),
                       research_track: String(body.researchTrack || 'AI Research Scholar'),
                     }
-                  : {
-                      institution_name: String(body.institutionName || ''),
-                      faculty_id: String(body.facultyId || ''),
-                      department: String(body.department || 'AI & Data Science'),
-                      designation: String(body.designation || 'Assistant Professor'),
-                      specialization: String(body.specialization || 'Artificial Intelligence'),
-                    };
+                  : role === 'ADMIN'
+                    ? {
+                        institution_name: String(body.institutionName || ''),
+                        admin_id: String(body.adminId || body.facultyId || ''),
+                        department: String(body.department || 'Platform Administration'),
+                        designation: String(body.designation || 'Administrator'),
+                        specialization: String(body.specialization || 'Curriculum & Operations'),
+                      }
+                    : {
+                        institution_name: String(body.institutionName || ''),
+                        faculty_id: String(body.facultyId || ''),
+                        department: String(body.department || 'AI & Data Science'),
+                        designation: String(body.designation || 'Assistant Professor'),
+                        specialization: String(body.specialization || 'Artificial Intelligence'),
+                      };
 
       const saved = await supabaseStore.insertUser(role, { ...baseFields, ...roleFields });
       if (accountStatus === 'ACTIVE') {
@@ -1351,7 +1379,7 @@ export async function handleRequest(req, res) {
       }
       if (row.account_status === 'PENDING') {
         sendJson(res, 403, {
-          error: 'Faculty account is pending verification/approval. Sign in with an approved Faculty Admin (e.g. admin) to approve it.',
+          error: 'Administrator account is pending verification/approval. Sign in with an approved Administrator (e.g. admin) to approve it.',
         });
         return;
       }
@@ -1422,8 +1450,8 @@ export async function handleRequest(req, res) {
 
     if (method === 'GET' && url.pathname === '/api/faculty/pending') {
       const active = await getSessionUser(req);
-      if (!active || active.user.role !== 'FACULTY') {
-        sendJson(res, 403, { error: 'Faculty access required.' });
+      if (!active || active.user.role !== 'ADMIN') {
+        sendJson(res, 403, { error: 'Administrator access required.' });
         return;
       }
       const pending = (await supabaseStore.listPendingFaculty()).map(toSafeUser);
@@ -1433,8 +1461,8 @@ export async function handleRequest(req, res) {
 
     if (method === 'GET' && url.pathname === '/api/faculty/school-roster') {
       const active = await getSessionUser(req);
-      if (!active || active.user.role !== 'FACULTY') {
-        sendJson(res, 403, { error: 'Faculty access required to view school rosters and credentials.' });
+      if (!active || active.user.role !== 'ADMIN') {
+        sendJson(res, 403, { error: 'Administrator access required to view school rosters and credentials.' });
         return;
       }
       const filterCode = String(url.searchParams.get('schoolCode') || '').trim().toUpperCase();
@@ -1449,8 +1477,8 @@ export async function handleRequest(req, res) {
 
     if (method === 'POST' && url.pathname === '/api/faculty/approve') {
       const active = await getSessionUser(req);
-      if (!active || active.user.role !== 'FACULTY') {
-        sendJson(res, 403, { error: 'Faculty access required.' });
+      if (!active || active.user.role !== 'ADMIN') {
+        sendJson(res, 403, { error: 'Administrator access required.' });
         return;
       }
       const body = await readBody(req);
@@ -1571,9 +1599,11 @@ export async function handleRequest(req, res) {
               ? "You are 'Ask A to AI', an academic tutor for a Degree (B.Sc/BCA/BBA/B.Com/B.A) student. Explain data science, Python, statistics, and relational SQL with clear worked examples."
               : role === 'UNIVERSITY_STUDENT'
                 ? "You are 'Ask A to AI', a polite, sharp academic tutor for a B.Tech / University Student. Give clear, rigorous explanations with formulas, complexity notes, and clean code when relevant."
-                : role === 'RESEARCHER'
-                  ? "You are 'Ask A to AI', a scholarly AI Research Assistant for Researchers. Discuss literature methodologies, model architectures, ablations, evaluation benchmarks, reproducible Python/math, and formal citations accurately."
-                  : "You are 'Ask A to AI', a polite pedagogical assistant for a Faculty Member. Help draft structured lessons, activities, rubrics, and assessments clearly.";
+                : role === 'FACULTY'
+                  ? "You are 'Ask A to AI', an AI Upskilling & Faculty Development Mentor for a Faculty Learner. Explain AI concepts, Generative AI classroom workflows, Python/SQL code examples, and pedagogy clearly."
+                  : role === 'RESEARCHER'
+                    ? "You are 'Ask A to AI', a scholarly AI Research Assistant for Researchers. Discuss literature methodologies, model architectures, ablations, evaluation benchmarks, reproducible Python/math, and formal citations accurately."
+                    : "You are 'Ask A to AI', a helpful assistant for an A to AI Administrator. Help draft structured courses, lessons, rubrics, announcements, and assessments clearly.";
 
       const conversationRules = [
         roleDirective,

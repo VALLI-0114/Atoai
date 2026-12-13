@@ -948,11 +948,49 @@ export const RESEARCH_CURATED_COURSES: CuratedCourseSeed[] = [
   },
 ];
 
+export const FACULTY_CURATED_COURSES: CuratedCourseSeed[] = [
+  {
+    id: 'seed_faculty_ai',
+    classCode: 'FACAI1',
+    title: 'AI, Generative Pedagogy & Coding Labs for Faculty (FDP)',
+    subject: 'Faculty AI Development',
+    academicLevel: 'FACULTY',
+    description:
+      'Hands-on Faculty Development Program: LLMs & prompt design for classroom teaching, automated rubric creation, Python data analysis, and ethical AI assessment workflows.',
+    unitTitle: 'Modern AI Teaching & Practical Python Workflows',
+    unitDescription: 'Structured prompting, RAG lesson prep, Python data scripts, and AI grading safety.',
+    lessons: [
+      {
+        title: 'AI Lesson Design, Prompt Patterns & Student Rubric Automation',
+        summary: 'Apply Role-Task-Context-Format prompts, ground lessons in syllabus PDFs, and verify outputs.',
+        content:
+          'Modern faculty use AI as a structured co-instructor rather than a shortcut:\n\n1. Grounded Curriculum Design: Supply exact syllabus outcomes, target grade level, and misconceptions before generating examples.\n2. Differentiated Assessments: Create multi-tier MCQs, conceptual explanations, and coding rubrics while auditing for hallucinations.\n3. Python & SQL Classroom Labs: Demonstrate live code snippets cleanly and check edge cases before assigning to students.',
+        simpleAnalogies:
+          'Prompting an AI without a syllabus rubric is like asking a guest lecturer to teach without sharing the course textbook—specificity guarantees classroom alignment.',
+        codeSnippet:
+          '# Quick classroom marks analyzer for Faculty\nscores = [78, 92, 64, 85, 91, 73]\navg = sum(scores) / len(scores)\nprint(f"Class Average: {avg:.1f} | Pass Count: {sum(s >= 70 for s in scores)}/{len(scores)}")',
+        activityPrompt:
+          'Write a Python script in the playground to summarize student quiz marks and compute pass percentage.',
+        quizQuestion: 'What ensures AI-generated classroom quizzes stay aligned with the official syllabus?',
+        quizOptions: [
+          'Providing explicit learning outcomes, grade level, and reviewing every generated question',
+          'Generating questions with zero context',
+          'Skipping answer verification before publishing exams',
+          'Using random unrelated prompts',
+        ],
+        quizCorrectIndex: 0,
+        durationMinutes: 45,
+      },
+    ],
+  },
+];
+
 export const ALL_CURATED_SEEDS: CuratedCourseSeed[] = [
   ...SCHOOL_CURATED_COURSES,
   ...INTERMEDIATE_CURATED_COURSES,
   ...DEGREE_CURATED_COURSES,
   ...UNIVERSITY_CURATED_COURSES,
+  ...FACULTY_CURATED_COURSES,
   ...RESEARCH_CURATED_COURSES,
 ];
 

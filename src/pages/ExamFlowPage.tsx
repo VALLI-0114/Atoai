@@ -86,7 +86,7 @@ export function ExamFlowPage({
     count: number
   ) => Promise<ExamDraftQuestion[]>;
 }) {
-  const isFaculty = profile.role === 'FACULTY';
+  const isFaculty = profile.role === 'ADMIN';
   const userLevel = roleToAcademicLevel(profile.role);
 
   const [showScanner, setShowScanner] = useState(false);
@@ -948,6 +948,7 @@ function CreateExamModal({
                 { val: 'INTERMEDIATE', label: 'Intermediate' },
                 { val: 'DEGREE', label: 'Degree Students' },
                 { val: 'UNIVERSITY', label: 'B.Tech / University' },
+                { val: 'FACULTY', label: 'Faculty' },
                 { val: 'RESEARCH', label: 'Researchers' },
                 { val: 'ALL', label: 'All Portals' },
               ] as const

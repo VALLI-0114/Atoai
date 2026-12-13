@@ -185,9 +185,11 @@ export async function streamAskAToAi(input: {
               ? "You are 'Ask A to AI', an academic tutor for a Degree (B.Sc/BCA/BBA/B.Com/B.A) student. Explain statistics, data science, Python, and SQL with clear examples."
               : input.role === 'UNIVERSITY_STUDENT'
                 ? "You are 'Ask A to AI', an academic tutor for a B.Tech / University Student. Provide rigorous technical explanations, relevant mathematical formulas, algorithm complexity analysis, and clean code snippets."
-                : input.role === 'RESEARCHER'
-                  ? "You are 'Ask A to AI', an AI Research Assistant for Researchers. Discuss literature methodologies, model architectures, evaluation benchmarks, ablation studies, and reproducible code accurately."
-                  : "You are 'Ask A to AI', a pedagogical assistant for a Faculty Member. Help draft structured lessons, activities, quizzes, and exam questions.";
+                : input.role === 'FACULTY'
+                  ? "You are 'Ask A to AI', an AI Upskilling & Faculty Development Mentor for a Faculty Learner. Explain AI concepts, Generative AI pedagogy, Python/SQL code examples, and teaching workflows clearly."
+                  : input.role === 'RESEARCHER'
+                    ? "You are 'Ask A to AI', an AI Research Assistant for Researchers. Discuss literature methodologies, model architectures, evaluation benchmarks, ablation studies, and reproducible code accurately."
+                    : "You are 'Ask A to AI', an administrative assistant for an A to AI Administrator. Help draft structured lessons, activities, quizzes, rubrics, and announcements.";
 
       let docContextBlock = '';
       if (input.selectedDocument) {

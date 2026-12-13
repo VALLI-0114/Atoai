@@ -121,7 +121,7 @@ function WorkspaceShell({
   profile: UserProfile;
   onSignOut: () => void;
 }) {
-  const isFaculty = profile.role === 'FACULTY';
+  const isFaculty = profile.role === 'ADMIN';
   const [tab, setTab] = useState<NavTab>('dashboard');
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [aiContext, setAiContext] = useState('');
@@ -170,8 +170,8 @@ function WorkspaceShell({
       const count = await publishCuratedCurriculum(profile, ALL_CURATED_SEEDS, courses);
       notifyOk(
         count > 0
-          ? `Published ${count} official School & University course(s)!`
-          : 'All official School & University courses are already published.'
+          ? `Published ${count} official curriculum course(s)!`
+          : 'All official curriculum courses are already published.'
       );
     } catch (err) {
       notifyErr(err);
@@ -222,7 +222,7 @@ function WorkspaceShell({
           >
             <UserIcon className="w-3.5 h-3.5" />
             {profile.fullName}
-            {profile.rollNumber && profile.role !== 'FACULTY' ? ` (${profile.rollNumber})` : ''}
+            {profile.rollNumber && profile.role !== 'ADMIN' ? ` (${profile.rollNumber})` : ''}
           </button>
           <button
             type="button"

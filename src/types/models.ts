@@ -4,7 +4,8 @@ export type UserRole =
   | 'DEGREE_STUDENT'
   | 'UNIVERSITY_STUDENT'
   | 'FACULTY'
-  | 'RESEARCHER';
+  | 'RESEARCHER'
+  | 'ADMIN';
 
 export const USER_ROLE_META: Record<UserRole, { label: string; description: string }> = {
   SCHOOL_STUDENT: {
@@ -25,11 +26,15 @@ export const USER_ROLE_META: Record<UserRole, { label: string; description: stri
   },
   FACULTY: {
     label: 'Faculty',
-    description: 'Educators & Admins: manage courses, timed QR ExamFlow tests & student marks',
+    description: 'Faculty Upskilling & FDP: Generative AI pedagogy, Python/SQL labs, assessments & certificates',
   },
   RESEARCHER: {
     label: 'Researchers',
     description: 'AI & Academic Scholars: RAG architectures, experiment design, benchmarks & research AI',
+  },
+  ADMIN: {
+    label: 'Administrator',
+    description: 'Platform Administration: manage courses, school rosters, QR ExamFlow tests & student marks',
   },
 };
 
@@ -38,6 +43,7 @@ export type AcademicLevel =
   | 'INTERMEDIATE'
   | 'DEGREE'
   | 'UNIVERSITY'
+  | 'FACULTY'
   | 'RESEARCH'
   | 'ALL';
 
@@ -46,6 +52,7 @@ export const ACADEMIC_LEVEL_LABELS: Record<AcademicLevel, string> = {
   INTERMEDIATE: 'Intermediate',
   DEGREE: 'Degree',
   UNIVERSITY: 'B.Tech / University',
+  FACULTY: 'Faculty',
   RESEARCH: 'Researchers',
   ALL: 'All Portals',
 };
@@ -60,6 +67,8 @@ export function roleToAcademicLevel(role: UserRole): AcademicLevel {
       return 'DEGREE';
     case 'UNIVERSITY_STUDENT':
       return 'UNIVERSITY';
+    case 'FACULTY':
+      return 'FACULTY';
     case 'RESEARCHER':
       return 'RESEARCH';
     default:

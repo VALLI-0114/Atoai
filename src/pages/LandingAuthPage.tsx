@@ -67,10 +67,10 @@ const ROLE_OPTIONS: {
   {
     role: 'FACULTY',
     tabLabel: 'Faculty',
-    badge: 'Educators DB',
-    title: 'Faculty Portal',
-    demoUser: 'admin',
-    icon: <ShieldCheck className="w-4 h-4" />,
+    badge: 'Faculty Upskilling DB',
+    title: 'Faculty Learning Portal',
+    demoUser: 'faculty',
+    icon: <BookOpen className="w-4 h-4" />,
   },
   {
     role: 'RESEARCHER',
@@ -79,6 +79,14 @@ const ROLE_OPTIONS: {
     title: 'Researchers Portal',
     demoUser: 'meera',
     icon: <Microscope className="w-4 h-4" />,
+  },
+  {
+    role: 'ADMIN',
+    tabLabel: 'Administrator',
+    badge: 'Admin Operations DB',
+    title: 'Administrator Portal',
+    demoUser: 'admin',
+    icon: <ShieldCheck className="w-4 h-4" />,
   },
 ];
 
@@ -202,6 +210,7 @@ export function LandingAuthPage({
               { label: 'B.Tech / Uni', role: 'UNIVERSITY_STUDENT' as UserRole },
               { label: 'Faculty', role: 'FACULTY' as UserRole },
               { label: 'Research', role: 'RESEARCHER' as UserRole },
+              { label: 'Administrator', role: 'ADMIN' as UserRole },
             ].map((item) => (
               <button
                 key={item.label}
@@ -329,6 +338,9 @@ export function LandingAuthPage({
     } else if (selectedRole === 'UNIVERSITY_STUDENT') {
       setLoginUsername('diya');
       setLoginPassword('uni123');
+    } else if (selectedRole === 'FACULTY') {
+      setLoginUsername('faculty');
+      setLoginPassword('faculty123');
     } else if (selectedRole === 'RESEARCHER') {
       setLoginUsername('meera');
       setLoginPassword('research123');
@@ -410,24 +422,36 @@ export function LandingAuthPage({
                         researchDomain,
                         researchTrack,
                       }
-                    : {
-                        role: 'FACULTY',
-                        fullName: regFullName,
-                        username: regUsername,
-                        password: regPassword,
-                        facultyId: facultyIdInput,
-                        institutionName: facultyInstitution,
-                        department: facultyDept,
-                        designation: facultyDesignation,
-                        specialization: facultySpecialization,
-                      };
+                    : selectedRole === 'ADMIN'
+                      ? {
+                          role: 'ADMIN',
+                          fullName: regFullName,
+                          username: regUsername,
+                          password: regPassword,
+                          adminId: facultyIdInput,
+                          institutionName: facultyInstitution,
+                          department: facultyDept,
+                          designation: facultyDesignation,
+                          specialization: facultySpecialization,
+                        }
+                      : {
+                          role: 'FACULTY',
+                          fullName: regFullName,
+                          username: regUsername,
+                          password: regPassword,
+                          facultyId: facultyIdInput,
+                          institutionName: facultyInstitution,
+                          department: facultyDept,
+                          designation: facultyDesignation,
+                          specialization: facultySpecialization,
+                        };
 
         const res = await registerWithBackend(payload);
         if (res.pendingApproval) {
           setAuthMode('login');
           setLoginUsername(regUsername);
           setStatusNotice(
-            `Faculty account registered & PENDING approval. Save your Recovery Code: ${res.recoveryCode} — ask Faculty Admin (admin) to approve.`
+            `Administrator account registered & PENDING approval. Save your Recovery Code: ${res.recoveryCode} — ask an active Administrator (admin) to approve.`
           );
         } else {
           setStatusNotice(`Account created! Recovery Code: ${res.recoveryCode}`);
@@ -670,7 +694,11 @@ export function LandingAuthPage({
                       </div>
                       <div>
                         <label className="block text-xs font-semibold text-[#4B5563] mb-1">
-                          {selectedRole === 'FACULTY' ? 'Faculty Username *' : 'Username *'}
+                          {selectedRole === 'FACULTY'
+                            ? 'Faculty Username *'
+                            : selectedRole === 'ADMIN'
+                              ? 'Administrator Username *'
+                              : 'Username *'}
                         </label>
                         <input
                           type="text"
@@ -1004,19 +1032,19 @@ export function LandingAuthPage({
                       </>
                     )}
 
-                    {selectedRole === 'FACULTY' && (
+                    {(selectedRole === 'FACULTY' || selectedRole === 'ADMIN') && (
                       <>
                         <div className="grid sm:grid-cols-2 gap-3">
                           <div>
                             <label className="block text-xs font-semibold text-[#4B5563] mb-1">
-                              Faculty ID *
+                              {selectedRole === 'ADMIN' ? 'Administrator ID *' : 'Faculty ID *'}
                             </label>
                             <input
                               type="text"
                               required
                               value={facultyIdInput}
                               onChange={(e) => setFacultyIdInput(e.target.value.toUpperCase())}
-                              placeholder="FAC-104"
+                              placeholder={selectedRole === 'ADMIN' ? 'ADM-104' : 'FAC-104'}
                               className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm uppercase font-mono"
                             />
                           </div>
@@ -1072,9 +1100,11 @@ export function LandingAuthPage({
                             />
                           </div>
                         </div>
-                        <p className="text-[11px] font-medium text-[#B45309] bg-[#FEF3C7] px-3 py-2 rounded-xl">
-                          Note: New Faculty accounts remain PENDING until verified & approved by an active Faculty Admin.
-                        </p>
+                        {selectedRole === 'ADMIN' && (
+                          <p className="text-[11px] font-medium text-[#B45309] bg-[#FEF3C7] px-3 py-2 rounded-xl">
+                            Note: New Administrator accounts remain PENDING until verified &amp; approved by an active Administrator.
+                          </p>
+                        )}
                       </>
                     )}
                   </div>

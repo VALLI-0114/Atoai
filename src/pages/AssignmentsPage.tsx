@@ -43,7 +43,7 @@ export function AssignmentsPage({
     feedback: string
   ) => Promise<void>;
 }) {
-  const isFaculty = profile.role === 'FACULTY';
+  const isFaculty = profile.role === 'ADMIN';
   const [showCreate, setShowCreate] = useState(false);
   const [selectedCourseId, setSelectedCourseId] = useState(courses[0]?.id || '');
   const [title, setTitle] = useState('');

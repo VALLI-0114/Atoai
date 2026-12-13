@@ -261,7 +261,7 @@ function backendUserToProfile(raw: Record<string, unknown>): UserProfile {
     schoolCode: String(raw.schoolCode || ''),
     academicLevel: String(raw.academicLevel || raw.classGrade || raw.degreeCourse || ''),
     department: String(raw.department || 'General'),
-    facultyVerified: role === 'FACULTY' && raw.accountStatus === 'ACTIVE',
+    facultyVerified: role === 'ADMIN' && raw.accountStatus === 'ACTIVE',
     bio: '',
   };
 }
@@ -366,13 +366,13 @@ export function signInWithRole(input: {
 }): UserProfile {
   const db = readDb();
 
-  if (input.role === 'FACULTY') {
+  if (input.role === 'ADMIN') {
     const enteredId = (input.adminId || '').trim().toLowerCase();
     const enteredPass = input.adminPassword || '';
     if (enteredId !== FACULTY_ADMIN_ID || enteredPass !== FACULTY_ADMIN_PASSWORD) {
-      throw new Error('Invalid Faculty Admin credentials. Please check Admin ID and Password.');
+      throw new Error('Invalid Administrator credentials. Please check Admin ID and Password.');
     }
-    const cleanName = input.fullName.trim() || 'Faculty Admin';
+    const cleanName = input.fullName.trim() || 'Platform Administrator';
     const userId = 'faculty_admin';
     const existing = db.users[userId];
     const profile: UserProfile = {
@@ -381,9 +381,9 @@ export function signInWithRole(input: {
       fullName: cleanName,
       rollNumber: 'ADMIN',
       email: 'admin@atoai.local',
-      role: 'FACULTY',
+      role: 'ADMIN',
       institution: input.institution?.trim() || existing?.institution || 'A to AI Administration',
-      academicLevel: 'Faculty Admin',
+      academicLevel: 'Administrator',
       department: input.department?.trim() || existing?.department || 'Administration',
       facultyVerified: true,
       bio: existing?.bio || '',

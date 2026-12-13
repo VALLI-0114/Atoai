@@ -1,7 +1,7 @@
 -- ============================================================================
--- A to AI — Multi-Role Supabase PostgreSQL Schema (6 Separate Role Databases)
+-- A to AI — Multi-Role Supabase PostgreSQL Schema (7 Separate Role Databases)
 -- Roles: School Students, Intermediate Students, Degree Students,
---        B.Tech / University Students, Faculty Members, Researchers
+--        B.Tech / University Students, Faculty (Learning), Researchers, Administrator
 -- Run this in Supabase SQL Editor:
 -- https://supabase.com/dashboard/project/lxugvwblwnlwvxzzcdey/sql/new
 -- ============================================================================
@@ -113,14 +113,14 @@ CREATE TABLE IF NOT EXISTS public.university_students (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 1E. Separate DB Table: Faculty Members
+-- 1E. Separate DB Table: Faculty Members (Learning Portal)
 CREATE TABLE IF NOT EXISTS public.faculty_members (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   role TEXT NOT NULL DEFAULT 'FACULTY',
   username TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
   full_name TEXT NOT NULL,
-  account_status TEXT NOT NULL DEFAULT 'PENDING' CHECK (account_status IN ('ACTIVE', 'PENDING', 'LOCKED')),
+  account_status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (account_status IN ('ACTIVE', 'PENDING', 'LOCKED')),
   institution_name TEXT DEFAULT '',
   faculty_id TEXT DEFAULT '',
   department TEXT DEFAULT 'AI & Data Science',
@@ -152,6 +152,26 @@ CREATE TABLE IF NOT EXISTS public.researchers (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 1G. Separate DB Table: Administrators (Platform & Exam Management)
+CREATE TABLE IF NOT EXISTS public.administrators (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  role TEXT NOT NULL DEFAULT 'ADMIN',
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  account_status TEXT NOT NULL DEFAULT 'PENDING' CHECK (account_status IN ('ACTIVE', 'PENDING', 'LOCKED')),
+  institution_name TEXT DEFAULT '',
+  admin_id TEXT DEFAULT '',
+  department TEXT DEFAULT 'Platform Administration',
+  designation TEXT DEFAULT 'Lead Administrator',
+  specialization TEXT DEFAULT 'Academic Operations & AI',
+  preferred_language TEXT DEFAULT 'Indian English',
+  recovery_code_hash TEXT NOT NULL DEFAULT '',
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- 2. HTTP-Only Cookie Sessions (Partitioned by Role)
 CREATE TABLE IF NOT EXISTS public.auth_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -169,7 +189,7 @@ CREATE TABLE IF NOT EXISTS public.courses (
   title TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
   subject TEXT NOT NULL DEFAULT '',
-  academic_level TEXT NOT NULL CHECK (academic_level IN ('SCHOOL', 'INTERMEDIATE', 'DEGREE', 'UNIVERSITY', 'RESEARCH', 'ALL')),
+  academic_level TEXT NOT NULL CHECK (academic_level IN ('SCHOOL', 'INTERMEDIATE', 'DEGREE', 'UNIVERSITY', 'FACULTY', 'RESEARCH', 'ALL')),
   faculty_id TEXT NOT NULL DEFAULT 'faculty_admin',
   faculty_name TEXT NOT NULL DEFAULT 'Faculty Admin',
   published BOOLEAN NOT NULL DEFAULT TRUE,

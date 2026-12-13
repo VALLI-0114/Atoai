@@ -35,7 +35,7 @@ export function CertificatesPage({
   onVerifyToken: (token: string) => Promise<CertificateVerification>;
   onRevokeCertificate: (cert: CourseCertificate, reason: string) => Promise<void>;
 }) {
-  const isFaculty = profile.role === 'FACULTY';
+  const isFaculty = profile.role === 'ADMIN';
   const [tokenInput, setTokenInput] = useState('');
   const [verification, setVerification] = useState<CertificateVerification | null>(null);
   const [verifyError, setVerifyError] = useState<string | null>(null);

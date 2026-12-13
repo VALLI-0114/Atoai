@@ -24,7 +24,7 @@ export function FacultySchoolRosterPage({ profile }: { profile: UserProfile }) {
   const [showPasswords, setShowPasswords] = useState(true);
 
   useEffect(() => {
-    if (profile.role !== 'FACULTY') return;
+    if (profile.role !== 'ADMIN') return;
     let active = true;
     (async () => {
       setLoading(true);
@@ -56,7 +56,7 @@ export function FacultySchoolRosterPage({ profile }: { profile: UserProfile }) {
     };
   }, [profile.role]);
 
-  if (profile.role !== 'FACULTY') {
+  if (profile.role !== 'ADMIN') {
     return null;
   }
 
@@ -117,7 +117,7 @@ export function FacultySchoolRosterPage({ profile }: { profile: UserProfile }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F1] border border-[#FECDD3] text-[#E15B64] text-[11px] font-bold mb-2">
-            <ShieldCheck className="w-3.5 h-3.5" /> Faculty Only · Pre-Provisioned School Accounts
+            <ShieldCheck className="w-3.5 h-3.5" /> Administrator Only · Pre-Provisioned School Accounts
           </span>
           <h1 className="text-2xl font-extrabold text-[#1D2D35]">
             School Codes &amp; Student Credentials
@@ -231,7 +231,7 @@ export function FacultySchoolRosterPage({ profile }: { profile: UserProfile }) {
             <Users className="w-3.5 h-3.5 text-[#F28B82]" /> Showing {filtered.length} of {students.length} school students
           </span>
           <span className="flex items-center gap-1.5">
-            <KeyRound className="w-3.5 h-3.5 text-[#F28B82]" /> Visible to Faculty only
+            <KeyRound className="w-3.5 h-3.5 text-[#F28B82]" /> Visible to Administrator only
           </span>
         </div>
 

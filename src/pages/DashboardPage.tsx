@@ -17,6 +17,7 @@ import { CurriculumDiagram } from '../components/CurriculumDiagram';
 import {
   ALL_CURATED_SEEDS,
   DEGREE_CURATED_COURSES,
+  FACULTY_CURATED_COURSES,
   INTERMEDIATE_CURATED_COURSES,
   RESEARCH_CURATED_COURSES,
   SCHOOL_CURATED_COURSES,
@@ -77,7 +78,7 @@ export function DashboardPage({
     targetLevel: AcademicLevel
   ) => Promise<void>;
 }) {
-  const isFaculty = profile.role === 'FACULTY';
+  const isFaculty = profile.role === 'ADMIN';
   const isSchool = profile.role === 'SCHOOL_STUDENT';
   const userLevel = roleToAcademicLevel(profile.role);
   const [seeding, setSeeding] = useState(false);
@@ -112,9 +113,11 @@ export function DashboardPage({
           ? DEGREE_CURATED_COURSES
           : profile.role === 'UNIVERSITY_STUDENT'
             ? UNIVERSITY_CURATED_COURSES
-            : profile.role === 'RESEARCHER'
-              ? RESEARCH_CURATED_COURSES
-              : ALL_CURATED_SEEDS;
+            : profile.role === 'FACULTY'
+              ? FACULTY_CURATED_COURSES
+              : profile.role === 'RESEARCHER'
+                ? RESEARCH_CURATED_COURSES
+                : ALL_CURATED_SEEDS;
   const previewExtras = roleSeeds
     .filter((s) => !publishedCodes.has(s.classCode.toUpperCase()))
     .map(seedToPreviewCourse);
@@ -180,7 +183,7 @@ export function DashboardPage({
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F1] border border-[#FECDD3] text-[#E15B64] text-xs font-bold">
               {isFaculty ? (
                 <>
-                  <ShieldCheck className="w-3.5 h-3.5" /> Faculty Admin Portal
+                  <ShieldCheck className="w-3.5 h-3.5" /> Administrator Portal
                 </>
               ) : (
                 <>
@@ -195,7 +198,7 @@ export function DashboardPage({
             </h1>
             <p className="text-sm text-[#4B5563] max-w-xl">
               {isFaculty
-                ? 'Manage courses across all 6 portals and publish timed QR ExamFlow assessments.'
+                ? 'Manage courses across all 6 learning portals, school rosters, and timed QR ExamFlow assessments.'
                 : USER_ROLE_META[profile.role].description}
             </p>
           </div>
@@ -380,7 +383,7 @@ export function DashboardPage({
           {pendingFaculty.length > 0 && (
             <SoftCard className="bg-[#FEF3C7]/50 border-[#FDE68A] space-y-3">
               <div className="text-sm font-extrabold text-[#1D2D35] flex items-center gap-1.5">
-                <UserCheck className="w-4 h-4 text-[#D97706]" /> Pending Faculty Registration Approvals ({pendingFaculty.length})
+                <UserCheck className="w-4 h-4 text-[#D97706]" /> Pending Administrator Approvals ({pendingFaculty.length})
               </div>
               <div className="flex flex-col gap-2">
                 {pendingFaculty.map((pf) => (
@@ -609,6 +612,7 @@ export function DashboardPage({
                   <option value="INTERMEDIATE">Intermediate Students Only</option>
                   <option value="DEGREE">Degree Students Only</option>
                   <option value="UNIVERSITY">B.Tech / University Students Only</option>
+                  <option value="FACULTY">Faculty (Learning) Only</option>
                   <option value="RESEARCH">Researchers Only</option>
                 </select>
               </div>

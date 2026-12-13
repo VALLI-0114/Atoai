@@ -15,6 +15,7 @@ import { TopicLabPlain } from '../components/TopicLabPlain';
 import {
   ALL_CURATED_SEEDS,
   DEGREE_CURATED_COURSES,
+  FACULTY_CURATED_COURSES,
   INTERMEDIATE_CURATED_COURSES,
   RESEARCH_CURATED_COURSES,
   SCHOOL_CURATED_COURSES,
@@ -117,7 +118,7 @@ export function CoursesPage({
   onAskAiWithContext: (contextText: string) => void;
   onSeedCurriculum?: () => Promise<void>;
 }) {
-  const isFaculty = profile.role === 'FACULTY';
+  const isFaculty = profile.role === 'ADMIN';
   const isSchool = profile.role === 'SCHOOL_STUDENT';
   const userLevel = roleToAcademicLevel(profile.role);
 
@@ -150,9 +151,11 @@ export function CoursesPage({
           ? DEGREE_CURATED_COURSES
           : profile.role === 'UNIVERSITY_STUDENT'
             ? UNIVERSITY_CURATED_COURSES
-            : profile.role === 'RESEARCHER'
-              ? RESEARCH_CURATED_COURSES
-              : ALL_CURATED_SEEDS;
+            : profile.role === 'FACULTY'
+              ? FACULTY_CURATED_COURSES
+              : profile.role === 'RESEARCHER'
+                ? RESEARCH_CURATED_COURSES
+                : ALL_CURATED_SEEDS;
   const previewCourses = roleSeeds
     .filter((s) => !liveCodes.has(s.classCode.toUpperCase()))
     .map(seedToPreviewCourse);
@@ -223,7 +226,7 @@ export function CoursesPage({
           </h1>
           <p className="text-sm text-[#4B5563]">
             {isFaculty
-              ? 'Create courses for School, Intermediate, Degree, B.Tech/University & Researchers'
+              ? 'Create courses for School, Intermediate, Degree, B.Tech/University, Faculty & Researchers'
               : USER_ROLE_META[profile.role].description}
           </p>
         </div>
@@ -292,7 +295,7 @@ export function CoursesPage({
 
           {isFaculty ? (
             <div className="md:col-span-4 flex flex-wrap gap-1 bg-white p-1 rounded-xl border border-[#E5E7EB]">
-              {(['ALL', 'SCHOOL', 'INTERMEDIATE', 'DEGREE', 'UNIVERSITY', 'RESEARCH'] as const).map((lvl) => (
+              {(['ALL', 'SCHOOL', 'INTERMEDIATE', 'DEGREE', 'UNIVERSITY', 'FACULTY', 'RESEARCH'] as const).map((lvl) => (
                 <button
                   key={lvl}
                   type="button"
@@ -488,6 +491,7 @@ export function CoursesPage({
                     <option value="INTERMEDIATE">Intermediate Students</option>
                     <option value="DEGREE">Degree Students</option>
                     <option value="UNIVERSITY">B.Tech / University Students</option>
+                    <option value="FACULTY">Faculty (Learning)</option>
                     <option value="RESEARCH">Researchers</option>
                     <option value="ALL">All Portals</option>
                   </select>
@@ -626,7 +630,7 @@ function CourseDetailView({
   onAskAiWithContext: (contextText: string) => void;
   onSeedCurriculum?: () => Promise<void>;
 }) {
-  const isFaculty = profile.role === 'FACULTY' && course.facultyId === profile.userId;
+  const isFaculty = profile.role === 'ADMIN' && course.facultyId === profile.userId;
   const [units, setUnits] = useState<CourseUnit[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -723,7 +727,7 @@ function CourseDetailView({
           >
             <Sparkles className="w-3.5 h-3.5" /> Ask AI About Course
           </button>
-          {isPreviewOnly && profile.role === 'FACULTY' && onSeedCurriculum && (
+          {isPreviewOnly && profile.role === 'ADMIN' && onSeedCurriculum && (
             <button
               type="button"
                 onClick={() => {
