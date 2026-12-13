@@ -251,7 +251,7 @@ export function LandingAuthPage({
 
           {/* Bottom 2-Column Row Anchored Comfortably Below Headline */}
           <div className="relative mt-auto pt-4 grid lg:grid-cols-12 gap-6 items-end min-h-0">
-            {/* Left: Peach-coral 3D Airplane + Tagline + Dark Action Tiles + Get Started */}
+            {/* Left: Peach-coral 3D Airplane + Tagline + Get Started */}
             <div className="lg:col-span-6 pb-6 sm:pb-10 flex flex-col items-start gap-3.5 relative z-10">
               <div className="hidden sm:block w-32 xl:w-36 -ml-2">
                 <img
@@ -267,24 +267,6 @@ export function LandingAuthPage({
               </p>
 
               <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => openLoginForRole('SCHOOL_STUDENT')}
-                  title="School Student Login"
-                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#2D3134] text-white flex flex-col items-center justify-center shadow-md hover:bg-[#1D2D35] transition"
-                >
-                  <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />
-                  <span className="text-[8px] font-bold mt-0.5 uppercase">School</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openLoginForRole('UNIVERSITY_STUDENT')}
-                  title="University Student Login"
-                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#2D3134] text-white flex flex-col items-center justify-center shadow-md hover:bg-[#1D2D35] transition"
-                >
-                  <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
-                  <span className="text-[8px] font-bold mt-0.5 uppercase">Uni</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => openLoginForRole('SCHOOL_STUDENT')}
