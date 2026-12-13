@@ -2,10 +2,13 @@ import React, { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
   BookOpen,
   GraduationCap,
   KeyRound,
+  Layers,
   LogIn,
+  Microscope,
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
@@ -24,28 +27,56 @@ const ROLE_OPTIONS: {
   tabLabel: string;
   badge: string;
   title: string;
+  demoUser: string;
   icon: React.ReactNode;
 }[] = [
   {
     role: 'SCHOOL_STUDENT',
-    tabLabel: 'School Student',
-    badge: 'School Credentials',
+    tabLabel: 'School Students',
+    badge: 'Classes 6–10 DB',
     title: 'School Students Portal',
+    demoUser: 'aarav',
     icon: <BookOpen className="w-4 h-4" />,
   },
   {
+    role: 'INTERMEDIATE_STUDENT',
+    tabLabel: 'Intermediate',
+    badge: 'Classes 11–12 DB',
+    title: 'Intermediate Students Portal',
+    demoUser: 'kiran',
+    icon: <Layers className="w-4 h-4" />,
+  },
+  {
+    role: 'DEGREE_STUDENT',
+    tabLabel: 'Degree Students',
+    badge: 'B.Sc / BCA / BBA DB',
+    title: 'Degree Students Portal',
+    demoUser: 'sneha',
+    icon: <Award className="w-4 h-4" />,
+  },
+  {
     role: 'UNIVERSITY_STUDENT',
-    tabLabel: 'University Student',
-    badge: 'University Credentials',
-    title: 'University Students Portal',
+    tabLabel: 'B.Tech / University',
+    badge: 'Engineering / PG DB',
+    title: 'B.Tech & University Portal',
+    demoUser: 'diya',
     icon: <GraduationCap className="w-4 h-4" />,
   },
   {
     role: 'FACULTY',
-    tabLabel: 'Faculty (Admin)',
-    badge: 'Admin Credentials',
-    title: 'Faculty Admin Portal',
+    tabLabel: 'Faculty',
+    badge: 'Educators DB',
+    title: 'Faculty Portal',
+    demoUser: 'admin',
     icon: <ShieldCheck className="w-4 h-4" />,
+  },
+  {
+    role: 'RESEARCHER',
+    tabLabel: 'Researchers',
+    badge: 'Research Lab DB',
+    title: 'Researchers Portal',
+    demoUser: 'meera',
+    icon: <Microscope className="w-4 h-4" />,
   },
 ];
 
@@ -88,6 +119,16 @@ export function LandingAuthPage({
   const [schoolRollNo, setSchoolRollNo] = useState('');
   const [preferredLanguage, setPreferredLanguage] = useState('Telugu');
 
+  // Intermediate Registration fields
+  const [interCollege, setInterCollege] = useState('');
+  const [interYear, setInterYear] = useState('1st Year (Class 11)');
+  const [interStream, setInterStream] = useState('MPC');
+
+  // Degree Registration fields
+  const [degreeCollege, setDegreeCollege] = useState('');
+  const [degreeCourseName, setDegreeCourseName] = useState('B.Sc Computer Science');
+  const [degreeDept, setDegreeDept] = useState('Computer Applications');
+
   // University Student Registration fields
   const [uniName, setUniName] = useState('');
   const [uniRegNo, setUniRegNo] = useState('');
@@ -95,6 +136,12 @@ export function LandingAuthPage({
   const [uniDegree, setUniDegree] = useState('B.Tech CSE');
   const [uniYear, setUniYear] = useState('3rd Year');
   const [uniSemester, setUniSemester] = useState('5th Semester');
+
+  // Researcher Registration fields
+  const [researchInstitution, setResearchInstitution] = useState('');
+  const [researcherIdInput, setResearcherIdInput] = useState('');
+  const [researchDomain, setResearchDomain] = useState('AI & Machine Learning');
+  const [researchTrack, setResearchTrack] = useState('PhD / AI Scholar');
 
   // Faculty Registration fields
   const [facultyIdInput, setFacultyIdInput] = useState('');
@@ -141,17 +188,20 @@ export function LandingAuthPage({
             />
           </div>
 
-          <nav className="hidden md:flex items-center gap-2.5">
+          <nav className="hidden lg:flex items-center gap-2">
             {[
               { label: 'School', role: 'SCHOOL_STUDENT' as UserRole },
-              { label: 'University', role: 'UNIVERSITY_STUDENT' as UserRole },
+              { label: 'Intermediate', role: 'INTERMEDIATE_STUDENT' as UserRole },
+              { label: 'Degree', role: 'DEGREE_STUDENT' as UserRole },
+              { label: 'B.Tech / Uni', role: 'UNIVERSITY_STUDENT' as UserRole },
               { label: 'Faculty', role: 'FACULTY' as UserRole },
+              { label: 'Research', role: 'RESEARCHER' as UserRole },
             ].map((item) => (
               <button
                 key={item.label}
                 type="button"
                 onClick={() => openLoginForRole(item.role)}
-                className="px-4 py-2 rounded-full bg-white text-xs font-medium text-[#1D2D35] shadow-xs hover:bg-[#FFF0F1] hover:text-[#E56B6F] transition"
+                className="px-3.5 py-2 rounded-full bg-white text-xs font-medium text-[#1D2D35] shadow-xs hover:bg-[#FFF0F1] hover:text-[#E56B6F] transition"
               >
                 {item.label}
               </button>
@@ -275,7 +325,7 @@ export function LandingAuthPage({
     );
   }
 
-  // --- THREE INDEPENDENT PORTALS: LOGIN / REGISTER / RECOVER (ZERO EMAIL AUTH) ---
+  // --- SIX INDEPENDENT PORTALS: LOGIN / REGISTER / RECOVER (SEPARATE DB PER ROLE) ---
   const current = ROLE_OPTIONS.find((r) => r.role === selectedRole) || ROLE_OPTIONS[0];
   const combinedError = localError || authError;
 
@@ -284,9 +334,18 @@ export function LandingAuthPage({
     if (selectedRole === 'SCHOOL_STUDENT') {
       setLoginUsername('aarav');
       setLoginPassword('school123');
+    } else if (selectedRole === 'INTERMEDIATE_STUDENT') {
+      setLoginUsername('kiran');
+      setLoginPassword('inter123');
+    } else if (selectedRole === 'DEGREE_STUDENT') {
+      setLoginUsername('sneha');
+      setLoginPassword('degree123');
     } else if (selectedRole === 'UNIVERSITY_STUDENT') {
       setLoginUsername('diya');
       setLoginPassword('uni123');
+    } else if (selectedRole === 'RESEARCHER') {
+      setLoginUsername('meera');
+      setLoginPassword('research123');
     } else {
       setLoginUsername(FACULTY_ADMIN_ID);
       setLoginPassword(FACULTY_ADMIN_PASSWORD);
@@ -323,30 +382,66 @@ export function LandingAuthPage({
                 studentRollNo: schoolRollNo,
                 preferredLanguage,
               }
-            : selectedRole === 'UNIVERSITY_STUDENT'
+            : selectedRole === 'INTERMEDIATE_STUDENT'
               ? {
-                  role: 'UNIVERSITY_STUDENT',
+                  role: 'INTERMEDIATE_STUDENT',
                   fullName: regFullName,
                   username: regUsername,
                   password: regPassword,
-                  universityName: uniName,
-                  registrationNo: uniRegNo,
-                  department: uniDept,
-                  degreeCourse: uniDegree,
-                  academicYear: uniYear,
-                  semester: uniSemester,
+                  collegeName: interCollege,
+                  classYear: interYear,
+                  streamGroup: interStream,
+                  studentRollNo: schoolRollNo,
+                  preferredLanguage,
                 }
-              : {
-                  role: 'FACULTY',
-                  fullName: regFullName,
-                  username: regUsername,
-                  password: regPassword,
-                  facultyId: facultyIdInput,
-                  institutionName: facultyInstitution,
-                  department: facultyDept,
-                  designation: facultyDesignation,
-                  specialization: facultySpecialization,
-                };
+              : selectedRole === 'DEGREE_STUDENT'
+                ? {
+                    role: 'DEGREE_STUDENT',
+                    fullName: regFullName,
+                    username: regUsername,
+                    password: regPassword,
+                    collegeName: degreeCollege,
+                    registrationNo: uniRegNo,
+                    department: degreeDept,
+                    degreeCourse: degreeCourseName,
+                    academicYear: uniYear,
+                    semester: uniSemester,
+                  }
+                : selectedRole === 'UNIVERSITY_STUDENT'
+                  ? {
+                      role: 'UNIVERSITY_STUDENT',
+                      fullName: regFullName,
+                      username: regUsername,
+                      password: regPassword,
+                      universityName: uniName,
+                      registrationNo: uniRegNo,
+                      department: uniDept,
+                      degreeCourse: uniDegree,
+                      academicYear: uniYear,
+                      semester: uniSemester,
+                    }
+                  : selectedRole === 'RESEARCHER'
+                    ? {
+                        role: 'RESEARCHER',
+                        fullName: regFullName,
+                        username: regUsername,
+                        password: regPassword,
+                        institutionName: researchInstitution,
+                        researcherId: researcherIdInput,
+                        researchDomain,
+                        researchTrack,
+                      }
+                    : {
+                        role: 'FACULTY',
+                        fullName: regFullName,
+                        username: regUsername,
+                        password: regPassword,
+                        facultyId: facultyIdInput,
+                        institutionName: facultyInstitution,
+                        department: facultyDept,
+                        designation: facultyDesignation,
+                        specialization: facultySpecialization,
+                      };
 
         const res = await registerWithBackend(payload);
         if (res.pendingApproval) {
@@ -432,8 +527,8 @@ export function LandingAuthPage({
                 <h1 className="text-2xl font-extrabold text-[#1D2D35]">{current.title}</h1>
               </div>
 
-              {/* 3 Independent Portal Tabs */}
-              <div className="grid grid-cols-3 gap-2.5">
+              {/* 6 Independent Portal Tabs (Equal 2x3 Grid, Separate Database per Role) */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {ROLE_OPTIONS.map((opt) => {
                   const active = selectedRole === opt.role;
                   return (
@@ -507,7 +602,7 @@ export function LandingAuthPage({
                         onClick={fillDemoForRole}
                         className="text-[11px] font-semibold text-[#E15B64] hover:underline"
                       >
-                        Fill Demo ({selectedRole === 'SCHOOL_STUDENT' ? 'aarav' : selectedRole === 'UNIVERSITY_STUDENT' ? 'diya' : 'admin'})
+                        Fill Demo ({current.demoUser})
                       </button>
                     </div>
                     <div className="grid sm:grid-cols-2 gap-3">
@@ -520,7 +615,7 @@ export function LandingAuthPage({
                           required
                           value={loginUsername}
                           onChange={(e) => setLoginUsername(e.target.value)}
-                          placeholder={selectedRole === 'SCHOOL_STUDENT' ? 'aarav' : selectedRole === 'UNIVERSITY_STUDENT' ? 'diya' : 'admin'}
+                          placeholder={current.demoUser}
                           className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-[#1D2D35] text-sm"
                         />
                       </div>
@@ -659,6 +754,210 @@ export function LandingAuthPage({
                             >
                               <option value="Telugu">Telugu (తెలుగు)</option>
                               <option value="Indian English">Indian English</option>
+                            </select>
+                          </div>
+                        </div>
+                      </>
+                    )}
+
+                    {selectedRole === 'INTERMEDIATE_STUDENT' && (
+                      <>
+                        <div className="grid sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Junior College Name *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={interCollege}
+                              onChange={(e) => setInterCollege(e.target.value)}
+                              placeholder="e.g. AP Model Junior College"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Year / Class *
+                            </label>
+                            <select
+                              value={interYear}
+                              onChange={(e) => setInterYear(e.target.value)}
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
+                            >
+                              <option value="1st Year (Class 11)">1st Year (Class 11)</option>
+                              <option value="2nd Year (Class 12)">2nd Year (Class 12)</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div className="grid sm:grid-cols-3 gap-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Stream *
+                            </label>
+                            <select
+                              value={interStream}
+                              onChange={(e) => setInterStream(e.target.value)}
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
+                            >
+                              <option value="MPC">MPC</option>
+                              <option value="BiPC">BiPC</option>
+                              <option value="CEC">CEC</option>
+                              <option value="MEC">MEC</option>
+                              <option value="Vocational">Vocational</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Roll No (optional)
+                            </label>
+                            <input
+                              type="text"
+                              value={schoolRollNo}
+                              onChange={(e) => setSchoolRollNo(e.target.value.toUpperCase())}
+                              placeholder="INT-204"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm uppercase font-mono"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Language *
+                            </label>
+                            <select
+                              value={preferredLanguage}
+                              onChange={(e) => setPreferredLanguage(e.target.value)}
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
+                            >
+                              <option value="Telugu">Telugu (తెలుగు)</option>
+                              <option value="Indian English">Indian English</option>
+                              <option value="Hindi">Hindi (हिन्दी)</option>
+                            </select>
+                          </div>
+                        </div>
+                      </>
+                    )}
+
+                    {selectedRole === 'DEGREE_STUDENT' && (
+                      <>
+                        <div className="grid sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Degree College Name *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={degreeCollege}
+                              onChange={(e) => setDegreeCollege(e.target.value)}
+                              placeholder="e.g. Govt Degree College"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Registration / Hall Ticket No *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={uniRegNo}
+                              onChange={(e) => setUniRegNo(e.target.value.toUpperCase())}
+                              placeholder="e.g. DEG-24-309"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm uppercase font-mono"
+                            />
+                          </div>
+                        </div>
+                        <div className="grid sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Degree Program *
+                            </label>
+                            <select
+                              value={degreeCourseName}
+                              onChange={(e) => setDegreeCourseName(e.target.value)}
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
+                            >
+                              <option value="B.Sc Computer Science">B.Sc Computer Science</option>
+                              <option value="BCA">BCA</option>
+                              <option value="B.Sc Data Science">B.Sc Data Science</option>
+                              <option value="B.Com Computer Applications">B.Com Computer Applications</option>
+                              <option value="BBA">BBA</option>
+                              <option value="B.A">B.A</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Department *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={degreeDept}
+                              onChange={(e) => setDegreeDept(e.target.value)}
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
+                            />
+                          </div>
+                        </div>
+                      </>
+                    )}
+
+                    {selectedRole === 'RESEARCHER' && (
+                      <>
+                        <div className="grid sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Research Institute / Lab / University *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={researchInstitution}
+                              onChange={(e) => setResearchInstitution(e.target.value)}
+                              placeholder="e.g. IIIT AI Research Lab"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Researcher / ORCID ID *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={researcherIdInput}
+                              onChange={(e) => setResearcherIdInput(e.target.value.toUpperCase())}
+                              placeholder="RES-AI-09"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm uppercase font-mono"
+                            />
+                          </div>
+                        </div>
+                        <div className="grid sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Research Domain *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={researchDomain}
+                              onChange={(e) => setResearchDomain(e.target.value)}
+                              placeholder="e.g. NLP, RAG, Computer Vision"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                              Research Track *
+                            </label>
+                            <select
+                              value={researchTrack}
+                              onChange={(e) => setResearchTrack(e.target.value)}
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
+                            >
+                              <option value="PhD Scholar">PhD Scholar</option>
+                              <option value="M.S. / M.Tech Research">M.S. / M.Tech Research</option>
+                              <option value="AI Research Scholar">AI Research Scholar</option>
+                              <option value="Independent Researcher">Independent Researcher</option>
                             </select>
                           </div>
                         </div>

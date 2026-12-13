@@ -1,44 +1,136 @@
 -- ============================================================================
--- A to AI — Complete Supabase PostgreSQL Database Schema (No Email Auth)
+-- A to AI — Multi-Role Supabase PostgreSQL Schema (6 Separate Role Databases)
+-- Roles: School Students, Intermediate Students, Degree Students,
+--        B.Tech / University Students, Faculty Members, Researchers
 -- Run this in Supabase SQL Editor:
 -- https://supabase.com/dashboard/project/lxugvwblwnlwvxzzcdey/sql/new
 -- ============================================================================
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- 1. Independent Username + Role User Accounts (Zero Email Columns)
-CREATE TABLE IF NOT EXISTS public.users (
+-- 1A. Separate DB Table: School Students (Classes 6-10)
+CREATE TABLE IF NOT EXISTS public.school_students (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  role TEXT NOT NULL CHECK (role IN ('SCHOOL_STUDENT', 'UNIVERSITY_STUDENT', 'FACULTY')),
-  username TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'SCHOOL_STUDENT',
+  username TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
   full_name TEXT NOT NULL,
   account_status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (account_status IN ('ACTIVE', 'PENDING', 'LOCKED')),
   school_name TEXT DEFAULT '',
-  class_grade TEXT DEFAULT '',
+  class_grade TEXT DEFAULT 'Class 9',
   student_roll_no TEXT DEFAULT '',
   preferred_language TEXT DEFAULT 'Telugu',
-  university_name TEXT DEFAULT '',
-  registration_no TEXT DEFAULT '',
-  department TEXT DEFAULT '',
-  degree_course TEXT DEFAULT '',
-  academic_year TEXT DEFAULT '',
-  semester TEXT DEFAULT '',
-  faculty_id TEXT DEFAULT '',
-  designation TEXT DEFAULT '',
-  specialization TEXT DEFAULT '',
   recovery_code_hash TEXT NOT NULL DEFAULT '',
   failed_attempts INTEGER NOT NULL DEFAULT 0,
   locked_until BIGINT NOT NULL DEFAULT 0,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (role, username)
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 2. HTTP-Only Cookie Sessions
+-- 1B. Separate DB Table: Intermediate Students (Higher Secondary 11-12)
+CREATE TABLE IF NOT EXISTS public.intermediate_students (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  role TEXT NOT NULL DEFAULT 'INTERMEDIATE_STUDENT',
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  account_status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (account_status IN ('ACTIVE', 'PENDING', 'LOCKED')),
+  college_name TEXT DEFAULT '',
+  class_year TEXT DEFAULT '1st Year (Class 11)',
+  stream_group TEXT DEFAULT 'MPC',
+  student_roll_no TEXT DEFAULT '',
+  preferred_language TEXT DEFAULT 'Telugu',
+  recovery_code_hash TEXT NOT NULL DEFAULT '',
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 1C. Separate DB Table: Degree Students (B.Sc, BCA, BBA, B.Com, B.A)
+CREATE TABLE IF NOT EXISTS public.degree_students (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  role TEXT NOT NULL DEFAULT 'DEGREE_STUDENT',
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  account_status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (account_status IN ('ACTIVE', 'PENDING', 'LOCKED')),
+  college_name TEXT DEFAULT '',
+  registration_no TEXT DEFAULT '',
+  department TEXT DEFAULT 'Computer Applications',
+  degree_course TEXT DEFAULT 'B.Sc Computer Science',
+  academic_year TEXT DEFAULT '2nd Year',
+  semester TEXT DEFAULT '3rd Semester',
+  preferred_language TEXT DEFAULT 'Indian English',
+  recovery_code_hash TEXT NOT NULL DEFAULT '',
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 1D. Separate DB Table: B.Tech / University Students
+CREATE TABLE IF NOT EXISTS public.university_students (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  role TEXT NOT NULL DEFAULT 'UNIVERSITY_STUDENT',
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  account_status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (account_status IN ('ACTIVE', 'PENDING', 'LOCKED')),
+  university_name TEXT DEFAULT '',
+  registration_no TEXT DEFAULT '',
+  department TEXT DEFAULT 'Computer Science',
+  degree_course TEXT DEFAULT 'B.Tech CSE',
+  academic_year TEXT DEFAULT '3rd Year',
+  semester TEXT DEFAULT '5th Semester',
+  preferred_language TEXT DEFAULT 'Indian English',
+  recovery_code_hash TEXT NOT NULL DEFAULT '',
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 1E. Separate DB Table: Faculty Members
+CREATE TABLE IF NOT EXISTS public.faculty_members (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  role TEXT NOT NULL DEFAULT 'FACULTY',
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  account_status TEXT NOT NULL DEFAULT 'PENDING' CHECK (account_status IN ('ACTIVE', 'PENDING', 'LOCKED')),
+  institution_name TEXT DEFAULT '',
+  faculty_id TEXT DEFAULT '',
+  department TEXT DEFAULT 'AI & Data Science',
+  designation TEXT DEFAULT 'Assistant Professor',
+  specialization TEXT DEFAULT 'Artificial Intelligence',
+  preferred_language TEXT DEFAULT 'Indian English',
+  recovery_code_hash TEXT NOT NULL DEFAULT '',
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 1F. Separate DB Table: Researchers
+CREATE TABLE IF NOT EXISTS public.researchers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  role TEXT NOT NULL DEFAULT 'RESEARCHER',
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  account_status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (account_status IN ('ACTIVE', 'PENDING', 'LOCKED')),
+  institution_name TEXT DEFAULT '',
+  researcher_id TEXT DEFAULT '',
+  research_domain TEXT DEFAULT 'AI & Machine Learning',
+  research_track TEXT DEFAULT 'PhD / AI Scholar',
+  preferred_language TEXT DEFAULT 'Indian English',
+  recovery_code_hash TEXT NOT NULL DEFAULT '',
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 2. HTTP-Only Cookie Sessions (Partitioned by Role)
 CREATE TABLE IF NOT EXISTS public.auth_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   token_hash TEXT UNIQUE NOT NULL,
-  user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL,
   role TEXT NOT NULL,
   expires_at BIGINT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -51,7 +143,7 @@ CREATE TABLE IF NOT EXISTS public.courses (
   title TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
   subject TEXT NOT NULL DEFAULT '',
-  academic_level TEXT NOT NULL CHECK (academic_level IN ('SCHOOL', 'UNIVERSITY', 'ALL')),
+  academic_level TEXT NOT NULL CHECK (academic_level IN ('SCHOOL', 'INTERMEDIATE', 'DEGREE', 'UNIVERSITY', 'RESEARCH', 'ALL')),
   faculty_id TEXT NOT NULL DEFAULT 'faculty_admin',
   faculty_name TEXT NOT NULL DEFAULT 'Faculty Admin',
   published BOOLEAN NOT NULL DEFAULT TRUE,
@@ -114,7 +206,7 @@ CREATE TABLE IF NOT EXISTS public.enrollments (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 5. Assignments & Student Submissions / Marks
+-- 5. Assignments & Submissions / Marks
 CREATE TABLE IF NOT EXISTS public.assignments (
   id TEXT PRIMARY KEY,
   course_id TEXT NOT NULL,
@@ -146,7 +238,7 @@ CREATE TABLE IF NOT EXISTS public.assignment_submissions (
   submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 6. QR-Gated Timed Exams, Answer Keys & Student Attempts / Marks
+-- 6. QR-Gated Timed Exams, Answer Keys & Attempts / Marks
 CREATE TABLE IF NOT EXISTS public.exams (
   id TEXT PRIMARY KEY,
   course_id TEXT NOT NULL,
@@ -232,7 +324,7 @@ CREATE TABLE IF NOT EXISTS public.notifications (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 8. Ask A to AI Conversations, Study Documents & Code/SQL Sandbox Logs
+-- 8. Ask A to AI Documents, Conversations & Coding Submissions
 CREATE TABLE IF NOT EXISTS public.user_documents (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,
@@ -261,7 +353,7 @@ CREATE TABLE IF NOT EXISTS public.coding_submissions (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 9. Fast Full-State Sync Store
+-- 9. Per-Role Isolated App State Store + Shared Course Sync
 CREATE TABLE IF NOT EXISTS public.app_kv (
   k TEXT PRIMARY KEY,
   v JSONB NOT NULL DEFAULT '{}'::jsonb,

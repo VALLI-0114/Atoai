@@ -85,9 +85,24 @@ function sha256(value) {
   return crypto.createHash('sha256').update(String(value)).digest('hex');
 }
 
-function signSessionUserId(userId) {
+const ROLE_USER_TABLES = {
+  SCHOOL_STUDENT: 'school_students',
+  INTERMEDIATE_STUDENT: 'intermediate_students',
+  DEGREE_STUDENT: 'degree_students',
+  UNIVERSITY_STUDENT: 'university_students',
+  FACULTY: 'faculty_members',
+  RESEARCHER: 'researchers',
+};
+
+function getRoleTable(role) {
+  const tbl = ROLE_USER_TABLES[String(role || '')];
+  if (!tbl) throw new Error('Unsupported role portal selected.');
+  return tbl;
+}
+
+function signSessionUser(userId, role) {
   const exp = Date.now() + 7 * 24 * 60 * 60 * 1000;
-  const payload = Buffer.from(JSON.stringify({ uid: userId, exp })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ uid: userId, role, exp })).toString('base64url');
   const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
   return `${payload}.${sig}`;
 }
@@ -102,8 +117,8 @@ function verifySignedToken(token) {
     const b = Buffer.from(expected);
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
     const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    if (!parsed.uid || !parsed.exp || parsed.exp <= Date.now()) return null;
-    return String(parsed.uid);
+    if (!parsed.uid || !parsed.role || !parsed.exp || parsed.exp <= Date.now()) return null;
+    return { uid: String(parsed.uid), role: String(parsed.role) };
   } catch {
     return null;
   }
@@ -111,60 +126,68 @@ function verifySignedToken(token) {
 
 function toSafeUser(row) {
   if (!row) return null;
+  const inst =
+    row.school_name || row.college_name || row.university_name || row.institution_name || row.faculty_id || '';
+  const level =
+    row.class_grade ||
+    row.class_year ||
+    row.degree_course ||
+    row.research_track ||
+    row.department ||
+    '';
+  const roll =
+    row.student_roll_no ||
+    row.registration_no ||
+    row.faculty_id ||
+    row.researcher_id ||
+    '';
   return {
     userId: row.id,
     role: row.role,
     username: row.username,
     fullName: row.full_name,
     accountStatus: row.account_status,
-    schoolName: row.school_name || '',
-    classGrade: row.class_grade || '',
-    rollNumber: row.student_roll_no || row.registration_no || row.faculty_id || '',
+    schoolName: row.school_name || row.college_name || '',
+    classGrade: row.class_grade || row.class_year || '',
+    rollNumber: roll,
     preferredLanguage: row.preferred_language || 'Telugu',
-    universityName: row.university_name || '',
+    universityName: row.university_name || row.college_name || '',
     registrationNo: row.registration_no || '',
-    department: row.department || '',
-    degreeCourse: row.degree_course || '',
-    academicYear: row.academic_year || '',
+    department: row.department || row.stream_group || row.research_domain || '',
+    degreeCourse: row.degree_course || row.stream_group || row.research_track || '',
+    academicYear: row.academic_year || row.class_year || '',
     semester: row.semester || '',
-    facultyId: row.faculty_id || '',
-    designation: row.designation || '',
-    specialization: row.specialization || '',
-    institution: row.school_name || row.university_name || row.faculty_id || '',
-    academicLevel: row.class_grade || row.degree_course || row.department || '',
+    facultyId: row.faculty_id || row.researcher_id || '',
+    designation: row.designation || row.research_track || '',
+    specialization: row.specialization || row.research_domain || '',
+    institution: inst,
+    academicLevel: level,
     createdAtMillis: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
   };
 }
 
-function defaultSeedRows() {
+function defaultSeedsByRole() {
   const nowIso = new Date().toISOString();
-  return [
-    {
+  return {
+    FACULTY: {
       id: '00000000-0000-4000-8000-000000000001',
       role: 'FACULTY',
       username: 'admin',
       password_hash: hashPassword('admin123'),
       full_name: 'Faculty Admin',
       account_status: 'ACTIVE',
-      school_name: '',
-      class_grade: '',
-      student_roll_no: '',
-      preferred_language: 'Indian English',
-      university_name: 'A to AI Institute',
-      registration_no: '',
-      department: 'AI & Data Science',
-      degree_course: '',
-      academic_year: '',
-      semester: '',
+      institution_name: 'A to AI Institute',
       faculty_id: 'FAC-ADMIN-01',
+      department: 'AI & Data Science',
       designation: 'Lead AI Educator',
       specialization: 'AI, ML & Python',
+      preferred_language: 'Indian English',
       recovery_code_hash: sha256('REC-ADMIN-2026'),
       failed_attempts: 0,
       locked_until: 0,
       created_at: nowIso,
     },
-    {
+    SCHOOL_STUDENT: {
       id: '00000000-0000-4000-8000-000000000002',
       role: 'SCHOOL_STUDENT',
       username: 'aarav',
@@ -175,76 +198,119 @@ function defaultSeedRows() {
       class_grade: 'Class 9',
       student_roll_no: 'SCH-101',
       preferred_language: 'Telugu',
-      university_name: '',
-      registration_no: '',
-      department: '',
-      degree_course: '',
-      academic_year: '',
-      semester: '',
-      faculty_id: '',
-      designation: '',
-      specialization: '',
       recovery_code_hash: sha256('REC-AARAV-2026'),
       failed_attempts: 0,
       locked_until: 0,
       created_at: nowIso,
     },
-    {
+    INTERMEDIATE_STUDENT: {
+      id: '00000000-0000-4000-8000-000000000004',
+      role: 'INTERMEDIATE_STUDENT',
+      username: 'kiran',
+      password_hash: hashPassword('inter123'),
+      full_name: 'Kiran Sai',
+      account_status: 'ACTIVE',
+      college_name: 'AP Model Junior College',
+      class_year: '2nd Year (Class 12)',
+      stream_group: 'MPC',
+      student_roll_no: 'INT-204',
+      preferred_language: 'Telugu',
+      recovery_code_hash: sha256('REC-KIRAN-2026'),
+      failed_attempts: 0,
+      locked_until: 0,
+      created_at: nowIso,
+    },
+    DEGREE_STUDENT: {
+      id: '00000000-0000-4000-8000-000000000005',
+      role: 'DEGREE_STUDENT',
+      username: 'sneha',
+      password_hash: hashPassword('degree123'),
+      full_name: 'Sneha Varma',
+      account_status: 'ACTIVE',
+      college_name: 'Andhra Loyola Degree College',
+      registration_no: 'DEG-24-309',
+      department: 'Computer Applications',
+      degree_course: 'B.Sc Computer Science',
+      academic_year: '2nd Year',
+      semester: '4th Semester',
+      preferred_language: 'Indian English',
+      recovery_code_hash: sha256('REC-SNEHA-2026'),
+      failed_attempts: 0,
+      locked_until: 0,
+      created_at: nowIso,
+    },
+    UNIVERSITY_STUDENT: {
       id: '00000000-0000-4000-8000-000000000003',
       role: 'UNIVERSITY_STUDENT',
       username: 'diya',
       password_hash: hashPassword('uni123'),
       full_name: 'Diya Reddy',
       account_status: 'ACTIVE',
-      school_name: '',
-      class_grade: '',
-      student_roll_no: '',
-      preferred_language: 'Indian English',
       university_name: 'JNTU-GV Vizianagaram',
       registration_no: '22VV1A0501',
       department: 'Computer Science',
       degree_course: 'B.Tech CSE',
       academic_year: '3rd Year',
       semester: '5th Semester',
-      faculty_id: '',
-      designation: '',
-      specialization: '',
+      preferred_language: 'Indian English',
       recovery_code_hash: sha256('REC-DIYA-2026'),
       failed_attempts: 0,
       locked_until: 0,
       created_at: nowIso,
     },
-  ];
+    RESEARCHER: {
+      id: '00000000-0000-4000-8000-000000000006',
+      role: 'RESEARCHER',
+      username: 'meera',
+      password_hash: hashPassword('research123'),
+      full_name: 'Dr. Meera Nair',
+      account_status: 'ACTIVE',
+      institution_name: 'IIIT AI Research Lab',
+      researcher_id: 'RES-AI-09',
+      research_domain: 'RAG & Multilingual LLMs',
+      research_track: 'AI Research Scholar',
+      preferred_language: 'Indian English',
+      recovery_code_hash: sha256('REC-MEERA-2026'),
+      failed_attempts: 0,
+      locked_until: 0,
+      created_at: nowIso,
+    },
+  };
 }
 
 let seedEnsured = false;
 async function ensureSeedUsers() {
   if (seedEnsured) return true;
-  const check = await sbFetch('/users?select=id&limit=1');
+  const check = await sbFetch('/school_students?select=id&limit=1');
   if (!check.ok) {
     return false;
   }
-  const seeds = defaultSeedRows();
-  await sbFetch('/users?on_conflict=role,username', {
-    method: 'POST',
-    headers: { Prefer: 'resolution=ignore-duplicates' },
-    body: JSON.stringify(seeds),
-  });
+  const seeds = defaultSeedsByRole();
+  await Promise.all(
+    Object.entries(seeds).map(([role, row]) =>
+      sbFetch(`/${ROLE_USER_TABLES[role]}?on_conflict=username`, {
+        method: 'POST',
+        headers: { Prefer: 'resolution=ignore-duplicates' },
+        body: JSON.stringify([row]),
+      })
+    )
+  );
   seedEnsured = true;
   return true;
 }
 
 const supabaseStore = {
-  async findUserById(id) {
-    const r = await sbFetch(`/users?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);
+  async findUserById(id, role) {
+    const tbl = ROLE_USER_TABLES[role];
+    if (!tbl) return null;
+    const r = await sbFetch(`/${tbl}?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);
     if (!r.ok) return null;
     return Array.isArray(r.data) ? r.data[0] || null : null;
   },
   async findUserByRoleUsername(role, username) {
+    const tbl = getRoleTable(role);
     await ensureSeedUsers();
-    const r = await sbFetch(
-      `/users?role=eq.${encodeURIComponent(role)}&username=eq.${encodeURIComponent(username)}&select=*&limit=1`
-    );
+    const r = await sbFetch(`/${tbl}?username=eq.${encodeURIComponent(username)}&select=*&limit=1`);
     if (!r.ok) {
       if (r.data?.code === 'PGRST205') {
         throw new Error('Supabase tables are not initialized yet. Run supabase/schema.sql in Supabase SQL Editor.');
@@ -253,8 +319,9 @@ const supabaseStore = {
     }
     return Array.isArray(r.data) ? r.data[0] || null : null;
   },
-  async insertUser(u) {
-    const r = await sbFetch('/users', {
+  async insertUser(role, u) {
+    const tbl = getRoleTable(role);
+    const r = await sbFetch(`/${tbl}`, {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
       body: JSON.stringify(u),
@@ -267,18 +334,19 @@ const supabaseStore = {
     }
     return Array.isArray(r.data) ? r.data[0] : u;
   },
-  async updateUserFields(id, patch) {
-    await sbFetch(`/users?id=eq.${encodeURIComponent(id)}`, {
+  async updateUserFields(role, id, patch) {
+    const tbl = getRoleTable(role);
+    await sbFetch(`/${tbl}?id=eq.${encodeURIComponent(id)}`, {
       method: 'PATCH',
       body: JSON.stringify(patch),
     });
   },
   async listPendingFaculty() {
-    const r = await sbFetch("/users?role=eq.FACULTY&account_status=eq.PENDING&select=*");
+    const r = await sbFetch("/faculty_members?account_status=eq.PENDING&select=*");
     return r.ok && Array.isArray(r.data) ? r.data : [];
   },
   async approveFaculty(id) {
-    await sbFetch(`/users?id=eq.${encodeURIComponent(id)}&role=eq.FACULTY`, {
+    await sbFetch(`/faculty_members?id=eq.${encodeURIComponent(id)}`, {
       method: 'PATCH',
       body: JSON.stringify({ account_status: 'ACTIVE' }),
     });
@@ -659,15 +727,15 @@ async function getSessionUser(req) {
   const cookies = parseCookies(req);
   const token = cookies.atoai_session;
   if (!token) return null;
-  const uid = verifySignedToken(token);
-  if (!uid) return null;
-  const user = await supabaseStore.findUserById(uid);
+  const parsed = verifySignedToken(token);
+  if (!parsed) return null;
+  const user = await supabaseStore.findUserById(parsed.uid, parsed.role);
   if (!user || user.account_status !== 'ACTIVE') return null;
   return { user, tokenHash: sha256(token) };
 }
 
 function createSessionCookie(res, user) {
-  const token = signSessionUserId(user.id);
+  const token = signSessionUser(user.id, user.role);
   const secureFlag = IS_VERCEL ? '; Secure' : '';
   res.setHeader(
     'Set-Cookie',
@@ -1064,7 +1132,7 @@ export async function handleRequest(req, res) {
       const password = String(body.password || '');
       const fullName = String(body.fullName || '').trim();
 
-      if (!['SCHOOL_STUDENT', 'UNIVERSITY_STUDENT', 'FACULTY'].includes(role)) {
+      if (!ROLE_USER_TABLES[role]) {
         sendJson(res, 400, { error: 'Invalid role selected.' });
         return;
       }
@@ -1089,33 +1157,70 @@ export async function handleRequest(req, res) {
       const id = crypto.randomUUID();
       const recoveryCode = `REC-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
       const accountStatus = role === 'FACULTY' ? 'PENDING' : 'ACTIVE';
-      const newUser = {
+      const baseFields = {
         id,
         role,
         username,
         password_hash: hashPassword(password),
         full_name: fullName,
         account_status: accountStatus,
-        school_name: String(body.schoolName || ''),
-        class_grade: String(body.classGrade || ''),
-        student_roll_no: String(body.studentRollNo || ''),
-        preferred_language: String(body.preferredLanguage || 'Telugu'),
-        university_name: String(body.universityName || ''),
-        registration_no: String(body.registrationNo || ''),
-        department: String(body.department || ''),
-        degree_course: String(body.degreeCourse || ''),
-        academic_year: String(body.academicYear || ''),
-        semester: String(body.semester || ''),
-        faculty_id: String(body.facultyId || ''),
-        designation: String(body.designation || ''),
-        specialization: String(body.specialization || ''),
+        preferred_language: String(body.preferredLanguage || 'Indian English'),
         recovery_code_hash: sha256(recoveryCode),
         failed_attempts: 0,
         locked_until: 0,
         created_at: new Date().toISOString(),
       };
 
-      const saved = await supabaseStore.insertUser(newUser);
+      const roleFields =
+        role === 'SCHOOL_STUDENT'
+          ? {
+              school_name: String(body.schoolName || ''),
+              class_grade: String(body.classGrade || 'Class 9'),
+              student_roll_no: String(body.studentRollNo || ''),
+              preferred_language: String(body.preferredLanguage || 'Telugu'),
+            }
+          : role === 'INTERMEDIATE_STUDENT'
+            ? {
+                college_name: String(body.collegeName || body.schoolName || ''),
+                class_year: String(body.classYear || body.classGrade || '1st Year (Class 11)'),
+                stream_group: String(body.streamGroup || 'MPC'),
+                student_roll_no: String(body.studentRollNo || ''),
+                preferred_language: String(body.preferredLanguage || 'Telugu'),
+              }
+            : role === 'DEGREE_STUDENT'
+              ? {
+                  college_name: String(body.collegeName || body.universityName || ''),
+                  registration_no: String(body.registrationNo || ''),
+                  department: String(body.department || 'Computer Applications'),
+                  degree_course: String(body.degreeCourse || 'B.Sc Computer Science'),
+                  academic_year: String(body.academicYear || '2nd Year'),
+                  semester: String(body.semester || '3rd Semester'),
+                }
+              : role === 'UNIVERSITY_STUDENT'
+                ? {
+                    university_name: String(body.universityName || ''),
+                    registration_no: String(body.registrationNo || ''),
+                    department: String(body.department || 'Computer Science'),
+                    degree_course: String(body.degreeCourse || 'B.Tech CSE'),
+                    academic_year: String(body.academicYear || '3rd Year'),
+                    semester: String(body.semester || '5th Semester'),
+                  }
+                : role === 'RESEARCHER'
+                  ? {
+                      institution_name: String(body.institutionName || ''),
+                      researcher_id: String(body.researcherId || ''),
+                      research_domain: String(body.researchDomain || 'AI & Machine Learning'),
+                      research_track: String(body.researchTrack || 'AI Research Scholar'),
+                    }
+                  : {
+                      institution_name: String(body.institutionName || ''),
+                      faculty_id: String(body.facultyId || ''),
+                      department: String(body.department || 'AI & Data Science'),
+                      designation: String(body.designation || 'Assistant Professor'),
+                      specialization: String(body.specialization || 'Artificial Intelligence'),
+                    };
+
+      const saved = await supabaseStore.insertUser(role, { ...baseFields, ...roleFields });
       if (accountStatus === 'ACTIVE') {
         const tokenHash = createSessionCookie(res, saved);
         void supabaseStore.saveAuthSession(tokenHash, saved);
@@ -1148,7 +1253,7 @@ export async function handleRequest(req, res) {
       if (!verifyPassword(password, row.password_hash)) {
         const fails = Number(row.failed_attempts || 0) + 1;
         const lockUntil = fails >= 5 ? Date.now() + 60_000 : 0;
-        await supabaseStore.updateUserFields(row.id, {
+        await supabaseStore.updateUserFields(role, row.id, {
           failed_attempts: fails >= 5 ? 0 : fails,
           locked_until: lockUntil,
         });
@@ -1162,7 +1267,7 @@ export async function handleRequest(req, res) {
         return;
       }
 
-      await supabaseStore.updateUserFields(row.id, { failed_attempts: 0, locked_until: 0 });
+      await supabaseStore.updateUserFields(role, row.id, { failed_attempts: 0, locked_until: 0 });
       const tokenHash = createSessionCookie(res, row);
       void supabaseStore.saveAuthSession(tokenHash, row);
       sendJson(res, 200, { user: toSafeUser(row) });
@@ -1195,7 +1300,7 @@ export async function handleRequest(req, res) {
         sendJson(res, 403, { error: 'Invalid username, role, or recovery code.' });
         return;
       }
-      await supabaseStore.updateUserFields(row.id, {
+      await supabaseStore.updateUserFields(role, row.id, {
         password_hash: hashPassword(newPassword),
         failed_attempts: 0,
         locked_until: 0,
@@ -1219,7 +1324,7 @@ export async function handleRequest(req, res) {
         sendJson(res, 400, { error: 'New password must be at least 6 characters.' });
         return;
       }
-      await supabaseStore.updateUserFields(active.user.id, {
+      await supabaseStore.updateUserFields(active.user.role, active.user.id, {
         password_hash: hashPassword(String(body.newPassword)),
       });
       sendJson(res, 200, { ok: true });
@@ -1355,9 +1460,15 @@ export async function handleRequest(req, res) {
       const roleDirective =
         role === 'SCHOOL_STUDENT'
           ? "You are 'Ask A to AI', a warm, polite, encouraging tutor for an Indian School Student (Classes 6-10). Explain concepts in simple, friendly everyday language with relatable examples, and support English, Telugu, or Hindi if asked."
-          : role === 'UNIVERSITY_STUDENT'
-            ? "You are 'Ask A to AI', a polite, sharp academic tutor for a University Student. Give clear, rigorous explanations with formulas, complexity notes, and clean code when relevant."
-            : "You are 'Ask A to AI', a polite pedagogical assistant for a Faculty Member. Help draft structured lessons, activities, rubrics, and assessments clearly.";
+          : role === 'INTERMEDIATE_STUDENT'
+            ? "You are 'Ask A to AI', a friendly and clear mentor for an Intermediate (Higher Secondary Classes 11-12) student. Bridge intuitive examples with intermediate math, logic, Python, and SQL clearly."
+            : role === 'DEGREE_STUDENT'
+              ? "You are 'Ask A to AI', an academic tutor for a Degree (B.Sc/BCA/BBA/B.Com/B.A) student. Explain data science, Python, statistics, and relational SQL with clear worked examples."
+              : role === 'UNIVERSITY_STUDENT'
+                ? "You are 'Ask A to AI', a polite, sharp academic tutor for a B.Tech / University Student. Give clear, rigorous explanations with formulas, complexity notes, and clean code when relevant."
+                : role === 'RESEARCHER'
+                  ? "You are 'Ask A to AI', a scholarly AI Research Assistant for Researchers. Discuss literature methodologies, model architectures, ablations, evaluation benchmarks, reproducible Python/math, and formal citations accurately."
+                  : "You are 'Ask A to AI', a polite pedagogical assistant for a Faculty Member. Help draft structured lessons, activities, rubrics, and assessments clearly.";
 
       const conversationRules = [
         roleDirective,

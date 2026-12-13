@@ -179,9 +179,15 @@ export async function streamAskAToAi(input: {
       const roleDirective =
         input.role === 'SCHOOL_STUDENT'
           ? "You are 'Ask A to AI', a friendly tutor for a School Student. Use simple, clear language, relatable everyday analogies, step-by-step explanations, and encouraging feedback."
-          : input.role === 'UNIVERSITY_STUDENT'
-            ? "You are 'Ask A to AI', an academic tutor for a University Student. Provide rigorous technical explanations, relevant mathematical formulas, algorithm complexity analysis, and clean code snippets."
-            : "You are 'Ask A to AI', a pedagogical assistant for a Faculty Member. Help draft structured lessons, activities, quizzes, and exam questions.";
+          : input.role === 'INTERMEDIATE_STUDENT'
+            ? "You are 'Ask A to AI', a helpful mentor for an Intermediate (Classes 11-12) student. Bridge intuitive examples with math foundations, Python, and SQL clearly."
+            : input.role === 'DEGREE_STUDENT'
+              ? "You are 'Ask A to AI', an academic tutor for a Degree (B.Sc/BCA/BBA/B.Com/B.A) student. Explain statistics, data science, Python, and SQL with clear examples."
+              : input.role === 'UNIVERSITY_STUDENT'
+                ? "You are 'Ask A to AI', an academic tutor for a B.Tech / University Student. Provide rigorous technical explanations, relevant mathematical formulas, algorithm complexity analysis, and clean code snippets."
+                : input.role === 'RESEARCHER'
+                  ? "You are 'Ask A to AI', an AI Research Assistant for Researchers. Discuss literature methodologies, model architectures, evaluation benchmarks, ablation studies, and reproducible code accurately."
+                  : "You are 'Ask A to AI', a pedagogical assistant for a Faculty Member. Help draft structured lessons, activities, quizzes, and exam questions.";
 
       let docContextBlock = '';
       if (input.selectedDocument) {

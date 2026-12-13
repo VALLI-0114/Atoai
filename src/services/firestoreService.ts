@@ -5,6 +5,7 @@ import {
   type CuratedCourseSeed,
 } from '../data/curriculumCatalog';
 import type { ExtractedDocument } from '../lib/docExtractor';
+import { ACADEMIC_LEVEL_LABELS } from '../types/models';
 import type {
   AcademicLevel,
   AiConversation,
@@ -762,7 +763,7 @@ export async function postPortalAnnouncement(
   db.announcements.unshift({
     id: shortId('ann', 10),
     courseId: 'portal_broadcast',
-    courseTitle: targetLevel === 'ALL' ? 'All Portals' : targetLevel === 'SCHOOL' ? 'School Portal' : 'University Portal',
+    courseTitle: ACADEMIC_LEVEL_LABELS[targetLevel] || 'All Portals',
     targetLevel,
     facultyId: cur.userId,
     facultyName,
@@ -1163,12 +1164,7 @@ export async function createExamWithKey(input: {
     db.announcements.unshift({
       id: shortId('ann', 10),
       courseId: input.course.id,
-      courseTitle:
-        resolvedTarget === 'SCHOOL'
-          ? 'School QR Exam'
-          : resolvedTarget === 'UNIVERSITY'
-            ? 'University QR Exam'
-            : 'Live QR Exam',
+      courseTitle: `${ACADEMIC_LEVEL_LABELS[resolvedTarget] || 'Live'} QR Exam`,
       targetLevel: resolvedTarget,
       facultyId: input.faculty.userId,
       facultyName: input.faculty.fullName || 'Faculty Admin',

@@ -14,6 +14,9 @@ import { SchoolSyllabusSection } from '../components/SchoolSyllabusSection';
 import { TopicLabPlain } from '../components/TopicLabPlain';
 import {
   ALL_CURATED_SEEDS,
+  DEGREE_CURATED_COURSES,
+  INTERMEDIATE_CURATED_COURSES,
+  RESEARCH_CURATED_COURSES,
   SCHOOL_CURATED_COURSES,
   UNIVERSITY_CURATED_COURSES,
   seedToPreviewCourse,
@@ -33,7 +36,7 @@ import type {
   Lesson,
   UserProfile,
 } from '../types/models';
-import { ACADEMIC_LEVEL_LABELS } from '../types/models';
+import { ACADEMIC_LEVEL_LABELS, USER_ROLE_META, roleToAcademicLevel } from '../types/models';
 
 export function CoursesPage({
   profile,
@@ -116,11 +119,11 @@ export function CoursesPage({
 }) {
   const isFaculty = profile.role === 'FACULTY';
   const isSchool = profile.role === 'SCHOOL_STUDENT';
-  const isUniversity = profile.role === 'UNIVERSITY_STUDENT';
+  const userLevel = roleToAcademicLevel(profile.role);
 
   const [classCodeInput, setClassCodeInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [levelFilter, setLevelFilter] = useState<'ALL' | 'SCHOOL' | 'UNIVERSITY'>('ALL');
+  const [levelFilter, setLevelFilter] = useState<AcademicLevel>('ALL');
   const [showCreateCourse, setShowCreateCourse] = useState(false);
   const [showSyllabusForFaculty, setShowSyllabusForFaculty] = useState(false);
   const [seeding, setSeeding] = useState(false);
@@ -136,22 +139,27 @@ export function CoursesPage({
   const [reqFinalExam, setReqFinalExam] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  // Merge Firestore courses with built-in curated syllabus previews
+  // Merge backend courses with built-in curated syllabus previews
   const liveCodes = new Set(courses.map((c) => c.classCode.toUpperCase()));
-  const roleSeeds = isSchool
-    ? SCHOOL_CURATED_COURSES
-    : isUniversity
-      ? UNIVERSITY_CURATED_COURSES
-      : ALL_CURATED_SEEDS;
+  const roleSeeds =
+    profile.role === 'SCHOOL_STUDENT'
+      ? SCHOOL_CURATED_COURSES
+      : profile.role === 'INTERMEDIATE_STUDENT'
+        ? INTERMEDIATE_CURATED_COURSES
+        : profile.role === 'DEGREE_STUDENT'
+          ? DEGREE_CURATED_COURSES
+          : profile.role === 'UNIVERSITY_STUDENT'
+            ? UNIVERSITY_CURATED_COURSES
+            : profile.role === 'RESEARCHER'
+              ? RESEARCH_CURATED_COURSES
+              : ALL_CURATED_SEEDS;
   const previewCourses = roleSeeds
     .filter((s) => !liveCodes.has(s.classCode.toUpperCase()))
     .map(seedToPreviewCourse);
 
   const visibleLiveCourses = courses.filter((c) => {
     if (isFaculty) return true;
-    if (isSchool) return c.academicLevel === 'SCHOOL' || c.academicLevel === 'ALL';
-    if (isUniversity) return c.academicLevel === 'UNIVERSITY' || c.academicLevel === 'ALL';
-    return true;
+    return c.academicLevel === userLevel || c.academicLevel === 'ALL';
   });
 
   const combinedCourses = [...visibleLiveCourses, ...previewCourses];
@@ -211,14 +219,12 @@ export function CoursesPage({
               ? 'Course Manager'
               : isSchool
                 ? 'AI Fundamentals Courses'
-                : 'University Courses'}
+                : `${USER_ROLE_META[profile.role].label} Courses`}
           </h1>
           <p className="text-sm text-[#4B5563]">
             {isFaculty
-              ? 'Create School & University courses and edit lessons'
-              : isSchool
-                ? 'Interactive 5-Unit 20-Hour AI curriculum for school learners'
-                : 'Applied ML, Data Science, DSA & SQL modules'}
+              ? 'Create courses for School, Intermediate, Degree, B.Tech/University & Researchers'
+              : USER_ROLE_META[profile.role].description}
           </p>
         </div>
         {isFaculty && (
@@ -285,17 +291,21 @@ export function CoursesPage({
           </div>
 
           {isFaculty ? (
-            <div className="md:col-span-4 flex gap-1.5 bg-white p-1 rounded-xl border border-[#E5E7EB]">
-              {(['ALL', 'SCHOOL', 'UNIVERSITY'] as const).map((lvl) => (
+            <div className="md:col-span-4 flex flex-wrap gap-1 bg-white p-1 rounded-xl border border-[#E5E7EB]">
+              {(['ALL', 'SCHOOL', 'INTERMEDIATE', 'DEGREE', 'UNIVERSITY', 'RESEARCH'] as const).map((lvl) => (
                 <button
                   key={lvl}
                   type="button"
                   onClick={() => setLevelFilter(lvl)}
-                  className={`flex-1 py-1.5 rounded-lg text-xs font-semibold ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${
                     levelFilter === lvl ? 'bg-[#F28B82] text-white' : 'text-[#4B5563]'
                   }`}
                 >
-                  {lvl === 'ALL' ? 'All' : lvl === 'SCHOOL' ? 'School' : 'University'}
+                  {lvl === 'ALL'
+                    ? 'All'
+                    : lvl === 'UNIVERSITY'
+                      ? 'B.Tech'
+                      : ACADEMIC_LEVEL_LABELS[lvl]}
                 </button>
               ))}
             </div>
@@ -474,9 +484,12 @@ export function CoursesPage({
                     onChange={(e) => setCLevel(e.target.value as AcademicLevel)}
                     className="w-full px-3 py-2 rounded-xl border border-[#E4DFFA] bg-[#FAF9FF] text-sm"
                   >
-                    <option value="SCHOOL">School Students Portal</option>
-                    <option value="UNIVERSITY">University Students Portal</option>
-                    <option value="ALL">Both School & University</option>
+                    <option value="SCHOOL">School Students</option>
+                    <option value="INTERMEDIATE">Intermediate Students</option>
+                    <option value="DEGREE">Degree Students</option>
+                    <option value="UNIVERSITY">B.Tech / University Students</option>
+                    <option value="RESEARCH">Researchers</option>
+                    <option value="ALL">All Portals</option>
                   </select>
                 </div>
               </div>

@@ -15,6 +15,9 @@ import { SoftCard, StatusPill } from '../components/Common';
 import { CurriculumDiagram } from '../components/CurriculumDiagram';
 import {
   ALL_CURATED_SEEDS,
+  DEGREE_CURATED_COURSES,
+  INTERMEDIATE_CURATED_COURSES,
+  RESEARCH_CURATED_COURSES,
   SCHOOL_CURATED_COURSES,
   UNIVERSITY_CURATED_COURSES,
   seedToPreviewCourse,
@@ -30,7 +33,7 @@ import type {
   Exam,
   UserProfile,
 } from '../types/models';
-import { USER_ROLE_META } from '../types/models';
+import { ACADEMIC_LEVEL_LABELS, USER_ROLE_META, roleToAcademicLevel } from '../types/models';
 
 export type NavTab =
   | 'dashboard'
@@ -74,7 +77,7 @@ export function DashboardPage({
 }) {
   const isFaculty = profile.role === 'FACULTY';
   const isSchool = profile.role === 'SCHOOL_STUDENT';
-  const isUniversity = profile.role === 'UNIVERSITY_STUDENT';
+  const userLevel = roleToAcademicLevel(profile.role);
   const [seeding, setSeeding] = useState(false);
   const [showAnnouncementModal, setShowAnnouncementModal] = useState(false);
   const [annTitle, setAnnTitle] = useState('');
@@ -98,20 +101,25 @@ export function DashboardPage({
     : undefined;
 
   const publishedCodes = new Set(courses.map((c) => c.classCode.toUpperCase()));
-  const roleSeeds = isSchool
-    ? SCHOOL_CURATED_COURSES
-    : isUniversity
-      ? UNIVERSITY_CURATED_COURSES
-      : ALL_CURATED_SEEDS;
+  const roleSeeds =
+    profile.role === 'SCHOOL_STUDENT'
+      ? SCHOOL_CURATED_COURSES
+      : profile.role === 'INTERMEDIATE_STUDENT'
+        ? INTERMEDIATE_CURATED_COURSES
+        : profile.role === 'DEGREE_STUDENT'
+          ? DEGREE_CURATED_COURSES
+          : profile.role === 'UNIVERSITY_STUDENT'
+            ? UNIVERSITY_CURATED_COURSES
+            : profile.role === 'RESEARCHER'
+              ? RESEARCH_CURATED_COURSES
+              : ALL_CURATED_SEEDS;
   const previewExtras = roleSeeds
     .filter((s) => !publishedCodes.has(s.classCode.toUpperCase()))
     .map(seedToPreviewCourse);
 
   const roleFilteredLive = courses.filter((c) => {
     if (isFaculty) return true;
-    if (isSchool) return c.academicLevel === 'SCHOOL' || c.academicLevel === 'ALL';
-    if (isUniversity) return c.academicLevel === 'UNIVERSITY' || c.academicLevel === 'ALL';
-    return true;
+    return c.academicLevel === userLevel || c.academicLevel === 'ALL';
   });
   const portalCourses = [...roleFilteredLive, ...previewExtras];
 
@@ -121,9 +129,7 @@ export function DashboardPage({
   const portalExams = exams.filter((ex) => {
     if (isFaculty) return true;
     const lvl = ex.targetLevel || courseLevelById.get(ex.courseId) || 'ALL';
-    if (isSchool) return lvl === 'SCHOOL' || lvl === 'ALL';
-    if (isUniversity) return lvl === 'UNIVERSITY' || lvl === 'ALL';
-    return true;
+    return lvl === userLevel || lvl === 'ALL';
   });
 
   const livePortalExams = portalExams.filter(
@@ -135,11 +141,9 @@ export function DashboardPage({
   ).length;
 
   const visibleAnnouncements = announcements.filter((a) => {
-    const level = a.targetLevel || courseLevelById.get(a.courseId) || 'ALL';
+    const lvl = a.targetLevel || courseLevelById.get(a.courseId) || 'ALL';
     if (isFaculty) return true;
-    if (isSchool) return level === 'SCHOOL' || level === 'ALL';
-    if (isUniversity) return level === 'UNIVERSITY' || level === 'ALL';
-    return true;
+    return lvl === userLevel || lvl === 'ALL';
   });
 
   return (
@@ -189,10 +193,8 @@ export function DashboardPage({
             </h1>
             <p className="text-sm text-[#4B5563] max-w-xl">
               {isFaculty
-                ? 'Manage School & University courses and publish QR-code ExamFlow assessments.'
-                : isSchool
-                  ? 'Study your 5-Unit 20-Hour AI Journey step by step, from AI Foundations to Python, ML & SQL.'
-                  : 'Study your University AI, Machine Learning, DSA, and SQL Engineering units one by one.'}
+                ? 'Manage courses across all 6 portals and publish timed QR ExamFlow assessments.'
+                : USER_ROLE_META[profile.role].description}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -321,11 +323,13 @@ export function DashboardPage({
         />
       )}
 
-      {/* University Student Home: Simple, clean one-by-one units */}
-      {isUniversity && (
+      {/* Intermediate, Degree, B.Tech/University & Researcher Home Units */}
+      {!isFaculty && !isSchool && (
         <SoftCard className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-[#1D2D35]">Your Learning Units</h2>
+            <h2 className="text-lg font-extrabold text-[#1D2D35]">
+              {USER_ROLE_META[profile.role].label} · Learning Modules
+            </h2>
             <span className="text-xs font-semibold text-[#6B7280]">
               {portalCourses.length} modules
             </span>
@@ -518,11 +522,7 @@ export function DashboardPage({
                         <div className="flex items-center gap-2">
                           <StatusPill tone="mint">{ex.status}</StatusPill>
                           <StatusPill tone="indigo">
-                            {lvl === 'SCHOOL'
-                              ? 'School Portal'
-                              : lvl === 'UNIVERSITY'
-                                ? 'University Portal'
-                                : 'All Portals'}
+                            {ACADEMIC_LEVEL_LABELS[lvl as AcademicLevel] || 'All Portals'}
                           </StatusPill>
                         </div>
                         <div className="font-bold text-sm text-[#1D2D35]">{ex.title}</div>
@@ -581,9 +581,12 @@ export function DashboardPage({
                   onChange={(e) => setAnnTarget(e.target.value as AcademicLevel)}
                   className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] text-sm text-[#1D2D35]"
                 >
-                  <option value="ALL">All Students (School & University)</option>
+                  <option value="ALL">All Portals</option>
                   <option value="SCHOOL">School Students Only</option>
-                  <option value="UNIVERSITY">University Students Only</option>
+                  <option value="INTERMEDIATE">Intermediate Students Only</option>
+                  <option value="DEGREE">Degree Students Only</option>
+                  <option value="UNIVERSITY">B.Tech / University Students Only</option>
+                  <option value="RESEARCH">Researchers Only</option>
                 </select>
               </div>
               <input

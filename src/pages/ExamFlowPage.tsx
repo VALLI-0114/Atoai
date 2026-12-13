@@ -40,6 +40,7 @@ import type {
   StudentQuestionAnswer,
   UserProfile,
 } from '../types/models';
+import { ACADEMIC_LEVEL_LABELS, roleToAcademicLevel } from '../types/models';
 
 export function ExamFlowPage({
   profile,
@@ -86,8 +87,7 @@ export function ExamFlowPage({
   ) => Promise<ExamDraftQuestion[]>;
 }) {
   const isFaculty = profile.role === 'FACULTY';
-  const isSchool = profile.role === 'SCHOOL_STUDENT';
-  const isUniversity = profile.role === 'UNIVERSITY_STUDENT';
+  const userLevel = roleToAcademicLevel(profile.role);
 
   const [showScanner, setShowScanner] = useState(false);
   const [tokenInput, setTokenInput] = useState('');
@@ -119,9 +119,7 @@ export function ExamFlowPage({
   const visibleExams = exams.filter((ex) => {
     if (isFaculty) return true;
     const lvl = ex.targetLevel || courseLevelById.get(ex.courseId) || 'ALL';
-    if (isSchool) return lvl === 'SCHOOL' || lvl === 'ALL';
-    if (isUniversity) return lvl === 'UNIVERSITY' || lvl === 'ALL';
-    return true;
+    return lvl === userLevel || lvl === 'ALL';
   });
 
   const handleJoinByQrOrToken = async (raw: string) => {
@@ -136,11 +134,10 @@ export function ExamFlowPage({
         : await findExamByQrOrToken(null, raw.trim());
       if (!isFaculty) {
         const lvl = exam.targetLevel || courseLevelById.get(exam.courseId) || 'ALL';
-        if (isSchool && lvl !== 'SCHOOL' && lvl !== 'ALL') {
-          throw new Error('This QR test is for University Students.');
-        }
-        if (isUniversity && lvl !== 'UNIVERSITY' && lvl !== 'ALL') {
-          throw new Error('This QR test is for School Students.');
+        if (lvl !== userLevel && lvl !== 'ALL') {
+          throw new Error(
+            `This QR test is assigned to ${ACADEMIC_LEVEL_LABELS[lvl] || lvl} portal.`
+          );
         }
       }
       const attempt = await startOrResumeExamAttempt(exam, profile, attempts);
@@ -275,11 +272,7 @@ export function ExamFlowPage({
                       {exam.status}
                     </StatusPill>
                     <StatusPill tone="indigo">
-                      {targetLevel === 'SCHOOL'
-                        ? 'School Portal'
-                        : targetLevel === 'UNIVERSITY'
-                          ? 'University Portal'
-                          : 'All Portals'}
+                      {ACADEMIC_LEVEL_LABELS[targetLevel] || 'All Portals'}
                     </StatusPill>
                   </div>
                   <span className="text-xs font-semibold text-[#4B5563] flex items-center gap-1">
@@ -473,11 +466,7 @@ export function ExamFlowPage({
             </div>
             <div className="flex flex-wrap justify-center gap-1.5">
               <StatusPill tone="mint">
-                {qrExamModal.targetLevel === 'SCHOOL'
-                  ? 'Sent to School Students'
-                  : qrExamModal.targetLevel === 'UNIVERSITY'
-                    ? 'Sent to University Students'
-                    : 'Sent to All Students'}
+                Sent to {ACADEMIC_LEVEL_LABELS[qrExamModal.targetLevel || 'ALL'] || 'All Portals'}
               </StatusPill>
               <StatusPill tone="indigo">
                 <Clock className="w-3 h-3" /> {qrExamModal.durationMinutes} min limit
@@ -951,13 +940,16 @@ function CreateExamModal({
 
         {/* Target Student Dashboard Selector */}
         <div className="p-3 rounded-2xl bg-[#FFF5F5] border border-[#FECDD3] space-y-2">
-          <div className="text-xs font-bold text-[#1D2D35]">Send QR Exam To Dashboard:</div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="text-xs font-bold text-[#1D2D35]">Send QR Exam To Portal:</div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {(
               [
                 { val: 'SCHOOL', label: 'School Students' },
-                { val: 'UNIVERSITY', label: 'University Students' },
-                { val: 'ALL', label: 'Both Portals' },
+                { val: 'INTERMEDIATE', label: 'Intermediate' },
+                { val: 'DEGREE', label: 'Degree Students' },
+                { val: 'UNIVERSITY', label: 'B.Tech / University' },
+                { val: 'RESEARCH', label: 'Researchers' },
+                { val: 'ALL', label: 'All Portals' },
               ] as const
             ).map((opt) => (
               <button
@@ -1190,13 +1182,8 @@ function CreateExamModal({
               let targetCourse = courses.find((c) => c.id === courseId);
               if (!targetCourse || courseId === '__auto__') {
                 targetCourse = await onQuickCreateCourse({
-                  title:
-                    targetPortal === 'SCHOOL'
-                      ? 'School AI Fundamentals Assessments'
-                      : targetPortal === 'UNIVERSITY'
-                        ? 'University AI & Engineering Assessments'
-                        : 'A to AI General Assessments',
-                  description: `Course container for ${targetPortal} ExamFlow QR tests.`,
+                  title: `${ACADEMIC_LEVEL_LABELS[targetPortal] || targetPortal} Assessments`,
+                  description: `Course container for ${ACADEMIC_LEVEL_LABELS[targetPortal] || targetPortal} ExamFlow QR tests.`,
                   subject: 'AI & Computing',
                   academicLevel: targetPortal,
                 });

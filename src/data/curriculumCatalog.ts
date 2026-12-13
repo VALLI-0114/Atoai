@@ -842,9 +842,118 @@ export const UNIVERSITY_CURATED_COURSES: CuratedCourseSeed[] = [
   },
 ];
 
+export const INTERMEDIATE_CURATED_COURSES: CuratedCourseSeed[] = [
+  {
+    id: 'seed_inter_ai',
+    classCode: 'INTAI1',
+    title: 'Intermediate AI, Vectors & Python Logic (Classes 11–12)',
+    subject: 'Higher Secondary AI',
+    academicLevel: 'INTERMEDIATE',
+    description:
+      'Bridge school AI to higher secondary mathematics: vectors, probability for ML, Python functions & NumPy arrays, and relational SQL queries for board and entrance readiness.',
+    unitTitle: 'Higher Secondary AI & Quantitative Computing',
+    unitDescription: 'Vectors, probability, Python problem solving, and SQL datasets.',
+    lessons: [
+      {
+        title: 'Vectors, Probability & Python Functions for AI',
+        summary: 'Dot products, conditional probability, functions, and clean data structures.',
+        content:
+          'In Intermediate Classes 11–12, Mathematics and Computer Science unite in AI:\n\n1. Vectors represent features (e.g., [study_hours, attendance, mock_score]). Similarity uses the dot product u · v.\n2. Conditional Probability P(Spam | Words) powers Naive Bayes classifiers.\n3. Python modular functions (def) process lists and dictionaries cleanly before training models.',
+        simpleAnalogies:
+          'A feature vector is like a student report card row—each subject is a coordinate, and comparing two report cards compares their directions.',
+        codeSnippet:
+          'def dot_product(u, v):\n    return sum(a * b for a, b in zip(u, v))\n\nprint("Similarity:", dot_product([4, 90], [3, 85]))',
+        activityPrompt:
+          'Compute the dot product and cosine angle intuition for two student study vectors in Python.',
+        quizQuestion: 'What does a feature vector store in Machine Learning?',
+        quizOptions: [
+          'Numerical attributes describing one data sample',
+          'Only font colors',
+          'Database passwords',
+          'HTML button styles',
+        ],
+        quizCorrectIndex: 0,
+        durationMinutes: 45,
+      },
+    ],
+  },
+];
+
+export const DEGREE_CURATED_COURSES: CuratedCourseSeed[] = [
+  {
+    id: 'seed_degree_ds',
+    classCode: 'DEGDS1',
+    title: 'Applied Data Science, Statistics & SQL (Degree)',
+    subject: 'Data Science',
+    academicLevel: 'DEGREE',
+    description:
+      'Built for B.Sc, BCA, BBA, B.Com & B.A students: descriptive statistics, exploratory data analysis in Python, SQL aggregation, and practical predictive analytics.',
+    unitTitle: 'Statistical Analytics & SQL Reporting',
+    unitDescription: 'Mean/variance, pandas-style cleaning, SQL GROUP BY, and dashboards.',
+    lessons: [
+      {
+        title: 'Descriptive Statistics, Cleaning & SQL Summaries',
+        summary: 'Mean, median, standard deviation, outlier detection, and grouped SQL reports.',
+        content:
+          'Degree programs apply analytics to business, science, and computing:\n\n• Central Tendency & Spread: Mean vs Median (robust to outliers) and Standard Deviation.\n• Data Cleaning: Handle missing values, duplicate IDs, and inconsistent date formats.\n• Analytical SQL: Combine WHERE filters with GROUP BY, COUNT, SUM, AVG, MIN, and MAX to build decision reports.',
+        simpleAnalogies:
+          'Median is safer than Mean when checking class income if one billionaire visits the room—one outlier pulls Mean way off center.',
+        codeSnippet:
+          'SELECT class_grade, COUNT(*) AS students, ROUND(AVG(marks), 1) AS avg_score\nFROM students\nGROUP BY class_grade;',
+        activityPrompt:
+          'Run the GROUP BY query in the SQL Playground and add an ORDER BY avg_score DESC clause.',
+        quizQuestion: 'Which measure of center is least affected by extreme outlier values?',
+        quizOptions: ['Median', 'Mean', 'Range', 'Variance'],
+        quizCorrectIndex: 0,
+        durationMinutes: 45,
+      },
+    ],
+  },
+];
+
+export const RESEARCH_CURATED_COURSES: CuratedCourseSeed[] = [
+  {
+    id: 'seed_research_ai',
+    classCode: 'RESAI1',
+    title: 'AI Research Methods, RAG Systems & Experimental Evaluation',
+    subject: 'AI Research',
+    academicLevel: 'RESEARCH',
+    description:
+      'Designed for researchers and scholars: hypothesis formulation, reproducible baselines, ablation studies, RAG grounding evaluation, and responsible peer-review standards.',
+    unitTitle: 'Empirical AI Research & Benchmarks',
+    unitDescription: 'Experimental rigor, ablation design, retrieval metrics, and ethics.',
+    lessons: [
+      {
+        title: 'Designing Reproducible AI Experiments & Ablations',
+        summary: 'Baselines, fixed random seeds, Recall@k, Faithfulness, and statistical significance.',
+        content:
+          'High-impact AI research requires reproducible methodology rather than ad-hoc prompting:\n\n1. Baseline & Hypothesis: State a falsifiable claim against a reproducible baseline.\n2. Controlled Ablations: Vary one architectural or retrieval hyperparameter at a time (e.g., chunk size, top-k, reranker).\n3. Quantitative & Qualitative Evaluation: Report Recall@k, F1/ROC-AUC, hallucination rates, confidence intervals, and failure modes transparently.',
+        simpleAnalogies:
+          'An ablation study is like testing a recipe by changing only one spice at a time so you know with certainty what improved the dish.',
+        codeSnippet:
+          '# Reproducible Experiment Config\nexperiment = {\n    "seed": 42,\n    "retriever": "hybrid_bm25_dense",\n    "top_k": 5,\n    "metrics": ["Recall@5", "Faithfulness", "Latency_ms"]\n}\nprint(experiment)',
+        activityPrompt:
+          'Outline a 2x2 ablation matrix testing chunk size (256 vs 512 tokens) and top-k (3 vs 5) on domain QA accuracy.',
+        quizQuestion: 'Why do researchers perform ablation studies when proposing a new AI method?',
+        quizOptions: [
+          'To isolate how much each individual component contributes to performance',
+          'To hide negative baseline results',
+          'To avoid splitting train and test sets',
+          'To delete experiment logs',
+        ],
+        quizCorrectIndex: 0,
+        durationMinutes: 50,
+      },
+    ],
+  },
+];
+
 export const ALL_CURATED_SEEDS: CuratedCourseSeed[] = [
   ...SCHOOL_CURATED_COURSES,
+  ...INTERMEDIATE_CURATED_COURSES,
+  ...DEGREE_CURATED_COURSES,
   ...UNIVERSITY_CURATED_COURSES,
+  ...RESEARCH_CURATED_COURSES,
 ];
 
 export function seedToPreviewCourse(seed: CuratedCourseSeed): Course {

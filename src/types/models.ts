@@ -1,27 +1,71 @@
-export type UserRole = 'SCHOOL_STUDENT' | 'UNIVERSITY_STUDENT' | 'FACULTY';
+export type UserRole =
+  | 'SCHOOL_STUDENT'
+  | 'INTERMEDIATE_STUDENT'
+  | 'DEGREE_STUDENT'
+  | 'UNIVERSITY_STUDENT'
+  | 'FACULTY'
+  | 'RESEARCHER';
 
 export const USER_ROLE_META: Record<UserRole, { label: string; description: string }> = {
   SCHOOL_STUDENT: {
-    label: 'School Student',
-    description: 'Simple analogies, visual lessons, practice quizzes & certificates',
+    label: 'School Students',
+    description: 'Classes 6–10: simple analogies, visual lessons, Word/Excel/Python/ML/SQL & quizzes',
+  },
+  INTERMEDIATE_STUDENT: {
+    label: 'Intermediate Students',
+    description: 'Higher Secondary (11–12): AI logic, math foundations, Python, SQL & board exam prep',
+  },
+  DEGREE_STUDENT: {
+    label: 'Degree Students',
+    description: 'B.Sc / BCA / BBA / B.Com / B.A: applied data science, Python analytics & SQL',
   },
   UNIVERSITY_STUDENT: {
-    label: 'University Student',
-    description: 'Technical notes, formulas, DSA & code tutor, ExamFlow & certificates',
+    label: 'B.Tech / University',
+    description: 'Engineering & PG: ML optimization, DSA, system design, ExamFlow & certificates',
   },
   FACULTY: {
-    label: 'Faculty Member',
-    description: 'Manage courses, assignments, ExamFlow QR exams & certificates',
+    label: 'Faculty',
+    description: 'Educators & Admins: manage courses, timed QR ExamFlow tests & student marks',
+  },
+  RESEARCHER: {
+    label: 'Researchers',
+    description: 'AI & Academic Scholars: RAG architectures, experiment design, benchmarks & research AI',
   },
 };
 
-export type AcademicLevel = 'SCHOOL' | 'UNIVERSITY' | 'ALL';
+export type AcademicLevel =
+  | 'SCHOOL'
+  | 'INTERMEDIATE'
+  | 'DEGREE'
+  | 'UNIVERSITY'
+  | 'RESEARCH'
+  | 'ALL';
 
 export const ACADEMIC_LEVEL_LABELS: Record<AcademicLevel, string> = {
-  SCHOOL: 'School',
-  UNIVERSITY: 'University',
-  ALL: 'All Levels',
+  SCHOOL: 'School Students',
+  INTERMEDIATE: 'Intermediate',
+  DEGREE: 'Degree',
+  UNIVERSITY: 'B.Tech / University',
+  RESEARCH: 'Researchers',
+  ALL: 'All Portals',
 };
+
+export function roleToAcademicLevel(role: UserRole): AcademicLevel {
+  switch (role) {
+    case 'SCHOOL_STUDENT':
+      return 'SCHOOL';
+    case 'INTERMEDIATE_STUDENT':
+      return 'INTERMEDIATE';
+    case 'DEGREE_STUDENT':
+      return 'DEGREE';
+    case 'UNIVERSITY_STUDENT':
+      return 'UNIVERSITY';
+    case 'RESEARCHER':
+      return 'RESEARCH';
+    default:
+      return 'ALL';
+  }
+}
 
 export type ExamStatus = 'DRAFT' | 'SCHEDULED' | 'LIVE' | 'COMPLETED' | 'CANCELLED';
 
