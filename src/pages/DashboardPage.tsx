@@ -194,7 +194,7 @@ export function DashboardPage({
               {profile.institution ? ` • ${profile.institution}` : ''}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1D2D35]">
-              Welcome back, {profile.fullName.split(' ')[0]}!
+              Welcome back, {profile.fullName}!
             </h1>
             <p className="text-sm text-[#4B5563] max-w-xl">
               {isFaculty
