@@ -470,15 +470,49 @@ export function LandingAuthPage({
 
   return (
     <div className="min-h-screen bg-[#F5F6F8] p-3 sm:p-5 text-[#1D2D35] flex flex-col">
-      <div className="max-w-5xl w-full mx-auto flex-1 flex flex-col rounded-[32px] bg-[#F5F6F8] border border-white shadow-xl overflow-hidden">
-        <header className="px-6 h-16 bg-white/90 backdrop-blur-md border-b border-[#E5E7EB] flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+      <div className="max-w-6xl w-full mx-auto flex-1 flex flex-col rounded-[32px] bg-[#F5F6F8] border border-white shadow-xl overflow-hidden">
+        <header className="px-4 sm:px-6 py-3 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
             <img
               src="/images/a2ai-logo.png"
               alt="A2AI"
               className="h-9 w-auto object-contain"
             />
           </div>
+
+          {/* 6 Independent Role Portal Tabs in Top Navbar */}
+          <nav
+            aria-label="Role Portals"
+            className="order-3 lg:order-2 w-full lg:w-auto flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0"
+          >
+            {ROLE_OPTIONS.map((opt) => {
+              const active = selectedRole === opt.role;
+              return (
+                <button
+                  key={opt.role}
+                  type="button"
+                  onClick={() => {
+                    setSelectedRole(opt.role);
+                    if (opt.role === 'SCHOOL_STUDENT' && authMode === 'register') {
+                      setAuthMode('login');
+                    }
+                    setLocalError(null);
+                    setStatusNotice(null);
+                    onClearError();
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap transition shrink-0 ${
+                    active
+                      ? 'bg-[#F28B82] text-white shadow-xs'
+                      : 'bg-[#F5F6F8] text-[#4B5563] hover:bg-[#FFF0F1] hover:text-[#E15B64]'
+                  }`}
+                >
+                  {opt.icon}
+                  <span>{opt.tabLabel}</span>
+                </button>
+              );
+            })}
+          </nav>
+
           <button
             type="button"
             onClick={() => {
@@ -486,14 +520,14 @@ export function LandingAuthPage({
               onClearError();
               setView('landing');
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#E5E7EB] bg-white text-xs font-semibold text-[#4B5563] hover:border-[#F28B82] hover:text-[#1D2D35]"
+            className="order-2 lg:order-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#E5E7EB] bg-white text-xs font-semibold text-[#4B5563] hover:border-[#F28B82] hover:text-[#1D2D35] shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
           </button>
         </header>
 
         <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8">
-          <div className="w-full max-w-2xl space-y-4">
+          <div className="w-full max-w-xl space-y-4">
             {combinedError && (
               <ErrorBanner
                 message={combinedError}
@@ -514,53 +548,14 @@ export function LandingAuthPage({
                 <img
                   src="/images/a2ai-logo.png"
                   alt="A2AI Logo"
-                  className="h-16 w-auto mx-auto object-contain"
+                  className="h-14 w-auto mx-auto object-contain"
                 />
                 <div>
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F1] border border-[#FECDD3] text-[#E15B64] text-[11px] font-bold">
-                    <UserCheck className="w-3.5 h-3.5 text-[#F28B82]" /> Separate Role Portals (Username Auth)
+                    <UserCheck className="w-3.5 h-3.5 text-[#F28B82]" /> {current.badge} · Username Auth
                   </span>
                 </div>
                 <h1 className="text-2xl font-extrabold text-[#1D2D35]">{current.title}</h1>
-              </div>
-
-              {/* 6 Independent Portal Tabs (Equal 2x3 Grid, Separate Database per Role) */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                {ROLE_OPTIONS.map((opt) => {
-                  const active = selectedRole === opt.role;
-                  return (
-                    <button
-                      key={opt.role}
-                      type="button"
-                      onClick={() => {
-                        setSelectedRole(opt.role);
-                        if (opt.role === 'SCHOOL_STUDENT' && authMode === 'register') {
-                          setAuthMode('login');
-                        }
-                        setLocalError(null);
-                        setStatusNotice(null);
-                        onClearError();
-                      }}
-                      className={`p-3 rounded-2xl border text-left transition flex flex-col gap-1.5 ${
-                        active
-                          ? 'border-[#F28B82] bg-[#FFF5F5] shadow-xs'
-                          : 'border-[#E5E7EB] bg-[#F9FAFB] hover:bg-white'
-                      }`}
-                    >
-                      <div
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                          active
-                            ? 'bg-[#F28B82] text-white'
-                            : 'bg-white border border-[#E5E7EB] text-[#6B7280]'
-                        }`}
-                      >
-                        {opt.icon}
-                      </div>
-                      <div className="text-xs font-bold text-[#1D2D35]">{opt.tabLabel}</div>
-                      <div className="text-[10px] text-[#6B7280]">{opt.badge}</div>
-                    </button>
-                  );
-                })}
               </div>
 
               {/* Mode Switcher: Create Account disabled for School Students (pre-provisioned by school) */}
