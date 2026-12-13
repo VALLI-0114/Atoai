@@ -258,6 +258,7 @@ function backendUserToProfile(raw: Record<string, unknown>): UserProfile {
     email: `${String(raw.username || userId)}@atoai.local`,
     role,
     institution: String(raw.institution || raw.schoolName || raw.universityName || ''),
+    schoolCode: String(raw.schoolCode || ''),
     academicLevel: String(raw.academicLevel || raw.classGrade || raw.degreeCourse || ''),
     department: String(raw.department || 'General'),
     facultyVerified: role === 'FACULTY' && raw.accountStatus === 'ACTIVE',
@@ -269,6 +270,7 @@ export async function loginWithBackend(input: {
   role: UserRole;
   username: string;
   password: string;
+  schoolCode?: string;
 }): Promise<UserProfile> {
   const res = await fetch('/api/auth/login', {
     method: 'POST',

@@ -79,6 +79,7 @@ export interface UserProfile {
   email: string;
   role: UserRole;
   institution: string;
+  schoolCode?: string;
   academicLevel: string;
   department: string;
   facultyVerified: boolean;

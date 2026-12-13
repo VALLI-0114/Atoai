@@ -8,7 +8,30 @@
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- 1A. Separate DB Table: School Students (Classes 6-10)
+-- 1. Registered Schools Registry (Unique School Codes)
+CREATE TABLE IF NOT EXISTS public.schools (
+  school_code TEXT PRIMARY KEY,
+  school_name TEXT NOT NULL,
+  short_prefix TEXT NOT NULL,
+  principal_name TEXT DEFAULT '',
+  mapped_college TEXT DEFAULT '',
+  student_count INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO public.schools (school_code, school_name, short_prefix, principal_name, mapped_college, student_count)
+VALUES
+  ('KGBV-BHP', 'KGBV Bhogapuram', 'bhp', 'B. Aruna', 'Miracle Engineering college', 72),
+  ('KGBV-NLM', 'KGBV Nellimarla', 'nlm', 'B. Uma', '', 82),
+  ('KGBV-STM', 'SITAM College — School Batch', 'stm', '', 'SITAM College', 78),
+  ('KGBV-GTD', 'KGBV Gantyada', 'gtd', '', '', 79)
+ON CONFLICT (school_code) DO UPDATE SET
+  school_name = EXCLUDED.school_name,
+  principal_name = EXCLUDED.principal_name,
+  mapped_college = EXCLUDED.mapped_college,
+  student_count = EXCLUDED.student_count;
+
+-- 1A. Separate DB Table: School Students (Pre-provisioned KGBV Roster, Classes 8-9)
 CREATE TABLE IF NOT EXISTS public.school_students (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   role TEXT NOT NULL DEFAULT 'SCHOOL_STUDENT',
@@ -16,8 +39,9 @@ CREATE TABLE IF NOT EXISTS public.school_students (
   password_hash TEXT NOT NULL,
   full_name TEXT NOT NULL,
   account_status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (account_status IN ('ACTIVE', 'PENDING', 'LOCKED')),
+  school_code TEXT NOT NULL DEFAULT '',
   school_name TEXT DEFAULT '',
-  class_grade TEXT DEFAULT 'Class 9',
+  class_grade TEXT DEFAULT 'Class 8th',
   student_roll_no TEXT DEFAULT '',
   preferred_language TEXT DEFAULT 'Telugu',
   recovery_code_hash TEXT NOT NULL DEFAULT '',
@@ -25,6 +49,8 @@ CREATE TABLE IF NOT EXISTS public.school_students (
   locked_until BIGINT NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.school_students ADD COLUMN IF NOT EXISTS school_code TEXT NOT NULL DEFAULT '';
 
 -- 1B. Separate DB Table: Intermediate Students (Higher Secondary 11-12)
 CREATE TABLE IF NOT EXISTS public.intermediate_students (

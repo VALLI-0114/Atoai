@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
+import { SCHOOLS, SCHOOL_STUDENTS } from '../shared/schoolRoster.mjs';
 
 const ROOT = process.cwd();
 const IS_VERCEL = Boolean(process.env.VERCEL);
@@ -147,6 +148,7 @@ function toSafeUser(row) {
     username: row.username,
     fullName: row.full_name,
     accountStatus: row.account_status,
+    schoolCode: row.school_code || '',
     schoolName: row.school_name || row.college_name || '',
     classGrade: row.class_grade || row.class_year || '',
     rollNumber: roll,
@@ -183,22 +185,6 @@ function defaultSeedsByRole() {
       specialization: 'AI, ML & Python',
       preferred_language: 'Indian English',
       recovery_code_hash: sha256('REC-ADMIN-2026'),
-      failed_attempts: 0,
-      locked_until: 0,
-      created_at: nowIso,
-    },
-    SCHOOL_STUDENT: {
-      id: '00000000-0000-4000-8000-000000000002',
-      role: 'SCHOOL_STUDENT',
-      username: 'aarav',
-      password_hash: hashPassword('school123'),
-      full_name: 'Aarav Kumar',
-      account_status: 'ACTIVE',
-      school_name: 'ZPHS High School',
-      class_grade: 'Class 9',
-      student_roll_no: 'SCH-101',
-      preferred_language: 'Telugu',
-      recovery_code_hash: sha256('REC-AARAV-2026'),
       failed_attempts: 0,
       locked_until: 0,
       created_at: nowIso,
@@ -278,23 +264,93 @@ function defaultSeedsByRole() {
   };
 }
 
+function schoolEntryToDbRow(s, nowIso = new Date().toISOString()) {
+  return {
+    id: s.id,
+    role: 'SCHOOL_STUDENT',
+    username: s.username,
+    password_hash: hashPassword(s.defaultPassword),
+    full_name: s.fullName,
+    account_status: 'ACTIVE',
+    school_code: s.schoolCode,
+    school_name: s.schoolName,
+    class_grade: s.classGrade,
+    student_roll_no: s.rollNo,
+    preferred_language: s.preferredLanguage || 'Telugu',
+    recovery_code_hash: sha256(s.recoveryCode),
+    failed_attempts: 0,
+    locked_until: 0,
+    created_at: nowIso,
+  };
+}
+
+function findPreprovisionedUser({ role, username, id }) {
+  if (role === 'SCHOOL_STUDENT') {
+    const match = SCHOOL_STUDENTS.find(
+      (s) => (username && s.username === username) || (id && s.id === id)
+    );
+    return match ? schoolEntryToDbRow(match) : null;
+  }
+  const seeds = defaultSeedsByRole();
+  const entry = seeds[role];
+  if (!entry) return null;
+  if ((username && entry.username === username) || (id && entry.id === id)) {
+    return entry;
+  }
+  return null;
+}
+
 let seedEnsured = false;
 async function ensureSeedUsers() {
   if (seedEnsured) return true;
-  const check = await sbFetch('/school_students?select=id&limit=1');
+  const check = await sbFetch('/school_students?select=username&limit=500');
   if (!check.ok) {
     return false;
   }
+  const existingUsernames = new Set(
+    Array.isArray(check.data) ? check.data.map((r) => String(r.username || '')) : []
+  );
   const seeds = defaultSeedsByRole();
-  await Promise.all(
-    Object.entries(seeds).map(([role, row]) =>
+  const missingSchoolStudents = SCHOOL_STUDENTS.filter((s) => !existingUsernames.has(s.username));
+  const nowIso = new Date().toISOString();
+
+  const tasks = [
+    sbFetch('/schools?on_conflict=school_code', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=ignore-duplicates' },
+      body: JSON.stringify(
+        SCHOOLS.map((sc) => ({
+          school_code: sc.schoolCode,
+          school_name: sc.schoolName,
+          short_prefix: sc.shortPrefix,
+          principal_name: sc.principalName || '',
+          mapped_college: sc.mappedCollege || '',
+          student_count: sc.studentCount,
+        }))
+      ),
+    }),
+    ...Object.entries(seeds).map(([role, row]) =>
       sbFetch(`/${ROLE_USER_TABLES[role]}?on_conflict=username`, {
         method: 'POST',
         headers: { Prefer: 'resolution=ignore-duplicates' },
         body: JSON.stringify([row]),
       })
-    )
-  );
+    ),
+  ];
+
+  // Upsert only missing KGBV school students in batches of 80
+  for (let i = 0; i < missingSchoolStudents.length; i += 80) {
+    const batch = missingSchoolStudents.slice(i, i + 80).map((s) => schoolEntryToDbRow(s, nowIso));
+    tasks.push(
+      sbFetch('/school_students?on_conflict=username', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=ignore-duplicates' },
+        body: JSON.stringify(batch),
+      })
+    );
+  }
+
+  await Promise.allSettled(tasks);
   seedEnsured = true;
   return true;
 }
@@ -304,7 +360,12 @@ const supabaseStore = {
     const tbl = ROLE_USER_TABLES[role];
     if (!tbl) return null;
     const r = await sbFetch(`/${tbl}?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);
-    if (!r.ok) return null;
+    if (!r.ok) {
+      if (r.data?.code === 'PGRST205') {
+        return findPreprovisionedUser({ role, id });
+      }
+      return null;
+    }
     return Array.isArray(r.data) ? r.data[0] || null : null;
   },
   async findUserByRoleUsername(role, username) {
@@ -313,7 +374,7 @@ const supabaseStore = {
     const r = await sbFetch(`/${tbl}?username=eq.${encodeURIComponent(username)}&select=*&limit=1`);
     if (!r.ok) {
       if (r.data?.code === 'PGRST205') {
-        throw new Error('Supabase tables are not initialized yet. Run supabase/schema.sql in Supabase SQL Editor.');
+        return findPreprovisionedUser({ role, username });
       }
       throw new Error(r.data?.message || 'Database query failed.');
     }
@@ -1113,8 +1174,18 @@ export async function handleRequest(req, res) {
         ok: true,
         database: 'supabase',
         tablesReady: ready,
+        schoolsCount: SCHOOLS.length,
+        schoolStudentsSeeded: SCHOOL_STUDENTS.length,
         aiConfigured: Boolean(GEMINI_API_KEY),
         aiModel: GEMINI_MODEL,
+      });
+      return;
+    }
+
+    if (method === 'GET' && url.pathname === '/api/schools') {
+      sendJson(res, 200, {
+        schools: SCHOOLS,
+        totalStudents: SCHOOL_STUDENTS.length,
       });
       return;
     }
@@ -1134,6 +1205,12 @@ export async function handleRequest(req, res) {
 
       if (!ROLE_USER_TABLES[role]) {
         sendJson(res, 400, { error: 'Invalid role selected.' });
+        return;
+      }
+      if (role === 'SCHOOL_STUDENT') {
+        sendJson(res, 403, {
+          error: 'Account creation is disabled for School Students. Select your school from the dropdown and sign in with your assigned credentials.',
+        });
         return;
       }
       if (!username || username.length < 3) {
@@ -1239,10 +1316,22 @@ export async function handleRequest(req, res) {
       const role = String(body.role || '');
       const username = String(body.username || '').trim().toLowerCase();
       const password = String(body.password || '');
+      const requestedSchoolCode = String(body.schoolCode || '').trim().toUpperCase();
 
       const row = await supabaseStore.findUserByRoleUsername(role, username);
       if (!row) {
         sendJson(res, 401, { error: 'Invalid username or password for this role portal.' });
+        return;
+      }
+      if (
+        role === 'SCHOOL_STUDENT' &&
+        requestedSchoolCode &&
+        row.school_code &&
+        row.school_code.toUpperCase() !== requestedSchoolCode
+      ) {
+        sendJson(res, 401, {
+          error: `Username "${username}" belongs to ${row.school_name || row.school_code} (${row.school_code}), not ${requestedSchoolCode}. Please choose the matching school.`,
+        });
         return;
       }
       if (Number(row.locked_until || 0) > Date.now()) {
