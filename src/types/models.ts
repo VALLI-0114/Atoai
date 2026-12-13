@@ -83,6 +83,7 @@ export type QuestionType = 'MCQ' | 'MSQ' | 'TRUE_FALSE' | 'SHORT_ANSWER' | 'DESC
 export interface UserProfile {
   id: string;
   userId: string;
+  username?: string;
   fullName: string;
   rollNumber?: string;
   email: string;

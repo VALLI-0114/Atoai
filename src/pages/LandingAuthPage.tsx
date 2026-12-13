@@ -124,7 +124,6 @@ export function LandingAuthPage({
 
   // Shared language & roll states for student registration portals
   const [regFullName, setRegFullName] = useState('');
-  const [regUsername, setRegUsername] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [schoolRollNo, setSchoolRollNo] = useState('');
@@ -377,7 +376,6 @@ export function LandingAuthPage({
             ? {
                 role: 'INTERMEDIATE_STUDENT',
                 fullName: regFullName,
-                username: regUsername,
                 password: regPassword,
                 collegeName: interCollege,
                 classYear: interYear,
@@ -389,7 +387,6 @@ export function LandingAuthPage({
                 ? {
                     role: 'DEGREE_STUDENT',
                     fullName: regFullName,
-                    username: regUsername,
                     password: regPassword,
                     collegeName: degreeCollege,
                     registrationNo: uniRegNo,
@@ -402,7 +399,6 @@ export function LandingAuthPage({
                   ? {
                       role: 'UNIVERSITY_STUDENT',
                       fullName: regFullName,
-                      username: regUsername,
                       password: regPassword,
                       universityName: uniName,
                       registrationNo: uniRegNo,
@@ -415,7 +411,6 @@ export function LandingAuthPage({
                     ? {
                         role: 'RESEARCHER',
                         fullName: regFullName,
-                        username: regUsername,
                         password: regPassword,
                         institutionName: researchInstitution,
                         researcherId: researcherIdInput,
@@ -426,7 +421,6 @@ export function LandingAuthPage({
                       ? {
                           role: 'ADMIN',
                           fullName: regFullName,
-                          username: regUsername,
                           password: regPassword,
                           adminId: facultyIdInput,
                           institutionName: facultyInstitution,
@@ -437,7 +431,6 @@ export function LandingAuthPage({
                       : {
                           role: 'FACULTY',
                           fullName: regFullName,
-                          username: regUsername,
                           password: regPassword,
                           facultyId: facultyIdInput,
                           institutionName: facultyInstitution,
@@ -447,14 +440,17 @@ export function LandingAuthPage({
                         };
 
         const res = await registerWithBackend(payload);
+        const assignedLoginId = res.user.username || res.user.rollNumber || '';
         if (res.pendingApproval) {
           setAuthMode('login');
-          setLoginUsername(regUsername);
+          setLoginUsername(assignedLoginId);
           setStatusNotice(
-            `Administrator account registered & PENDING approval. Save your Recovery Code: ${res.recoveryCode} — ask an active Administrator (admin) to approve.`
+            `Administrator account registered & PENDING approval. Sign-In ID: ${assignedLoginId} · Recovery Code: ${res.recoveryCode} — ask an active Administrator (admin) to approve.`
           );
         } else {
-          setStatusNotice(`Account created! Recovery Code: ${res.recoveryCode}`);
+          setStatusNotice(
+            `Account created! Sign-In ID: ${assignedLoginId} · Save your Recovery Code: ${res.recoveryCode}`
+          );
         }
       } else {
         await recoverAccountWithBackend({
@@ -647,7 +643,13 @@ export function LandingAuthPage({
                     <div className="grid sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-xs font-semibold text-[#4B5563] mb-1">
-                          {current.tabLabel} Username *
+                          {selectedRole === 'SCHOOL_STUDENT'
+                            ? 'School Student Username *'
+                            : selectedRole === 'FACULTY'
+                              ? 'Faculty ID / Username *'
+                              : selectedRole === 'ADMIN'
+                                ? 'Administrator ID / Username *'
+                                : 'Registration No / Roll No / Username *'}
                         </label>
                         <input
                           type="text"
@@ -677,39 +679,19 @@ export function LandingAuthPage({
 
                 {authMode === 'register' && selectedRole !== 'SCHOOL_STUDENT' && (
                   <div className="p-4 rounded-2xl bg-[#F5F6F8] border border-[#E5E7EB] space-y-3.5">
-                    <div className="grid sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-semibold text-[#4B5563] mb-1">
-                          Full Name *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          minLength={2}
-                          value={regFullName}
-                          onChange={(e) => setRegFullName(e.target.value)}
-                          placeholder="Full Name"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-[#4B5563] mb-1">
-                          {selectedRole === 'FACULTY'
-                            ? 'Faculty Username *'
-                            : selectedRole === 'ADMIN'
-                              ? 'Administrator Username *'
-                              : 'Username *'}
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          minLength={3}
-                          value={regUsername}
-                          onChange={(e) => setRegUsername(e.target.value.toLowerCase())}
-                          placeholder="min 3 chars (no email)"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
-                        />
-                      </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#4B5563] mb-1">
+                        Full Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        minLength={2}
+                        value={regFullName}
+                        onChange={(e) => setRegFullName(e.target.value)}
+                        placeholder="Full Name"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
+                      />
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-3">
@@ -1121,7 +1103,7 @@ export function LandingAuthPage({
                         required
                         value={loginUsername}
                         onChange={(e) => setLoginUsername(e.target.value)}
-                        placeholder="Username"
+                        placeholder="Reg No / ID / Username"
                         className="px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm"
                       />
                       <input

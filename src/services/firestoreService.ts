@@ -253,6 +253,7 @@ function backendUserToProfile(raw: Record<string, unknown>): UserProfile {
   return {
     id: userId,
     userId,
+    username: String(raw.username || ''),
     fullName: String(raw.fullName || 'Student'),
     rollNumber: String(raw.rollNumber || raw.studentRollNo || raw.registrationNo || raw.facultyId || ''),
     email: `${String(raw.username || userId)}@atoai.local`,

@@ -1219,7 +1219,18 @@ export async function handleRequest(req, res) {
     if (method === 'POST' && url.pathname === '/api/auth/register') {
       const body = await readBody(req);
       const role = String(body.role || '');
-      const username = String(body.username || '').trim().toLowerCase();
+      const explicitUsername = String(body.username || '').trim().toLowerCase();
+      const rawIdCandidate = String(
+        body.registrationNo ||
+          body.studentRollNo ||
+          body.facultyId ||
+          body.adminId ||
+          body.researcherId ||
+          ''
+      )
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '');
       const password = String(body.password || '');
       const fullName = String(body.fullName || '').trim();
 
@@ -1233,10 +1244,6 @@ export async function handleRequest(req, res) {
         });
         return;
       }
-      if (!username || username.length < 3) {
-        sendJson(res, 400, { error: 'Username must be at least 3 characters.' });
-        return;
-      }
       if (!password || password.length < 6) {
         sendJson(res, 400, { error: 'Password must be at least 6 characters.' });
         return;
@@ -1246,9 +1253,23 @@ export async function handleRequest(req, res) {
         return;
       }
 
+      let username = explicitUsername || rawIdCandidate;
+      if (!username || username.length < 3) {
+        const nameSlug = fullName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '')
+          .slice(0, 10) || 'user';
+        username = `${nameSlug}${crypto.randomBytes(2).toString('hex')}`;
+      }
+
       if (await supabaseStore.findUserByRoleUsername(role, username)) {
-        sendJson(res, 409, { error: 'That username is already registered in this portal.' });
-        return;
+        if (explicitUsername || rawIdCandidate) {
+          sendJson(res, 409, {
+            error: 'That Registration Number / ID is already registered in this portal.',
+          });
+          return;
+        }
+        username = `${username}_${crypto.randomBytes(2).toString('hex')}`;
       }
 
       const id = crypto.randomUUID();
