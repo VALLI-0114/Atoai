@@ -102,9 +102,25 @@ function getRoleTable(role) {
   return tbl;
 }
 
-function signSessionUser(userId, role) {
+function signSessionUser(userId, role, safeProfile = null) {
   const exp = Date.now() + 7 * 24 * 60 * 60 * 1000;
-  const payload = Buffer.from(JSON.stringify({ uid: userId, role, exp })).toString('base64url');
+  const payloadObj = safeProfile
+    ? {
+        uid: userId,
+        role,
+        exp,
+        safe: {
+          username: safeProfile.username,
+          fullName: safeProfile.fullName,
+          rollNumber: safeProfile.rollNumber,
+          institution: safeProfile.institution,
+          academicLevel: safeProfile.academicLevel,
+          department: safeProfile.department,
+          schoolCode: safeProfile.schoolCode,
+        },
+      }
+    : { uid: userId, role, exp };
+  const payload = Buffer.from(JSON.stringify(payloadObj)).toString('base64url');
   const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
   return `${payload}.${sig}`;
 }
@@ -120,7 +136,11 @@ function verifySignedToken(token) {
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
     const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
     if (!parsed.uid || !parsed.role || !parsed.exp || parsed.exp <= Date.now()) return null;
-    return { uid: String(parsed.uid), role: String(parsed.role) };
+    return {
+      uid: String(parsed.uid),
+      role: String(parsed.role),
+      safe: parsed.safe || null,
+    };
   } catch {
     return null;
   }
@@ -375,6 +395,9 @@ async function ensureSeedUsers() {
   return true;
 }
 
+const pendingMemoryUsersByKey = new Map();
+const pendingMemoryUsersById = new Map();
+
 const supabaseStore = {
   async findUserById(id, role) {
     const tbl = ROLE_USER_TABLES[role];
@@ -382,7 +405,7 @@ const supabaseStore = {
     const r = await sbFetch(`/${tbl}?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);
     if (!r.ok) {
       if (r.data?.code === 'PGRST205') {
-        return findPreprovisionedUser({ role, id });
+        return pendingMemoryUsersById.get(`${role}:${id}`) || findPreprovisionedUser({ role, id });
       }
       return null;
     }
@@ -394,7 +417,7 @@ const supabaseStore = {
     const r = await sbFetch(`/${tbl}?username=eq.${encodeURIComponent(username)}&select=*&limit=1`);
     if (!r.ok) {
       if (r.data?.code === 'PGRST205') {
-        return findPreprovisionedUser({ role, username });
+        return pendingMemoryUsersByKey.get(`${role}:${username}`) || findPreprovisionedUser({ role, username });
       }
       throw new Error(r.data?.message || 'Database query failed.');
     }
@@ -409,7 +432,9 @@ const supabaseStore = {
     });
     if (!r.ok) {
       if (r.data?.code === 'PGRST205') {
-        throw new Error('Supabase tables are not initialized yet. Run supabase/schema.sql in Supabase SQL Editor.');
+        pendingMemoryUsersByKey.set(`${role}:${u.username}`, u);
+        pendingMemoryUsersById.set(`${role}:${u.id}`, u);
+        return u;
       }
       throw new Error(r.data?.message || 'Failed to create user in Supabase.');
     }
@@ -810,13 +835,30 @@ async function getSessionUser(req) {
   if (!token) return null;
   const parsed = verifySignedToken(token);
   if (!parsed) return null;
-  const user = await supabaseStore.findUserById(parsed.uid, parsed.role);
+  let user = await supabaseStore.findUserById(parsed.uid, parsed.role);
+  if (!user && parsed.safe) {
+    user = {
+      id: parsed.uid,
+      role: parsed.role,
+      username: parsed.safe.username || parsed.uid,
+      full_name: parsed.safe.fullName || 'Learner',
+      account_status: 'ACTIVE',
+      school_code: parsed.safe.schoolCode || '',
+      school_name: parsed.safe.institution || '',
+      university_name: parsed.safe.institution || '',
+      institution_name: parsed.safe.institution || '',
+      class_grade: parsed.safe.academicLevel || '',
+      department: parsed.safe.department || '',
+      registration_no: parsed.safe.rollNumber || '',
+      student_roll_no: parsed.safe.rollNumber || '',
+    };
+  }
   if (!user || user.account_status !== 'ACTIVE') return null;
   return { user, tokenHash: sha256(token) };
 }
 
 function createSessionCookie(res, user) {
-  const token = signSessionUser(user.id, user.role);
+  const token = signSessionUser(user.id, user.role, toSafeUser(user));
   const secureFlag = IS_VERCEL ? '; Secure' : '';
   res.setHeader(
     'Set-Cookie',
