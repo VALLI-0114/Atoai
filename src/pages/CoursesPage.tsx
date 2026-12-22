@@ -912,8 +912,8 @@ function CourseDetailView({
             {(() => {
               const schoolUnitMatch = course.classCode.toUpperCase().match(/^A2AIU([1-5])$/);
               const matchedUnitNum = schoolUnitMatch ? Number(schoolUnitMatch[1]) : 1;
-              if (matchedUnitNum === 1 && profile.role === 'SCHOOL_STUDENT') {
-                return <SyllabusBookPage profile={profile} />;
+              if ((matchedUnitNum === 1 || matchedUnitNum === 2 || matchedUnitNum === 3) && profile.role === 'SCHOOL_STUDENT') {
+                return <SyllabusBookPage profile={profile} unitNumber={matchedUnitNum} />;
               }
               return (
                 <TopicLabPlain

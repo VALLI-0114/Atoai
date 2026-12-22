@@ -137,15 +137,11 @@ export function SchoolSyllabusSection({
           {SCHOOL_SYLLABUS_UNITS.map((unit) => (
             <div
               key={unit.unitNumber}
-              style={{ borderColor: unit.borderHex }}
-              className="rounded-2xl border bg-[#FAFAFC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition"
+              className="rounded-2xl border border-rose-200 bg-rose-50/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition hover:border-rose-300"
             >
               <div className="space-y-1 flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                  <span
-                    className="px-2.5 py-0.5 rounded-full"
-                    style={{ backgroundColor: unit.bgHex, color: unit.colorHex }}
-                  >
+                  <span className="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
                     UNIT {unit.unitNumber} · {unit.sessions}
                   </span>
                   <span className="text-[#6B7280] font-semibold">{unit.hours} hrs</span>
@@ -171,7 +167,7 @@ export function SchoolSyllabusSection({
                   <button
                     type="button"
                     onClick={() => onOpenUnitCourse(unit.unitNumber)}
-                    className="inline-flex items-center gap-1.5 py-2 px-4 rounded-xl bg-[#F28B82] hover:bg-[#EC756C] text-white text-xs font-bold shadow-xs transition"
+                    className="inline-flex items-center gap-1.5 py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition"
                   >
                     <BookOpen className="w-3.5 h-3.5" /> Study
                   </button>

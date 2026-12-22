@@ -13,6 +13,17 @@ import {
   Volume2,
 } from 'lucide-react';
 import { SmartTrafficSimulator } from '../components/SmartTrafficSimulator';
+import { OfficeSkillsSimulator, PythonBasicsSimulator } from '../components/Unit2And3Simulators';
+import {
+  UNIT_2_TOPICS,
+  UNIT_2_QUIZ,
+  UNIT_2_PUZZLE_WORDS,
+  UNIT_2_PUZZLE_GRID,
+  UNIT_3_TOPICS,
+  UNIT_3_QUIZ,
+  UNIT_3_PUZZLE_WORDS,
+  UNIT_3_PUZZLE_GRID,
+} from '../data/unit2And3Data';
 import { SoftCard } from '../components/Common';
 import type { UserProfile } from '../types/models';
 
@@ -317,7 +328,29 @@ const PUZZLE_GRID = [
   ['E', 'T', 'H', 'I', 'C', 'S', 'Y', 'M'],
 ];
 
-export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
+export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserProfile; unitNumber?: number }) {
+  const activeTopics =
+    unitNumber === 2 ? UNIT_2_TOPICS : unitNumber === 3 ? UNIT_3_TOPICS : UNIT_1_TOPICS;
+  const activeQuiz =
+    unitNumber === 2 ? UNIT_2_QUIZ : unitNumber === 3 ? UNIT_3_QUIZ : UNIT_1_QUIZ;
+  const activePuzzleWords =
+    unitNumber === 2
+      ? UNIT_2_PUZZLE_WORDS
+      : unitNumber === 3
+        ? UNIT_3_PUZZLE_WORDS
+        : PUZZLE_WORDS;
+  const activePuzzleGrid =
+    unitNumber === 2
+      ? UNIT_2_PUZZLE_GRID
+      : unitNumber === 3
+        ? UNIT_3_PUZZLE_GRID
+        : PUZZLE_GRID;
+  const unitTitle =
+    unitNumber === 2
+      ? 'Office Skills — MS Word, Excel & PowerPoint'
+      : unitNumber === 3
+        ? 'Python Basics — Programming & Logic'
+        : 'AI Foundations — My AI Journey Book';
   const [step, setStep] = useState<BookStep>('concepts');
   const [readTopics, setReadTopics] = useState<Record<string, boolean>>({});
   const [lang, setLang] = useState<'te' | 'en' | 'hi'>('en');
@@ -350,15 +383,33 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
       const voices = window.speechSynthesis.getVoices();
       const targetLang = lang === 'te' ? 'te-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN';
       utter.lang = targetLang;
-      const indianVoice =
-        voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith(lang) && v.lang.toLowerCase().includes('in')) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ||
-        voices.find((v) => v.lang.toLowerCase() === 'en-in' || v.name.toLowerCase().includes('india'));
-      if (indianVoice) {
-        utter.voice = indianVoice;
+      const isFemaleVoice = (v: SpeechSynthesisVoice) =>
+        /female|woman|girl|heera|neerja|veena|raveena|priya|kavya|aditi|zira|samantha|victoria|karen|susan|hazel|asha|swara|shruti/i.test(
+          v.name,
+        );
+      let chosenVoice: SpeechSynthesisVoice | undefined;
+      if (lang === 'en') {
+        chosenVoice =
+          voices.find((v) => v.lang.toLowerCase() === 'en-in' && isFemaleVoice(v)) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith('en') && isFemaleVoice(v)) ||
+          voices.find((v) => v.lang.toLowerCase() === 'en-in') ||
+          voices.find((v) => v.lang.toLowerCase().startsWith('en'));
+        utter.rate = 0.92;
+        utter.pitch = 1.08;
+      } else {
+        chosenVoice =
+          voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase() && isFemaleVoice(v)) ||
+          voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith(lang) && v.lang.toLowerCase().includes('in')) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ||
+          voices.find((v) => v.lang.toLowerCase() === 'en-in' && isFemaleVoice(v)) ||
+          voices.find((v) => v.lang.toLowerCase() === 'en-in' || v.name.toLowerCase().includes('india'));
+        utter.rate = lang === 'te' ? 0.78 : 0.85;
+        utter.pitch = 1.02;
       }
-      utter.rate = 0.95;
+      if (chosenVoice) {
+        utter.voice = chosenVoice;
+      }
       utter.onend = () => setSpeakingId(null);
       utter.onerror = () => setSpeakingId(null);
       setSpeakingId(id);
@@ -393,7 +444,7 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
   // Simulation state
   const [simDone, setSimDone] = useState(false);
 
-  const allConceptsRead = UNIT_1_TOPICS.every((t) => readTopics[t.id]);
+  const allConceptsRead = activeTopics.every((t) => readTopics[t.id]);
   const quizPassed = quizScore !== null && quizScore >= 3;
   const puzzleDone = foundWords.length >= 4;
   const certificateUnlocked = allConceptsRead && activityDone && quizPassed && puzzleDone && simDone;
@@ -533,7 +584,7 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <h2 className="font-kibco-serif text-lg font-bold text-[#4A142C]">
-              Unit 1 Topics (6 Chapters from My AI Journey Book)
+              Unit {unitNumber} Topics ({activeTopics.length} Chapters from My AI Journey Book)
             </h2>
             <div className="flex items-center gap-2 flex-wrap">
               {(
@@ -563,7 +614,7 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
                 type="button"
                 onClick={() => {
                   const allDone: Record<string, boolean> = {};
-                  UNIT_1_TOPICS.forEach((t) => {
+                  activeTopics.forEach((t) => {
                     allDone[t.id] = true;
                   });
                   setReadTopics(allDone);
@@ -576,7 +627,7 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
           </div>
 
           <div className="space-y-4">
-            {UNIT_1_TOPICS.map((topic) => {
+            {activeTopics.map((topic) => {
               const isRead = Boolean(readTopics[topic.id]);
               const tr = lang === 'en' ? null : TOPIC_TRANSLATIONS[topic.id]?.[lang];
               const displayTitle = tr?.title || topic.title;
@@ -663,7 +714,7 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
               onClick={() => setStep('activity')}
               className="px-6 py-3 rounded-xl bg-[#C2185B] hover:bg-[#9D174D] text-white text-sm font-bold shadow-sm transition"
             >
-              Next: Unit 1 Activity →
+              Next: Unit {unitNumber} Activity →
             </button>
           </div>
         </div>
@@ -846,7 +897,7 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
         <SoftCard className="space-y-5 border-[#F3CFD9]">
           <div>
             <h2 className="font-kibco-serif text-xl font-bold text-[#4A142C]">
-              Unit 1 Quiz (5 Questions)
+              Unit {unitNumber} Quiz (5 Questions)
             </h2>
             <p className="text-xs text-[#5B384A]">Score at least 3 / 5 to complete the quiz step.</p>
           </div>
@@ -926,7 +977,7 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
         <SoftCard className="space-y-5 border-[#F3CFD9]">
           <div>
             <h2 className="font-kibco-serif text-xl font-bold text-[#4A142C]">
-              Unit 1 Word-Hunt Puzzle
+              Unit {unitNumber} Word-Hunt Puzzle
             </h2>
             <p className="text-xs text-[#5B384A]">
               Spot each word in the grid below, highlight the letters, and tap the word chip when you find it! Find at least 4 words to complete this step.
@@ -935,7 +986,7 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
 
           <div className="grid md:grid-cols-2 gap-6 items-start">
             <div className="grid grid-cols-8 gap-1.5 max-w-sm">
-              {PUZZLE_GRID.map((row, r) =>
+              {activePuzzleGrid.map((row, r) =>
                 row.map((letter, c) => {
                   const key = `${r}-${c}`;
                   const active = selectedCells.includes(key);
@@ -980,7 +1031,7 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
               </div>
               {puzzleDone && (
                 <div className="p-3 rounded-xl bg-[#CCFBF1] text-[#0D9488] text-xs font-bold">
-                  Awesome! You completed the Unit 1 Word-Hunt Puzzle!
+                  Awesome! You completed the Unit {unitNumber} Word-Hunt Puzzle!
                 </div>
               )}
               <button
@@ -998,7 +1049,13 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
       {/* STEP 5: SMART TRAFFIC AI SIMULATION */}
       {step === 'simulation' && (
         <div className="space-y-4">
-          <SmartTrafficSimulator onComplete={() => setSimDone(true)} />
+          {unitNumber === 2 ? (
+            <OfficeSkillsSimulator />
+          ) : unitNumber === 3 ? (
+            <PythonBasicsSimulator />
+          ) : (
+            <SmartTrafficSimulator onComplete={() => setSimDone(true)} />
+          )}
           <div className="flex justify-end gap-3">
             <button
               type="button"
@@ -1065,7 +1122,7 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
                   <strong>{profile.institution || 'KGBV Partner School'}</strong>
                 </p>
                 <p className="text-sm text-[#5B384A] max-w-xl mx-auto leading-relaxed">
-                  has successfully completed <strong>Unit 1: AI Foundations</strong> from{' '}
+                  has successfully completed <strong>Unit {unitNumber}: {unitTitle.split(' — ')[0]}</strong> from{' '}
                   <em>&ldquo;AI Fundamentals: My AI Journey Book&rdquo;</em> including all 6 topics, hands-on activities, quiz, and puzzle.
                 </p>
                 <div className="pt-4 flex items-center justify-between text-xs text-[#5B384A] max-w-md mx-auto border-t border-[#F2B5CA]">
