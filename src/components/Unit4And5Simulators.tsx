@@ -108,9 +108,15 @@ export function Unit4InteractiveActivities() {
  * Interactive Unit 4 Simulation: ML Model Training & Evaluation
  */
 export function Unit4Simulator() {
-  const [algo, setAlgo] = useState<'supervised' | 'unsupervised' | 'reinforcement'>('supervised');
-  const [samples, setSamples] = useState(40);
-  const estAcc = Math.min(96, Math.round(62 + (samples / 100) * 34));
+  const [trained, setTrained] = useState(false);
+  const [testFruit, setTestFruit] = useState<'red_round' | 'yellow_long' | 'green_round'>('red_round');
+
+  const prediction =
+    testFruit === 'yellow_long'
+      ? { label: 'Banana 🍌', conf: '95%', note: 'Yellow + Long shape matches Banana examples.' }
+      : testFruit === 'red_round'
+        ? { label: 'Apple 🍎', conf: '97%', note: 'Red + Round shape matches Apple examples.' }
+        : { label: 'Apple 🍎', conf: '74%', note: 'Round shape matches Apple, lower confidence (unseen colour).' };
 
   return (
     <div className="rounded-3xl border border-rose-200 bg-gradient-to-br from-rose-50/70 via-white to-pink-50/60 p-5 sm:p-6 space-y-4">
@@ -120,56 +126,57 @@ export function Unit4Simulator() {
             Unit 4 Live Simulation · Machine Learning
           </span>
           <h3 className="text-lg font-extrabold text-[#1D2D35]">
-            ML Learning &amp; Accuracy Explorer
+            Fruit Classifier: Features → Model → Prediction
           </h3>
         </div>
-        <div className="flex gap-1.5">
-          {(['supervised', 'unsupervised', 'reinforcement'] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setAlgo(k)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize ${
-                algo === k
-                  ? 'bg-rose-600 text-white'
-                  : 'bg-white border border-rose-200 text-[#1D2D35]'
-              }`}
-            >
-              {k}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          onClick={() => setTrained(true)}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
+        >
+          <Brain className="w-4 h-4" /> {trained ? '✓ Model Trained' : '1. Train ML Model'}
+        </button>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4 items-center">
-        <div className="space-y-3">
-          <label className="block text-xs font-bold text-[#1D2D35]">
-            Training Examples: <span className="text-rose-600">{samples} samples</span>
-          </label>
-          <input
-            type="range"
-            min={10}
-            max={100}
-            value={samples}
-            onChange={(e) => setSamples(Number(e.target.value))}
-            className="w-full accent-rose-600"
-          />
-          <p className="text-xs text-[#4B5563]">
-            {algo === 'supervised'
-              ? 'Supervised Learning uses labelled examples (Features → Label) to classify or predict.'
-              : algo === 'unsupervised'
-                ? 'Unsupervised Learning discovers natural clusters in unlabelled data.'
-                : 'Reinforcement Learning learns through trial, reward, and penalty.'}
-          </p>
+        <div className="space-y-2.5">
+          <div className="text-xs font-bold text-[#1D2D35]">2. Pick a New Test Fruit (Features):</div>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: 'red_round', label: '🔴 Red & Round' },
+              { id: 'yellow_long', label: '🟡 Yellow & Long' },
+              { id: 'green_round', label: '🟢 Green & Round' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setTestFruit(f.id as any)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                  testFruit === f.id
+                    ? 'bg-rose-600 text-white border-rose-600'
+                    : 'bg-white border-rose-200 text-[#1D2D35]'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="p-4 rounded-2xl bg-white border border-rose-200 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-rose-600">
-            <Brain className="w-4 h-4" /> Simulated Model Evaluation
-          </div>
-          <div className="text-2xl font-black text-[#1D2D35]">{estAcc}% Accuracy</div>
-          <div className="text-xs text-emerald-700 flex items-center gap-1 font-semibold">
-            <CheckCircle2 className="w-4 h-4" /> Tested on unseen Test Set
-          </div>
+
+        <div className="p-4 rounded-2xl bg-white border border-rose-200 space-y-1.5">
+          <div className="text-[11px] font-bold uppercase text-rose-600">Model Prediction</div>
+          {trained ? (
+            <>
+              <div className="text-xl font-black text-[#1D2D35]">
+                {prediction.label} · <span className="text-emerald-600">{prediction.conf}</span>
+              </div>
+              <div className="text-xs text-[#4B5563]">{prediction.note}</div>
+            </>
+          ) : (
+            <div className="text-xs text-[#6B7280]">
+              Click <strong>1. Train ML Model</strong> first so the model learns from examples!
+            </div>
+          )}
         </div>
       </div>
     </div>
