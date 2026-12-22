@@ -361,8 +361,8 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
 
   // Activity state (Spot the AI + Plan It, Prompt It, Pledge It)
   const [spotAnswers, setSpotAnswers] = useState<Record<string, string>>({});
-  const [problemStatement, setProblemStatement] = useState('');
-  const [promptTask, setPromptTask] = useState('');
+  const [selectedProblem, setSelectedProblem] = useState('');
+  const [selectedPromptChoice, setSelectedPromptChoice] = useState<'weak' | 'strong' | ''>('');
   const [pledgeName, setPledgeName] = useState(profile.fullName);
   const [pledgeChecked, setPledgeChecked] = useState(false);
   const [activityDone, setActivityDone] = useState(false);
@@ -395,15 +395,28 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
 
   const toggleCell = (r: number, c: number) => {
     const key = `${r}-${c}`;
-    setSelectedCells((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-    );
-  };
+    setSelectedCells((prev) => {
+      const next = prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key];
+      const nextSet = new Set(next);
 
-  const markWordFound = (word: string) => {
-    if (!foundWords.includes(word)) {
-      setFoundWords((prev) => [...prev, word]);
-    }
+      const wordCoords: Record<string, string[]> = {
+        PROMPT: ['0-0', '0-1', '0-2', '0-3', '0-4', '0-5'],
+        DATA: ['1-0', '1-1', '1-2', '1-3'],
+        VISION: ['2-0', '2-1', '2-2', '2-3', '2-4', '2-5'],
+        MODEL: ['3-0', '3-1', '3-2', '3-3', '3-4'],
+        GIGO: ['4-0', '4-1', '4-2', '4-3'],
+        ETHICS: ['5-0', '5-1', '5-2', '5-3', '5-4', '5-5'],
+        NLP: ['1-5', '1-6', '2-6'],
+        BIAS: ['0-7', '1-7', '2-7', '3-7'],
+      };
+
+      const newlyFound = Object.entries(wordCoords)
+        .filter(([, coords]) => coords.every((coord) => nextSet.has(coord)))
+        .map(([w]) => w);
+
+      setFoundWords((old) => Array.from(new Set([...old, ...newlyFound])));
+      return next;
+    });
   };
 
   const submitActivity = () => {
@@ -414,8 +427,12 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
       setActivityMsg(`You got ${correctCount}/6 right in Spot the AI! Try matching at least 4 correctly.`);
       return;
     }
-    if (!problemStatement.trim() || !promptTask.trim()) {
-      setActivityMsg('Please fill in both your Problem Statement and your T-C-R-F Prompt.');
+    if (!selectedProblem) {
+      setActivityMsg('Please pick a school problem in Part B.');
+      return;
+    }
+    if (selectedPromptChoice !== 'strong') {
+      setActivityMsg('In Part B, please choose the Strong T-C-R-F Prompt (it has Task, Context, Requirements, and Format).');
       return;
     }
     if (!pledgeChecked || !pledgeName.trim()) {
@@ -687,34 +704,65 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
             </div>
           </div>
 
-          {/* Part B: Plan It & Prompt It */}
+          {/* Part B: Plan It & Prompt It (Easy 2-Step Builder) */}
           <div className="space-y-3 p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9]">
             <h3 className="text-sm font-extrabold text-[#4A142C]">
-              Part B · Activity 2 — Plan It &amp; Prompt It (T-C-R-F)
+              Part B · Activity 2 — Plan It &amp; Prompt It (Easy Builder)
             </h3>
-            <div>
-              <label className="block text-xs font-semibold text-[#5B384A] mb-1">
-                Problem Statement ("Our ___ have a problem of ___ when ___. AI could help by ___.")
-              </label>
-              <textarea
-                rows={2}
-                value={problemStatement}
-                onChange={(e) => setProblemStatement(e.target.value)}
-                placeholder="Example: Farmers have a problem of crop disease going unnoticed. AI could help by checking leaf photos."
-                className="w-full p-3 rounded-xl border border-[#F2B5CA] bg-white text-xs sm:text-sm text-[#4A142C]"
-              />
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-[#5B384A]">
+                1. Pick a School Problem for your AI Helper:
+              </div>
+              <div className="grid sm:grid-cols-3 gap-2">
+                {[
+                  'Students carry heavy bags — AI predicts daily books',
+                  'Farmers miss plant diseases — AI checks leaf photos',
+                  'Students lose umbrellas — AI reminds on rainy days',
+                ].map((prob) => (
+                  <button
+                    key={prob}
+                    type="button"
+                    onClick={() => setSelectedProblem(prob)}
+                    className={`p-3 rounded-xl text-left text-xs font-bold border transition ${
+                      selectedProblem === prob
+                        ? 'bg-[#C2185B] border-[#C2185B] text-white'
+                        : 'bg-white border-[#F2B5CA] text-[#4A142C] hover:bg-[#FCE7EF]'
+                    }`}
+                  >
+                    {prob}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#5B384A] mb-1">
-                Your T-C-R-F Prompt (Task + Context + Requirements + Format)
-              </label>
-              <textarea
-                rows={2}
-                value={promptTask}
-                onChange={(e) => setPromptTask(e.target.value)}
-                placeholder="Example: Write a short poem for my science fair about the water cycle using 8 simple lines with a title."
-                className="w-full p-3 rounded-xl border border-[#F2B5CA] bg-white text-xs sm:text-sm text-[#4A142C]"
-              />
+
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-[#5B384A]">
+                2. Which is the Strong T-C-R-F Prompt (Task + Context + Requirements + Format)?
+              </div>
+              <div className="grid sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPromptChoice('weak')}
+                  className={`p-3 rounded-xl text-left text-xs font-semibold border transition ${
+                    selectedPromptChoice === 'weak'
+                      ? 'bg-[#FEE2E2] border-[#DC2626] text-[#DC2626]'
+                      : 'bg-white border-[#F2B5CA] text-[#4A142C] hover:bg-[#FCE7EF]'
+                  }`}
+                >
+                  &ldquo;Tell me about water.&rdquo; (Too short, no details)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPromptChoice('strong')}
+                  className={`p-3 rounded-xl text-left text-xs font-semibold border transition ${
+                    selectedPromptChoice === 'strong'
+                      ? 'bg-[#CCFBF1] border-[#0D9488] text-[#0D9488]'
+                      : 'bg-white border-[#F2B5CA] text-[#4A142C] hover:bg-[#FCE7EF]'
+                  }`}
+                >
+                  &ldquo;Write a short poem for my science fair about the water cycle in 8 simple lines with a title.&rdquo;
+                </button>
+              </div>
             </div>
           </div>
 
@@ -795,18 +843,31 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
                 <div className="grid sm:grid-cols-2 gap-2">
                   {item.options.map((opt, oIdx) => {
                     const picked = quizChoice[qIdx] === oIdx;
+                    const submitted = quizScore !== null;
+                    const isCorrectOpt = oIdx === item.answer;
+                    let btnClass = 'bg-white border-[#F2B5CA] text-[#4A142C] hover:bg-[#FCE7EF]';
+                    if (submitted) {
+                      if (isCorrectOpt) {
+                        btnClass = 'bg-[#CCFBF1] border-[#0D9488] text-[#0D9488] font-bold';
+                      } else if (picked) {
+                        btnClass = 'bg-[#FEE2E2] border-[#DC2626] text-[#DC2626] font-bold';
+                      }
+                    } else if (picked) {
+                      btnClass = 'bg-[#C2185B] border-[#C2185B] text-white';
+                    }
                     return (
                       <button
                         key={oIdx}
                         type="button"
-                        onClick={() => setQuizChoice((prev) => ({ ...prev, [qIdx]: oIdx }))}
-                        className={`text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition ${
-                          picked
-                            ? 'bg-[#C2185B] border-[#C2185B] text-white'
-                            : 'bg-white border-[#F2B5CA] text-[#4A142C] hover:bg-[#FCE7EF]'
-                        }`}
+                        onClick={() => {
+                          setQuizScore(null);
+                          setQuizChoice((prev) => ({ ...prev, [qIdx]: oIdx }));
+                        }}
+                        className={`text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition flex items-center justify-between gap-2 ${btnClass}`}
                       >
-                        {opt}
+                        <span>{opt}</span>
+                        {submitted && isCorrectOpt && <span>✓</span>}
+                        {submitted && picked && !isCorrectOpt && <span>✗</span>}
                       </button>
                     );
                   })}
@@ -883,24 +944,22 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
 
             <div className="space-y-3">
               <div className="text-xs font-bold text-[#4A142C]">
-                Tap each word once you find it ({foundWords.length} / {PUZZLE_WORDS.length}):
+                Highlight the letters in the grid to find words ({foundWords.length} / {PUZZLE_WORDS.length}):
               </div>
               <div className="flex flex-wrap gap-2">
                 {PUZZLE_WORDS.map((word) => {
                   const found = foundWords.includes(word);
                   return (
-                    <button
+                    <span
                       key={word}
-                      type="button"
-                      onClick={() => markWordFound(word)}
                       className={`px-3.5 py-2 rounded-full text-xs font-bold border transition ${
                         found
                           ? 'bg-[#CCFBF1] border-[#99F6E4] text-[#0D9488] line-through'
-                          : 'bg-white border-[#F2B5CA] text-[#4A142C] hover:bg-[#FCE7EF]'
+                          : 'bg-white border-[#F2B5CA] text-[#4A142C]'
                       }`}
                     >
                       {word}
-                    </button>
+                    </span>
                   );
                 })}
               </div>
