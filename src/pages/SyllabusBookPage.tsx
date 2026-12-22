@@ -50,6 +50,7 @@ import {
   UNIT_2_AND_3_TRANSLATIONS,
 } from '../data/unit2And3Data';
 import { SoftCard } from '../components/Common';
+import { upsertSupabaseRow } from '../lib/supabaseClient';
 import type { UserProfile } from '../types/models';
 
 type BookStep = 'concepts' | 'activity' | 'quiz' | 'puzzle' | 'simulation' | 'certificate';
