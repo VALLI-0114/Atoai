@@ -429,8 +429,16 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
       window.speechSynthesis.cancel();
     }
     if (audioRef.current) {
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
       audioRef.current.pause();
-      audioRef.current.src = '';
+      try {
+        audioRef.current.currentTime = 0;
+      } catch {
+        // ignore
+      }
+      audioRef.current.removeAttribute('src');
+      audioRef.current.load();
       audioRef.current = null;
     }
     setSpeakingId(null);
@@ -480,10 +488,19 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
             else setSpeakingId(null);
           }
         };
-        void audio.play().catch(() => {
-          audioRef.current = null;
-          if (ttsSessionRef.current === session) setSpeakingId(null);
-        });
+        void audio
+          .play()
+          .then(() => {
+            if (ttsSessionRef.current !== session) {
+              audio.pause();
+              audio.removeAttribute('src');
+              audio.load();
+            }
+          })
+          .catch(() => {
+            audioRef.current = null;
+            if (ttsSessionRef.current === session) setSpeakingId(null);
+          });
       };
       playNext();
     };
