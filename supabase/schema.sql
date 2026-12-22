@@ -21,13 +21,14 @@ CREATE TABLE IF NOT EXISTS public.schools (
 
 INSERT INTO public.schools (school_code, school_name, short_prefix, principal_name, mapped_college, student_count)
 VALUES
-  ('KGBV-BHP', 'KGBV Bhogapuram', 'bhp', 'B. Aruna', 'Miracle Engineering college', 72),
-  ('KGBV-NLM', 'KGBV Nellimarla', 'nlm', 'B. Uma', '', 82),
-  ('KGBV-STM', 'SITAM College — School Batch', 'stm', '', 'SITAM College', 78),
-  ('KGBV-GTD', 'KGBV Gantyada', 'gtd', '', '', 79),
-  ('KGBV-MVG', 'MVGR College — School Batch', 'mvg', '', 'MVGR College', 84)
+  ('KGBV-BHP', 'KGBV Bhogapuram School', 'bhp', 'B. Aruna', 'Miracle', 72),
+  ('KGBV-NLM', 'KGBV Nellimarla School', 'nlm', 'B. Uma', 'JNTU-GV', 82),
+  ('KGBV-VZM', 'KGBV Vizianagaram School', 'vzm', '', 'SITAM', 78),
+  ('KGBV-GTD', 'KGBV Gantyada School', 'gtd', '', 'Lendi', 79),
+  ('KGBV-DNK', 'KGBV Denkada School', 'dnk', '', 'MVGR', 84)
 ON CONFLICT (school_code) DO UPDATE SET
   school_name = EXCLUDED.school_name,
+  short_prefix = EXCLUDED.short_prefix,
   principal_name = EXCLUDED.principal_name,
   mapped_college = EXCLUDED.mapped_college,
   student_count = EXCLUDED.student_count;

@@ -425,9 +425,9 @@ export function DashboardPage({
               <p className="text-xs text-[#4B5563]">
                 View unique School Codes (<code className="font-mono font-bold">KGBV-BHP</code>,{' '}
                 <code className="font-mono font-bold">KGBV-NLM</code>,{' '}
-                <code className="font-mono font-bold">KGBV-STM</code>,{' '}
+                <code className="font-mono font-bold">KGBV-VZM</code>,{' '}
                 <code className="font-mono font-bold">KGBV-GTD</code>,{' '}
-                <code className="font-mono font-bold">KGBV-MVG</code>), student usernames, passwords, and export CSVs.
+                <code className="font-mono font-bold">KGBV-DNK</code>), student usernames, passwords, and export CSVs.
               </p>
             </div>
             <button

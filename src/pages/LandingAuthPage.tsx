@@ -629,7 +629,7 @@ export function LandingAuthPage({
                         >
                           {SCHOOLS.map((sc) => (
                             <option key={sc.schoolCode} value={sc.schoolCode}>
-                              {sc.schoolName} ({sc.schoolCode})
+                              {sc.schoolName} — {sc.mappedCollege} ({sc.schoolCode})
                             </option>
                           ))}
                         </select>
