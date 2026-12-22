@@ -356,11 +356,16 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
   const [readTopics, setReadTopics] = useState<Record<string, boolean>>({});
   const [lang, setLang] = useState<'te' | 'en' | 'hi'>('en');
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const audioRef = React.useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     return () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
+      }
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
       }
     };
   }, []);
@@ -368,6 +373,10 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
   const stopVoice = () => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
     }
     setSpeakingId(null);
   };
@@ -408,6 +417,29 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
       }
       if (chosenVoice) {
         utter.voice = chosenVoice;
+        utter.onend = () => setSpeakingId(null);
+        utter.onerror = () => setSpeakingId(null);
+        setSpeakingId(id);
+        window.speechSynthesis.speak(utter);
+        return;
+      }
+      if (lang === 'te' || lang === 'hi') {
+        const chunk = text.slice(0, 180);
+        const audio = new Audio(
+          `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang}&q=${encodeURIComponent(chunk)}`,
+        );
+        audioRef.current = audio;
+        setSpeakingId(id);
+        audio.onended = () => {
+          audioRef.current = null;
+          setSpeakingId(null);
+        };
+        audio.onerror = () => {
+          audioRef.current = null;
+          setSpeakingId(null);
+        };
+        void audio.play().catch(() => setSpeakingId(null));
+        return;
       }
       utter.onend = () => setSpeakingId(null);
       utter.onerror = () => setSpeakingId(null);
