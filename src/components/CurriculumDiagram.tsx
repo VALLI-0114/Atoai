@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { SCHOOL_SYLLABUS_UNITS } from '../data/curriculumCatalog';
 
@@ -8,14 +8,6 @@ export function CurriculumDiagram({
   onSelectUnit?: (unitNumber: number) => void;
   onOpenCourses: () => void;
 }) {
-  const [activeIdx, setActiveIdx] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % SCHOOL_SYLLABUS_UNITS.length);
-    }, 1800);
-    return () => window.clearInterval(id);
-  }, []);
 
   return (
     <div className="soft-card p-5 space-y-5">
@@ -40,7 +32,7 @@ export function CurriculumDiagram({
       {/* Top Connected 5-Stage Spine Flow */}
       <div className="hidden lg:flex items-center justify-between gap-1 p-3 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9]">
         {SCHOOL_SYLLABUS_UNITS.map((unit, idx) => {
-          const isActive = idx === activeIdx;
+          const isActive = false;
           return (
             <React.Fragment key={unit.unitNumber}>
               <div
@@ -103,15 +95,17 @@ export function CurriculumDiagram({
                   </button>
 
                   {!isLast && (
-                    <div className="hidden md:flex justify-center py-0.5 text-[#F28B82]">
-                      <ArrowDown className="w-4 h-4" />
+                    <div className="hidden md:flex justify-center py-0.5 text-[#EC4899]">
+                      <div className="relative w-4 h-5 flex items-center justify-center overflow-visible">
+                        <ArrowDown className="w-4 h-4 animate-connector-y drop-shadow-[0_0_6px_rgba(236,72,153,0.55)]" />
+                      </div>
                     </div>
                   )}
                 </div>
 
                 {/* Horizontal Connector Branch */}
                 <div className="hidden md:flex items-center px-1 shrink-0">
-                  <div className="flex items-center">
+                  <div className="relative w-8 h-4 flex items-center overflow-visible">
                     <div
                       className="w-6 h-0.5 rounded-full"
                       style={{ backgroundColor: unit.borderHex }}
@@ -119,6 +113,13 @@ export function CurriculumDiagram({
                     <div
                       className="w-2 h-2 rounded-full"
                       style={{ backgroundColor: unit.colorHex }}
+                    />
+                    <span
+                      className="absolute left-0 w-2 h-2 rounded-full animate-connector-x pointer-events-none"
+                      style={{
+                        backgroundColor: unit.colorHex,
+                        boxShadow: `0 0 8px ${unit.colorHex}`,
+                      }}
                     />
                   </div>
                 </div>

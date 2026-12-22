@@ -102,3 +102,38 @@
 .animate-announcement-scroll:hover {
   animation-play-state: paused;
 }
+
+@keyframes connector-flow-x {
+  0% {
+    transform: translateX(0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateX(14px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 0.25;
+  }
+}
+
+@keyframes connector-flow-y {
+  0%,
+  100% {
+    transform: translateY(-2px);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+}
+
+.animate-connector-x {
+  animation: connector-flow-x 2s ease-in-out infinite;
+}
+
+.animate-connector-y {
+  animation: connector-flow-y 2s ease-in-out infinite;
+}
