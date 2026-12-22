@@ -7,82 +7,97 @@ import { Brain, Database, Play, CheckCircle2, Sparkles } from 'lucide-react';
  * Activity 8: Accuracy & Overfitting checker.
  */
 export function Unit4InteractiveActivities() {
-  const [healthyCount, setHealthyCount] = useState(5);
-  const [diseasedCount, setDiseasedCount] = useState(5);
-  const [testResult, setTestResult] = useState<string | null>(null);
-  const [correct, setCorrect] = useState(45);
-  const total = 50;
-  const accuracy = Math.round((correct / total) * 100);
+  const [mlChoices, setMlChoices] = useState<Record<string, string>>({});
+  const [diagChoices, setDiagChoices] = useState<Record<string, string>>({});
+
+  const mlItems = [
+    { id: 'spam', text: 'Email Spam Filter (labelled Spam / Not Spam)', ans: 'Supervised' },
+    { id: 'cluster', text: 'Grouping shoppers with similar habits (no labels)', ans: 'Unsupervised' },
+    { id: 'game', text: 'Robot learning to walk by reward & penalty', ans: 'Reinforcement' },
+  ];
+
+  const diagItems = [
+    {
+      id: 'overfit',
+      text: '100% on training photos, but only 45% on new test photos',
+      ans: 'Overfitting',
+      opts: ['Overfitting', 'Good Model'],
+    },
+    {
+      id: 'bias',
+      text: 'Trained only on sunny-day road photos, fails in rain',
+      ans: 'Missing / Unfair Data',
+      opts: ['Missing / Unfair Data', 'Perfect Data'],
+    },
+  ];
 
   return (
     <div className="grid sm:grid-cols-2 gap-4">
       <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-3">
         <h3 className="text-sm font-extrabold text-[#4A142C]">
-          Activity 7 — No-Code Leaf Classifier
+          Activity 7 — Match the Kind of Machine Learning
         </h3>
-        <p className="text-[11px] text-[#5B384A]">
-          Collect balanced training samples for Healthy vs Diseased leaves, then test!
-        </p>
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="p-2.5 rounded-xl bg-white border border-[#F5C6D6] text-center space-y-1">
-            <div className="font-bold text-emerald-700">Healthy Samples: {healthyCount}</div>
-            <button
-              type="button"
-              onClick={() => setHealthyCount((c) => c + 1)}
-              className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-[11px]"
-            >
-              + Add Sample
-            </button>
-          </div>
-          <div className="p-2.5 rounded-xl bg-white border border-[#F5C6D6] text-center space-y-1">
-            <div className="font-bold text-rose-700">Diseased Samples: {diseasedCount}</div>
-            <button
-              type="button"
-              onClick={() => setDiseasedCount((c) => c + 1)}
-              className="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold text-[11px]"
-            >
-              + Add Sample
-            </button>
-          </div>
+        <div className="space-y-2.5">
+          {mlItems.map((item) => {
+            const picked = mlChoices[item.id];
+            return (
+              <div key={item.id} className="p-3 rounded-xl bg-white border border-[#F5C6D6] space-y-2">
+                <div className="text-xs font-bold text-[#1D2D35]">{item.text}</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['Supervised', 'Unsupervised', 'Reinforcement'] as const).map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setMlChoices((p) => ({ ...p, [item.id]: opt }))}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                        picked === opt
+                          ? picked === item.ans
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-rose-600 text-white border-rose-600'
+                          : 'bg-[#FFF7F9] border-[#F3CFD9] text-[#1D2D35]'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
-        <button
-          type="button"
-          onClick={() =>
-            setTestResult(
-              Math.abs(healthyCount - diseasedCount) <= 2
-                ? 'Balanced dataset! Model confidence: 94% on unseen leaf.'
-                : 'Unbalanced dataset! Add more samples to the smaller class for fair predictions.',
-            )
-          }
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#E15B64] text-white text-xs font-bold"
-        >
-          <Play className="w-3.5 h-3.5" /> Train &amp; Test Model
-        </button>
-        {testResult && (
-          <div className="p-2.5 rounded-xl bg-white border border-[#F5C6D6] text-xs font-semibold text-[#1D2D35]">
-            {testResult}
-          </div>
-        )}
       </div>
 
       <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-3">
         <h3 className="text-sm font-extrabold text-[#4A142C]">
-          Activity 8 — Evaluate Accuracy ({correct}/{total})
+          Activity 8 — Spot Overfitting &amp; Data Problems
         </h3>
-        <p className="text-[11px] text-[#5B384A]">
-          Slide to see how correct predictions affect Accuracy % on the Test Set.
-        </p>
-        <input
-          type="range"
-          min={10}
-          max={50}
-          value={correct}
-          onChange={(e) => setCorrect(Number(e.target.value))}
-          className="w-full accent-rose-600"
-        />
-        <div className="p-3 rounded-xl bg-white border border-[#F5C6D6] flex items-center justify-between">
-          <span className="text-xs font-bold text-[#4A142C]">Test Accuracy:</span>
-          <span className="text-lg font-black text-[#E15B64]">{accuracy}%</span>
+        <div className="space-y-2.5">
+          {diagItems.map((item) => {
+            const picked = diagChoices[item.id];
+            return (
+              <div key={item.id} className="p-3 rounded-xl bg-white border border-[#F5C6D6] space-y-2">
+                <div className="text-xs font-bold text-[#1D2D35]">{item.text}</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {item.opts.map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setDiagChoices((p) => ({ ...p, [item.id]: opt }))}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                        picked === opt
+                          ? picked === item.ans
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-rose-600 text-white border-rose-600'
+                          : 'bg-[#FFF7F9] border-[#F3CFD9] text-[#1D2D35]'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
