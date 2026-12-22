@@ -16,9 +16,13 @@ import { TopicLabPlain } from './TopicLabPlain';
 
 export function SchoolSyllabusSection({
   onOpenUnitCourse,
+  enrolledUnitNumbers = [],
+  onEnrollUnitCourse,
   compact = false,
 }: {
   onOpenUnitCourse?: (unitNumber: number) => void;
+  enrolledUnitNumbers?: number[];
+  onEnrollUnitCourse?: (unitNumber: number) => void;
   compact?: boolean;
 }) {
   const [selectedUnitNumber, setSelectedUnitNumber] = useState<number | null>(null);
@@ -153,6 +157,20 @@ export function SchoolSyllabusSection({
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
+                {onEnrollUnitCourse && (
+                  <button
+                    type="button"
+                    disabled={enrolledUnitNumbers.includes(unit.unitNumber)}
+                    onClick={() => onEnrollUnitCourse(unit.unitNumber)}
+                    className={`inline-flex items-center gap-1.5 py-2 px-3.5 rounded-xl text-xs font-bold transition ${
+                      enrolledUnitNumbers.includes(unit.unitNumber)
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default'
+                        : 'bg-white border border-[#F2B5CA] text-[#BE185D] hover:bg-[#FFF0F5]'
+                    }`}
+                  >
+                    {enrolledUnitNumbers.includes(unit.unitNumber) ? '✓ Enrolled' : 'Enroll'}
+                  </button>
+                )}
                 {onOpenUnitCourse && (
                   <button
                     type="button"

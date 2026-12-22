@@ -272,6 +272,22 @@ export function CoursesPage({
       {/* Show Full School Syllabus in School Portal (or when toggled by Faculty) */}
       {(isSchool || (isFaculty && showSyllabusForFaculty)) && (
         <SchoolSyllabusSection
+          enrolledUnitNumbers={combinedCourses
+            .filter(
+              (c) =>
+                /^A2AIU[1-5]$/i.test(c.classCode) &&
+                enrollments.some((e) => e.courseId === c.id),
+            )
+            .map((c) => Number(c.classCode.toUpperCase().replace('A2AIU', '')))}
+          onEnrollUnitCourse={(unitNum) => {
+            const targetCode = `A2AIU${unitNum}`;
+            const found = combinedCourses.find(
+              (c) => c.classCode.toUpperCase() === targetCode,
+            );
+            if (found && !enrollments.some((e) => e.courseId === found.id)) {
+              void onEnrollCourse(found);
+            }
+          }}
           onOpenUnitCourse={(unitNum) => {
             const targetCode = `A2AIU${unitNum}`;
             const found = combinedCourses.find(
