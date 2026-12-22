@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   BookOpen,
@@ -9,6 +9,8 @@ import {
   Printer,
   Puzzle,
   Sparkles,
+  Square,
+  Volume2,
 } from 'lucide-react';
 import { SoftCard } from '../components/Common';
 import type { UserProfile } from '../types/models';
@@ -165,6 +167,44 @@ const PUZZLE_GRID = [
 export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
   const [step, setStep] = useState<BookStep>('concepts');
   const [readTopics, setReadTopics] = useState<Record<string, boolean>>({});
+  const [lang, setLang] = useState<'te' | 'en' | 'hi'>('en');
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const stopVoice = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingId(null);
+  };
+
+  const speakText = (id: string, text: string) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (speakingId === id) {
+      stopVoice();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const targetLang = lang === 'te' ? 'te-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN';
+    utter.lang = targetLang;
+    const matched =
+      voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith(lang));
+    if (matched) utter.voice = matched;
+    utter.onend = () => setSpeakingId(null);
+    utter.onerror = () => setSpeakingId(null);
+    setSpeakingId(id);
+    window.speechSynthesis.speak(utter);
+  };
 
   // Activity state (Spot the AI + Plan It, Prompt It, Pledge It)
   const [spotAnswers, setSpotAnswers] = useState<Record<string, string>>({});
@@ -306,19 +346,44 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
             <h2 className="font-kibco-serif text-lg font-bold text-[#4A142C]">
               Unit 1 Topics (6 Chapters from My AI Journey Book)
             </h2>
-            <button
-              type="button"
-              onClick={() => {
-                const allDone: Record<string, boolean> = {};
-                UNIT_1_TOPICS.forEach((t) => {
-                  allDone[t.id] = true;
-                });
-                setReadTopics(allDone);
-              }}
-              className="px-3.5 py-1.5 rounded-full bg-[#FFF0F5] border border-[#F2B5CA] text-xs font-bold text-[#C2185B] hover:bg-[#FCE7EF]"
-            >
-              Mark All Read
-            </button>
+            <div className="flex items-center gap-2 flex-wrap">
+              {(
+                [
+                  { id: 'te', label: 'తెలుగు (Indian)' },
+                  { id: 'en', label: 'Indian English' },
+                  { id: 'hi', label: 'हिन्दी (Indian)' },
+                ] as const
+              ).map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => {
+                    stopVoice();
+                    setLang(l.id);
+                  }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                    lang === l.id
+                      ? 'bg-[#C2185B] border-[#C2185B] text-white'
+                      : 'bg-white border-[#F2B5CA] text-[#4A142C] hover:bg-[#FFF0F5]'
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  const allDone: Record<string, boolean> = {};
+                  UNIT_1_TOPICS.forEach((t) => {
+                    allDone[t.id] = true;
+                  });
+                  setReadTopics(allDone);
+                }}
+                className="px-3.5 py-1.5 rounded-full bg-[#FFF0F5] border border-[#F2B5CA] text-xs font-bold text-[#C2185B] hover:bg-[#FCE7EF]"
+              >
+                Mark All Read
+              </button>
+            </div>
           </div>
 
           <div className="space-y-4">
@@ -332,19 +397,45 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
                         <h3 className="font-kibco-serif text-base sm:text-lg font-bold text-[#4A142C]">
                           {topic.title}
                         </h3>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setReadTopics((prev) => ({ ...prev, [topic.id]: !prev[topic.id] }))
-                          }
-                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border transition ${
-                            isRead
-                              ? 'bg-[#CCFBF1] border-[#99F6E4] text-[#0D9488]'
-                              : 'bg-[#FFF0F5] border-[#F2B5CA] text-[#C2185B] hover:bg-[#FCE7EF]'
-                          }`}
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" /> {isRead ? 'Read' : 'Mark as Read'}
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              speakText(
+                                topic.id,
+                                `${topic.title}. ${topic.summary}. ${topic.points.join('. ')}`
+                              )
+                            }
+                            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border transition ${
+                              speakingId === topic.id
+                                ? 'bg-[#C2185B] border-[#C2185B] text-white'
+                                : 'bg-white border-[#F2B5CA] text-[#4A142C] hover:bg-[#FFF0F5]'
+                            }`}
+                          >
+                            {speakingId === topic.id ? (
+                              <>
+                                <Square className="w-3 h-3 fill-current" /> Stop Voice
+                              </>
+                            ) : (
+                              <>
+                                <Volume2 className="w-3.5 h-3.5" /> Speak
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReadTopics((prev) => ({ ...prev, [topic.id]: !prev[topic.id] }))
+                            }
+                            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border transition ${
+                              isRead
+                                ? 'bg-[#CCFBF1] border-[#99F6E4] text-[#0D9488]'
+                                : 'bg-[#FFF0F5] border-[#F2B5CA] text-[#C2185B] hover:bg-[#FCE7EF]'
+                            }`}
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" /> {isRead ? 'Read' : 'Mark as Read'}
+                          </button>
+                        </div>
                       </div>
                       <p className="text-xs sm:text-sm font-medium text-[#5B384A] bg-[#FFF7F9] border border-[#F5C6D6] rounded-xl p-3">
                         {topic.summary}

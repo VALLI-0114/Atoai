@@ -12,6 +12,7 @@ import {
 import { EmptyState, SoftCard, StatusPill } from '../components/Common';
 import { SchoolSyllabusSection } from '../components/SchoolSyllabusSection';
 import { TopicLabPlain } from '../components/TopicLabPlain';
+import { SyllabusBookPage } from './SyllabusBookPage';
 import {
   ALL_CURATED_SEEDS,
   DEGREE_CURATED_COURSES,
@@ -908,6 +909,9 @@ function CourseDetailView({
             {(() => {
               const schoolUnitMatch = course.classCode.toUpperCase().match(/^A2AIU([1-5])$/);
               const matchedUnitNum = schoolUnitMatch ? Number(schoolUnitMatch[1]) : 1;
+              if (matchedUnitNum === 1 && profile.role === 'SCHOOL_STUDENT') {
+                return <SyllabusBookPage profile={profile} />;
+              }
               return (
                 <TopicLabPlain
                   topicTitle={activeLesson.title}

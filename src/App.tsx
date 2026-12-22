@@ -181,9 +181,6 @@ function WorkspaceShell({
 
   const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
     { id: 'dashboard', label: 'Home', icon: <Home className="w-4 h-4" /> },
-    ...(profile.role === 'SCHOOL_STUDENT'
-      ? [{ id: 'syllabus' as NavTab, label: 'Syllabus Book', icon: <BookOpen className="w-4 h-4" /> }]
-      : []),
     { id: 'courses', label: 'Courses', icon: <BookOpen className="w-4 h-4" /> },
     { id: 'playground', label: 'Code & SQL', icon: <Code2 className="w-4 h-4" /> },
     { id: 'ai', label: 'Ask AI', icon: <Sparkles className="w-4 h-4" /> },
@@ -219,6 +216,27 @@ function WorkspaceShell({
         </div>
 
         <div className="flex items-center gap-2">
+          {profile.role === 'SCHOOL_STUDENT' && (
+            <div className="hidden lg:inline-flex items-center gap-1 rounded-full bg-[#FFF0F5] border border-[#F2B5CA] px-2.5 py-1 text-xs font-bold text-[#4A142C]">
+              <BookOpen className="w-3.5 h-3.5 text-[#C2185B]" />
+              <span>Syllabus Book:</span>
+              <a
+                href="/AI_Fundamentals_My_AI_Journey_Book.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-2 py-0.5 rounded-full bg-white hover:bg-[#C2185B] hover:text-white text-[#C2185B] transition"
+              >
+                View PDF
+              </a>
+              <a
+                href="/AI_Fundamentals_My_AI_Journey_Book.pdf"
+                download="AI_Fundamentals_My_AI_Journey_Book.pdf"
+                className="px-2 py-0.5 rounded-full bg-[#C2185B] hover:bg-[#9D174D] text-white transition"
+              >
+                Download
+              </a>
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setTab('profile')}
