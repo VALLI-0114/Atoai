@@ -388,58 +388,49 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
       return;
     }
     window.speechSynthesis.cancel();
+    if (lang === 'te' || lang === 'hi') {
+      const chunk = text.slice(0, 180);
+      const audio = new Audio(`/api/tts?tl=${lang}&q=${encodeURIComponent(chunk)}`);
+      audioRef.current = audio;
+      setSpeakingId(id);
+      audio.onended = () => {
+        audioRef.current = null;
+        setSpeakingId(null);
+      };
+      audio.onerror = () => {
+        audioRef.current = null;
+        // Fallback to browser speechSynthesis if /api/tts is unreachable
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang === 'te' ? 'te-IN' : 'hi-IN';
+        utter.rate = 0.82;
+        utter.onend = () => setSpeakingId(null);
+        utter.onerror = () => setSpeakingId(null);
+        window.speechSynthesis.speak(utter);
+      };
+      void audio.play().catch(() => {
+        audioRef.current = null;
+        setSpeakingId(null);
+      });
+      return;
+    }
+
     const doSpeak = () => {
       const utter = new SpeechSynthesisUtterance(text);
       const voices = window.speechSynthesis.getVoices();
-      const targetLang = lang === 'te' ? 'te-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN';
-      utter.lang = targetLang;
+      utter.lang = 'en-IN';
       const isFemaleVoice = (v: SpeechSynthesisVoice) =>
         /female|woman|girl|heera|neerja|veena|raveena|priya|kavya|aditi|zira|samantha|victoria|karen|susan|hazel|asha|swara|shruti/i.test(
           v.name,
         );
-      let chosenVoice: SpeechSynthesisVoice | undefined;
-      if (lang === 'en') {
-        chosenVoice =
-          voices.find((v) => v.lang.toLowerCase() === 'en-in' && isFemaleVoice(v)) ||
-          voices.find((v) => v.lang.toLowerCase().startsWith('en') && isFemaleVoice(v)) ||
-          voices.find((v) => v.lang.toLowerCase() === 'en-in') ||
-          voices.find((v) => v.lang.toLowerCase().startsWith('en'));
-        utter.rate = 0.92;
-        utter.pitch = 1.08;
-      } else {
-        chosenVoice =
-          voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase() && isFemaleVoice(v)) ||
-          voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
-          voices.find((v) => v.lang.toLowerCase().startsWith(lang) && v.lang.toLowerCase().includes('in')) ||
-          voices.find((v) => v.lang.toLowerCase().startsWith(lang));
-        utter.rate = lang === 'te' ? 0.8 : 0.85;
-        utter.pitch = 1.02;
-      }
+      const chosenVoice =
+        voices.find((v) => v.lang.toLowerCase() === 'en-in' && isFemaleVoice(v)) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith('en') && isFemaleVoice(v)) ||
+        voices.find((v) => v.lang.toLowerCase() === 'en-in') ||
+        voices.find((v) => v.lang.toLowerCase().startsWith('en'));
+      utter.rate = 0.92;
+      utter.pitch = 1.08;
       if (chosenVoice) {
         utter.voice = chosenVoice;
-        utter.onend = () => setSpeakingId(null);
-        utter.onerror = () => setSpeakingId(null);
-        setSpeakingId(id);
-        window.speechSynthesis.speak(utter);
-        return;
-      }
-      if (lang === 'te' || lang === 'hi') {
-        const chunk = text.slice(0, 180);
-        const audio = new Audio(
-          `/api/tts?tl=${lang}&q=${encodeURIComponent(chunk)}`,
-        );
-        audioRef.current = audio;
-        setSpeakingId(id);
-        audio.onended = () => {
-          audioRef.current = null;
-          setSpeakingId(null);
-        };
-        audio.onerror = () => {
-          audioRef.current = null;
-          setSpeakingId(null);
-        };
-        void audio.play().catch(() => setSpeakingId(null));
-        return;
       }
       utter.onend = () => setSpeakingId(null);
       utter.onerror = () => setSpeakingId(null);
