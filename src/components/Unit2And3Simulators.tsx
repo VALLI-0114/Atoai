@@ -523,3 +523,147 @@ export function Unit2InteractiveActivities() {
     </div>
   );
 }
+
+function runMiniPython(code: string): string[] {
+  const output: string[] = [];
+  const env: Record<string, any> = {};
+  const lines = code.split('\n');
+
+  const evalExpr = (expr: string): any => {
+    const trimmed = expr.trim();
+    if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
+      return trimmed.slice(1, -1);
+    }
+    if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+      return trimmed
+        .slice(1, -1)
+        .split(',')
+        .map((x) => evalExpr(x));
+    }
+    if (trimmed.startsWith('sum(') && trimmed.endsWith(')')) {
+      const arr = evalExpr(trimmed.slice(4, -1));
+      return Array.isArray(arr) ? arr.reduce((a: number, b: number) => a + Number(b), 0) : 0;
+    }
+    if (trimmed.startsWith('len(') && trimmed.endsWith(')')) {
+      const arr = evalExpr(trimmed.slice(4, -1));
+      return Array.isArray(arr) || typeof arr === 'string' ? arr.length : 0;
+    }
+    if (trimmed.startsWith('max(') && trimmed.endsWith(')')) {
+      const arr = evalExpr(trimmed.slice(4, -1));
+      return Array.isArray(arr) ? Math.max(...arr.map(Number)) : 0;
+    }
+    if (trimmed in env) return env[trimmed];
+    try {
+      const replaced = trimmed.replace(/\b[a-zA-Z_]\w*\b/g, (m) =>
+        m in env ? JSON.stringify(env[m]) : m,
+      );
+      return Function(`"use strict"; return (${replaced});`)();
+    } catch {
+      return trimmed;
+    }
+  };
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    if (line.startsWith('print(') && line.endsWith(')')) {
+      const inner = line.slice(6, -1);
+      const parts = inner.split(/,(?=(?:[^"']*["'][^"']*["'])*[^"']*$)/).map((p) => evalExpr(p));
+      output.push(parts.join(' '));
+    } else if (line.includes('=') && !line.startsWith('if ') && !line.startsWith('elif ')) {
+      const eqIdx = line.indexOf('=');
+      const varName = line.slice(0, eqIdx).trim();
+      const valExpr = line.slice(eqIdx + 1).trim();
+      env[varName] = evalExpr(valExpr);
+    }
+  }
+  return output.length > 0 ? output : ['(Program ran with no print() output)'];
+}
+
+/**
+ * Interactive Unit 3 Activities:
+ * Activity 5 & Activity 6 with live Python code editors & console output.
+ */
+export function Unit3InteractiveActivities() {
+  const [code5, setCode5] = useState(
+    'name = "Asha"\nmarks = [85, 92, 78]\ntotal = sum(marks)\navg = total / len(marks)\nprint("Student:", name)\nprint("Total:", total, "Average:", avg)',
+  );
+  const [out5, setOut5] = useState<string[]>(['Student: Asha', 'Total: 255 Average: 85']);
+
+  const [code6, setCode6] = useState(
+    'temp = 32\nhighest = max([28, 32, 25])\nprint("Room Temp:", temp)\nprint("Highest Today:", highest)\nprint("Fan Status: HIGH")',
+  );
+  const [out6, setOut6] = useState<string[]>([
+    'Room Temp: 32',
+    'Highest Today: 32',
+    'Fan Status: HIGH',
+  ]);
+
+  return (
+    <div className="grid sm:grid-cols-2 gap-4">
+      <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-extrabold text-[#4A142C]">
+              Activity 5 — Hello, Python! (Live Compiler)
+            </h3>
+            <p className="text-[11px] text-[#5B384A]">
+              Edit variables, lists, and print() statements, then click Run.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setOut5(runMiniPython(code5))}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E15B64] hover:bg-[#BE185D] text-white text-xs font-bold shrink-0"
+          >
+            <Play className="w-3.5 h-3.5" /> Run
+          </button>
+        </div>
+        <textarea
+          rows={6}
+          value={code5}
+          onChange={(e) => setCode5(e.target.value)}
+          className="w-full p-3 rounded-xl bg-[#1D2D35] text-emerald-300 font-mono text-xs focus:outline-none"
+        />
+        <div className="p-2.5 rounded-xl bg-white border border-[#F5C6D6] font-mono text-xs text-[#1D2D35] space-y-0.5">
+          <div className="text-[10px] font-bold uppercase text-[#E15B64]">Console Output:</div>
+          {out5.map((line, i) => (
+            <div key={i}>{line}</div>
+          ))}
+        </div>
+      </div>
+
+      <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-extrabold text-[#4A142C]">
+              Activity 6 — Smart Helper Programs (Live Compiler)
+            </h3>
+            <p className="text-[11px] text-[#5B384A]">
+              Test aggregation functions (max, sum, len) and print() output.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setOut6(runMiniPython(code6))}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E15B64] hover:bg-[#BE185D] text-white text-xs font-bold shrink-0"
+          >
+            <Play className="w-3.5 h-3.5" /> Run
+          </button>
+        </div>
+        <textarea
+          rows={6}
+          value={code6}
+          onChange={(e) => setCode6(e.target.value)}
+          className="w-full p-3 rounded-xl bg-[#1D2D35] text-emerald-300 font-mono text-xs focus:outline-none"
+        />
+        <div className="p-2.5 rounded-xl bg-white border border-[#F5C6D6] font-mono text-xs text-[#1D2D35] space-y-0.5">
+          <div className="text-[10px] font-bold uppercase text-[#E15B64]">Console Output:</div>
+          {out6.map((line, i) => (
+            <div key={i}>{line}</div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

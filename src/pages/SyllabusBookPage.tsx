@@ -17,6 +17,7 @@ import {
   OfficeSkillsSimulator,
   PythonBasicsSimulator,
   Unit2InteractiveActivities,
+  Unit3InteractiveActivities,
 } from '../components/Unit2And3Simulators';
 import {
   UNIT_2_TOPICS,
@@ -838,24 +839,7 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
           {unitNumber === 2 ? (
             <Unit2InteractiveActivities />
           ) : (
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-2">
-                <h3 className="text-sm font-extrabold text-[#4A142C]">
-                  Activity 5 — Hello, Python!
-                </h3>
-                <p className="text-xs text-[#5B384A] leading-relaxed">
-                  Build a Profile Maker and Marks Calculator using variables, input(), int()/float(), operators, and print().
-                </p>
-              </div>
-              <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-2">
-                <h3 className="text-sm font-extrabold text-[#4A142C]">
-                  Activity 6 — Smart Helper Programs
-                </h3>
-                <p className="text-xs text-[#5B384A] leading-relaxed">
-                  Build a Smart Fan simulation and Quiz Game using if/elif/else, loops, lists, and reusable functions.
-                </p>
-              </div>
-            </div>
+            <Unit3InteractiveActivities />
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
