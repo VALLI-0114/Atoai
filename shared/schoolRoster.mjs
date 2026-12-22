@@ -33,4 +33,12 @@ export const SCHOOLS = [
     mappedCollege: '',
     studentCount: 79,
   },
+  {
+    schoolCode: 'KGBV-MVG',
+    shortPrefix: 'mvg',
+    schoolName: 'MVGR College — School Batch',
+    principalName: '',
+    mappedCollege: 'MVGR College',
+    studentCount: 84,
+  },
 ];

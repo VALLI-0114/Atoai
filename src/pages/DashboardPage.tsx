@@ -420,13 +420,14 @@ export function DashboardPage({
           <SoftCard className="bg-white border-[#FECDD3] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="space-y-1">
               <div className="text-sm font-extrabold text-[#1D2D35] flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[#F28B82]" /> School Roster &amp; Credentials (4 Schools · 311 Students)
+                <Building2 className="w-4 h-4 text-[#F28B82]" /> School Roster &amp; Credentials (5 Schools · 395 Students)
               </div>
               <p className="text-xs text-[#4B5563]">
                 View unique School Codes (<code className="font-mono font-bold">KGBV-BHP</code>,{' '}
                 <code className="font-mono font-bold">KGBV-NLM</code>,{' '}
                 <code className="font-mono font-bold">KGBV-STM</code>,{' '}
-                <code className="font-mono font-bold">KGBV-GTD</code>), student usernames, passwords, and export CSVs.
+                <code className="font-mono font-bold">KGBV-GTD</code>,{' '}
+                <code className="font-mono font-bold">KGBV-MVG</code>), student usernames, passwords, and export CSVs.
               </p>
             </div>
             <button

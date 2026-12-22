@@ -149,8 +149,8 @@ export function FacultySchoolRosterPage({ profile }: { profile: UserProfile }) {
 
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
-      {/* 4 School Cards with Unique School Codes */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      {/* 5 School Cards with Unique School Codes */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
         {schools.map((sc) => {
           const active = selectedSchoolCode === sc.schoolCode;
           return (

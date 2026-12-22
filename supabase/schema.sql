@@ -24,7 +24,8 @@ VALUES
   ('KGBV-BHP', 'KGBV Bhogapuram', 'bhp', 'B. Aruna', 'Miracle Engineering college', 72),
   ('KGBV-NLM', 'KGBV Nellimarla', 'nlm', 'B. Uma', '', 82),
   ('KGBV-STM', 'SITAM College — School Batch', 'stm', '', 'SITAM College', 78),
-  ('KGBV-GTD', 'KGBV Gantyada', 'gtd', '', '', 79)
+  ('KGBV-GTD', 'KGBV Gantyada', 'gtd', '', '', 79),
+  ('KGBV-MVG', 'MVGR College — School Batch', 'mvg', '', 'MVGR College', 84)
 ON CONFLICT (school_code) DO UPDATE SET
   school_name = EXCLUDED.school_name,
   principal_name = EXCLUDED.principal_name,
