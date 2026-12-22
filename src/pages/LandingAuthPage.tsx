@@ -178,7 +178,7 @@ export function LandingAuthPage({
   const openLoginForRole = (role?: UserRole) => {
     if (role) {
       setSelectedRole(role);
-      setAuthMode(role === 'SCHOOL_STUDENT' ? 'login' : 'register');
+      setAuthMode(role === 'SCHOOL_STUDENT' || role === 'ADMIN' ? 'login' : 'register');
     }
     setLocalError(null);
     setStatusNotice(null);
@@ -237,6 +237,9 @@ export function LandingAuthPage({
       } else if (authMode === 'register') {
         if (selectedRole === 'SCHOOL_STUDENT') {
           throw new Error('Account creation is disabled for School Students. Choose your school and sign in with assigned credentials.');
+        }
+        if (selectedRole === 'ADMIN') {
+          throw new Error('Account creation is disabled for the Administrator portal. Only the single authorized Administrator account can sign in.');
         }
         if (regPassword !== regConfirmPassword) {
           throw new Error('Password and Confirm Password do not match.');
@@ -371,7 +374,7 @@ export function LandingAuthPage({
                   type="button"
                   onClick={() => {
                     setSelectedRole(opt.role);
-                    setAuthMode(opt.role === 'SCHOOL_STUDENT' ? 'login' : 'register');
+                    setAuthMode(opt.role === 'SCHOOL_STUDENT' || opt.role === 'ADMIN' ? 'login' : 'register');
                     setLocalError(null);
                     setStatusNotice(null);
                     onClearError();
@@ -434,19 +437,21 @@ export function LandingAuthPage({
                 <h1 className="text-2xl font-extrabold text-[#4A142C]">{current.title}</h1>
               </div>
 
-              {/* Mode Switcher: School Students Sign In only; Intermediate–Researchers show Create Account first */}
+              {/* Mode Switcher: Admin is Sign In only; School Students Sign In + Recover; others Create Account first */}
               <div className="flex gap-1.5 p-1 rounded-2xl bg-[#FFF0F5] border border-[#F3CFD9]">
                 {(
-                  (selectedRole === 'SCHOOL_STUDENT'
-                    ? [
-                        { id: 'login', label: 'Sign In' },
-                        { id: 'recover', label: 'Recover Password' },
-                      ]
-                    : [
-                        { id: 'register', label: 'Create Account' },
-                        { id: 'login', label: 'Sign In' },
-                        { id: 'recover', label: 'Recover Password' },
-                      ]) as { id: 'login' | 'register' | 'recover'; label: string }[]
+                  (selectedRole === 'ADMIN'
+                    ? [{ id: 'login', label: 'Sign In Only' }]
+                    : selectedRole === 'SCHOOL_STUDENT'
+                      ? [
+                          { id: 'login', label: 'Sign In' },
+                          { id: 'recover', label: 'Recover Password' },
+                        ]
+                      : [
+                          { id: 'register', label: 'Create Account' },
+                          { id: 'login', label: 'Sign In' },
+                          { id: 'recover', label: 'Recover Password' },
+                        ]) as { id: 'login' | 'register' | 'recover'; label: string }[]
                 ).map((m) => (
                   <button
                     key={m.id}
@@ -473,7 +478,7 @@ export function LandingAuthPage({
                       <span className="text-xs font-bold text-[#4A142C] flex items-center gap-1.5">
                         <KeyRound className="w-3.5 h-3.5 text-[#C2185B]" /> {current.tabLabel} Login
                       </span>
-                      {selectedRole !== 'SCHOOL_STUDENT' && (
+                      {selectedRole !== 'SCHOOL_STUDENT' && selectedRole !== 'ADMIN' && (
                         <button
                           type="button"
                           onClick={fillDemoForRole}
@@ -483,6 +488,12 @@ export function LandingAuthPage({
                         </button>
                       )}
                     </div>
+
+                    {selectedRole === 'ADMIN' && (
+                      <p className="px-3 py-2 rounded-xl bg-white border border-[#F2B5CA] text-[11px] font-medium text-[#7A5466]">
+                        Single authorized Administrator account only. Account creation is disabled.
+                      </p>
+                    )}
 
                     {selectedRole === 'SCHOOL_STUDENT' && (
                       <div className="p-3.5 rounded-2xl bg-white border border-[#F2B5CA] space-y-2.5">
@@ -590,7 +601,7 @@ export function LandingAuthPage({
                   </div>
                 )}
 
-                {authMode === 'register' && selectedRole !== 'SCHOOL_STUDENT' && (
+                {authMode === 'register' && selectedRole !== 'SCHOOL_STUDENT' && selectedRole !== 'ADMIN' && (
                   <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-3.5">
                     <div>
                       <label className="block text-xs font-semibold text-[#4B5563] mb-1">

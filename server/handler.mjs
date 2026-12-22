@@ -1286,6 +1286,12 @@ export async function handleRequest(req, res) {
         });
         return;
       }
+      if (role === 'ADMIN') {
+        sendJson(res, 403, {
+          error: 'Account creation is disabled for the Administrator portal. Only the single authorized Administrator account can sign in.',
+        });
+        return;
+      }
       if (!password || password.length < 6) {
         sendJson(res, 400, { error: 'Password must be at least 6 characters.' });
         return;
