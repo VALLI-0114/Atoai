@@ -23,6 +23,7 @@ import {
   UNIT_3_QUIZ,
   UNIT_3_PUZZLE_WORDS,
   UNIT_3_PUZZLE_GRID,
+  UNIT_2_AND_3_TRANSLATIONS,
 } from '../data/unit2And3Data';
 import { SoftCard } from '../components/Common';
 import type { UserProfile } from '../types/models';
@@ -508,7 +509,7 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
   };
 
   const submitQuiz = () => {
-    const score = UNIT_1_QUIZ.reduce(
+    const score = activeQuiz.reduce(
       (sum, q, i) => (quizChoice[i] === q.answer ? sum + 1 : sum),
       0
     );
@@ -627,7 +628,11 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
           <div className="space-y-4">
             {activeTopics.map((topic) => {
               const isRead = Boolean(readTopics[topic.id]);
-              const tr = lang === 'en' ? null : TOPIC_TRANSLATIONS[topic.id]?.[lang];
+              const tr =
+                lang === 'en'
+                  ? null
+                  : TOPIC_TRANSLATIONS[topic.id]?.[lang] ||
+                    UNIT_2_AND_3_TRANSLATIONS[topic.id]?.[lang];
               const displayTitle = tr?.title || topic.title;
               const displaySummary = tr?.summary || topic.summary;
               const displayPoints = tr?.points || topic.points;
@@ -960,7 +965,7 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
           </div>
 
           <div className="space-y-4">
-            {UNIT_1_QUIZ.map((item, qIdx) => (
+            {activeQuiz.map((item, qIdx) => (
               <div key={qIdx} className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-2.5">
                 <p className="text-sm font-bold text-[#4A142C]">{item.q}</p>
                 <div className="grid sm:grid-cols-2 gap-2">
@@ -1005,7 +1010,7 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
                 quizPassed ? 'bg-[#CCFBF1] text-[#0D9488]' : 'bg-[#FFF0F5] text-[#C2185B]'
               }`}
             >
-              Your Score: {quizScore} / {UNIT_1_QUIZ.length}{' '}
+              Your Score: {quizScore} / {activeQuiz.length}{' '}
               {quizPassed ? '— Passed! Great job!' : '— Try again to score at least 3 / 5.'}
             </div>
           )}
@@ -1067,10 +1072,10 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
 
             <div className="space-y-3">
               <div className="text-xs font-bold text-[#4A142C]">
-                Highlight the letters in the grid to find words ({foundWords.length} / {PUZZLE_WORDS.length}):
+                Highlight the letters in the grid to find words ({foundWords.length} / {activePuzzleWords.length}):
               </div>
               <div className="flex flex-wrap gap-2">
-                {PUZZLE_WORDS.map((word) => {
+                {activePuzzleWords.map((word) => {
                   const found = foundWords.includes(word);
                   return (
                     <span

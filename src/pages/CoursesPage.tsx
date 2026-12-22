@@ -794,8 +794,11 @@ function CourseDetailView({
       )}
 
       {/* Full-Width Equal-Grid Curriculum Switcher + Lesson Study Workspace */}
-      {course.classCode.toUpperCase() === 'A2AIU1' && profile.role === 'SCHOOL_STUDENT' ? (
-        <SyllabusBookPage profile={profile} />
+      {/^A2AIU[1-3]$/i.test(course.classCode) && profile.role === 'SCHOOL_STUDENT' ? (
+        <SyllabusBookPage
+          profile={profile}
+          unitNumber={Number(course.classCode.toUpperCase().replace('A2AIU', ''))}
+        />
       ) : (
       <div className="space-y-5">
         <SoftCard className="space-y-3">
