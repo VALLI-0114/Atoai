@@ -175,7 +175,7 @@ export function AiTutorPage({
             );
             setActiveConvId(id);
           }}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F28B82] text-white text-xs font-semibold hover:bg-[#E15B64] transition shadow-xs"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EC4899] text-white text-xs font-semibold hover:bg-[#E15B64] transition shadow-xs"
         >
           <MessageSquarePlus className="w-4 h-4" /> New Chat
         </button>
@@ -214,7 +214,7 @@ export function AiTutorPage({
                 onClick={() => setSelectedDocId(null)}
                 className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition ${
                   selectedDocId === null
-                    ? 'bg-[#F28B82] text-white shadow-xs'
+                    ? 'bg-[#EC4899] text-white shadow-xs'
                     : 'bg-[#F8FAFC] text-[#4B5563] hover:bg-[#FFF0F1] hover:text-[#E15B64]'
                 }`}
               >
@@ -225,7 +225,7 @@ export function AiTutorPage({
                   key={docItem.id}
                   className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs transition ${
                     selectedDocId === docItem.id
-                      ? 'bg-[#F28B82] text-white shadow-xs'
+                      ? 'bg-[#EC4899] text-white shadow-xs'
                       : 'bg-[#F8FAFC] text-[#1D2D35] hover:bg-[#FFF0F1]'
                   }`}
                 >
@@ -355,7 +355,7 @@ export function AiTutorPage({
                   <div
                     className={`max-w-[82%] px-4 py-3 rounded-2xl text-sm whitespace-pre-wrap leading-relaxed ${
                       m.sender === 'USER'
-                        ? 'bg-[#F28B82] text-white rounded-br-sm shadow-xs'
+                        ? 'bg-[#EC4899] text-white rounded-br-sm shadow-xs'
                         : 'bg-[#FFF5F5] border border-[#FDE2E4] text-[#1D2D35] rounded-bl-sm'
                     }`}
                   >
@@ -367,9 +367,9 @@ export function AiTutorPage({
               {isGenerating && !streamingText && (
                 <div className="flex justify-start">
                   <div className="px-4 py-3 rounded-2xl rounded-bl-sm bg-[#FFF5F5] border border-[#FDE2E4] text-[#E15B64] text-xs font-medium flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#F28B82] animate-bounce" />
-                    <span className="w-2 h-2 rounded-full bg-[#F28B82] animate-bounce [animation-delay:120ms]" />
-                    <span className="w-2 h-2 rounded-full bg-[#F28B82] animate-bounce [animation-delay:240ms]" />
+                    <span className="w-2 h-2 rounded-full bg-[#EC4899] animate-bounce" />
+                    <span className="w-2 h-2 rounded-full bg-[#EC4899] animate-bounce [animation-delay:120ms]" />
+                    <span className="w-2 h-2 rounded-full bg-[#EC4899] animate-bounce [animation-delay:240ms]" />
                     <span className="ml-1">Ask A to AI is replying...</span>
                   </div>
                 </div>
@@ -403,7 +403,7 @@ export function AiTutorPage({
               <button
                 type="submit"
                 disabled={isGenerating || !promptInput.trim()}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F28B82] text-white text-sm font-semibold hover:bg-[#E15B64] disabled:opacity-50 transition shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#EC4899] text-white text-sm font-semibold hover:bg-[#E15B64] disabled:opacity-50 transition shadow-xs"
               >
                 <Send className="w-4 h-4" />
                 {isGenerating ? 'Thinking...' : 'Send'}

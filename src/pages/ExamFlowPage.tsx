@@ -182,7 +182,7 @@ export function ExamFlowPage({
             <button
               type="button"
               onClick={() => setShowScanner(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F28B82] text-white text-sm font-bold hover:bg-[#EC756C] shadow-xs transition"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EC4899] text-white text-sm font-bold hover:bg-[#EC756C] shadow-xs transition"
             >
               <QrCode className="w-4 h-4" /> Scan Exam QR
             </button>
@@ -190,7 +190,7 @@ export function ExamFlowPage({
             <button
               type="button"
               onClick={() => setShowCreateExam(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F28B82] text-white text-sm font-bold hover:bg-[#EC756C] shadow-xs transition"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EC4899] text-white text-sm font-bold hover:bg-[#EC756C] shadow-xs transition"
             >
               <Plus className="w-4 h-4" /> Create QR Test
             </button>
@@ -396,7 +396,7 @@ export function ExamFlowPage({
                           <button
                             type="button"
                             onClick={() => setShowScanner(true)}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F28B82] text-white text-xs font-bold hover:bg-[#EC756C]"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EC4899] text-white text-xs font-bold hover:bg-[#EC756C]"
                           >
                             <QrCode className="w-3.5 h-3.5" /> Scan QR to Start
                           </button>
@@ -492,7 +492,7 @@ export function ExamFlowPage({
                     setQrExamModal(null);
                     void handleJoinByQrOrToken(payload);
                   }}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#F28B82] hover:bg-[#E15B64] text-white text-xs font-bold"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#EC4899] hover:bg-[#E15B64] text-white text-xs font-bold"
                 >
                   <Play className="w-3.5 h-3.5" /> Start Timed Test
                 </button>
@@ -522,7 +522,7 @@ export function ExamFlowPage({
                     a.download = `${qrExamModal.title.replace(/\s+/g, '_')}_QR.png`;
                     a.click();
                   }}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#F28B82] hover:bg-[#E15B64] text-white text-xs font-semibold"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#EC4899] hover:bg-[#E15B64] text-white text-xs font-semibold"
                 >
                   <Download className="w-3.5 h-3.5" /> Download QR
                 </button>
@@ -630,7 +630,7 @@ function ExamRunnerView({
         </div>
         <div className="h-1.5 rounded-full bg-[#F5F6F8] overflow-hidden">
           <div
-            className="h-full bg-[#F28B82] rounded-full transition-all duration-300"
+            className="h-full bg-[#EC4899] rounded-full transition-all duration-300"
             style={{
               width: `${Math.round((answeredCount / Math.max(1, exam.questions.length)) * 100)}%`,
             }}
@@ -712,7 +712,7 @@ function ExamRunnerView({
             setSubmitting(false);
           }
         }}
-        className="w-full py-3.5 rounded-2xl bg-[#F28B82] hover:bg-[#EC756C] text-white font-bold text-sm disabled:opacity-50"
+        className="w-full py-3.5 rounded-2xl bg-[#EC4899] hover:bg-[#EC756C] text-white font-bold text-sm disabled:opacity-50"
       >
         {submitting ? 'Submitting...' : 'Submit Exam'}
       </button>
@@ -959,7 +959,7 @@ function CreateExamModal({
                 onClick={() => setTargetPortal(opt.val)}
                 className={`py-2 px-3 rounded-xl text-xs font-semibold transition ${
                   targetPortal === opt.val
-                    ? 'bg-[#F28B82] text-white shadow-xs'
+                    ? 'bg-[#EC4899] text-white shadow-xs'
                     : 'bg-white text-[#4B5563] border border-[#E5E7EB]'
                 }`}
               >
@@ -1062,7 +1062,7 @@ function CreateExamModal({
                   setGenerating(false);
                 }
               }}
-              className="px-4 py-2 rounded-xl bg-[#F28B82] hover:bg-[#E15B64] text-white text-xs font-semibold disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-[#EC4899] hover:bg-[#E15B64] text-white text-xs font-semibold disabled:opacity-50"
             >
               {generating ? 'Generating...' : 'Generate 5'}
             </button>
@@ -1217,7 +1217,7 @@ function CreateExamModal({
               setSaving(false);
             }
           }}
-          className="w-full py-2.5 rounded-xl bg-[#F28B82] hover:bg-[#E15B64] text-white text-sm font-bold disabled:opacity-50"
+          className="w-full py-2.5 rounded-xl bg-[#EC4899] hover:bg-[#E15B64] text-white text-sm font-bold disabled:opacity-50"
         >
           {saving ? 'Publishing & Generating QR...' : 'Publish Live Test & Send QR to Students'}
         </button>

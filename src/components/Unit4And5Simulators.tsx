@@ -317,6 +317,33 @@ export function Unit5Simulator() {
         )}
       </div>
 
+      <div className="p-3.5 rounded-2xl bg-white border border-rose-200 text-xs space-y-1.5">
+        <div className="text-[10px] font-extrabold uppercase tracking-wider text-rose-600">
+          SQL Output Preview
+        </div>
+        {stage === 'create' && (
+          <div className="font-mono text-[#1D2D35]">
+            Table <strong>students</strong> created with columns: <code>id (INT)</code>,{' '}
+            <code>name (VARCHAR)</code>, <code>marks (INT)</code>. (0 rows)
+          </div>
+        )}
+        {stage === 'insert' && (
+          <div className="font-mono text-[#1D2D35]">
+            2 rows inserted: (1, Asha, 92) and (2, Divya, 78).
+          </div>
+        )}
+        {stage === 'select' && (
+          <div className="font-mono text-[#1D2D35]">
+            Result (1 row where marks &gt;= 80): <strong>Asha — 92</strong>
+          </div>
+        )}
+        {stage === 'csv' && (
+          <pre className="font-mono text-[11px] text-[#1D2D35] bg-rose-50/50 p-2 rounded-lg">
+            {`id,name,marks\n1,Asha,92\n2,Divya,78`}
+          </pre>
+        )}
+      </div>
+
       <div className="flex items-center gap-2 text-xs text-[#4B5563]">
         <Database className="w-4 h-4 text-rose-500" />
         <Sparkles className="w-4 h-4 text-rose-500" />
