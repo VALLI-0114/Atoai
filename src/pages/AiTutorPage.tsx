@@ -11,6 +11,7 @@ import { ErrorBanner, SoftCard, StatusPill } from '../components/Common';
 import { extractDocumentFromFile } from '../lib/docExtractor';
 import {
   createAiConversation,
+  deleteAiConversation,
   deleteUserDocument,
   saveAiMessage,
   saveUploadedDocument,
@@ -253,24 +254,43 @@ export function AiTutorPage({
           </SoftCard>
 
           <SoftCard className="space-y-2.5">
-            <h2 className="text-sm font-bold text-[#1D2D35]">Recent Chats</h2>
+            <h2 className="text-sm font-bold text-[#4A142C]">Recent Chats</h2>
             <div className="space-y-1.5 max-h-56 overflow-y-auto">
               {conversations.length === 0 ? (
-                <p className="text-xs text-[#4B5563]">Send a message to start a chat.</p>
+                <p className="text-xs text-[#7A5466]">Send a message to start a chat.</p>
               ) : (
                 conversations.map((conv) => (
-                  <button
+                  <div
                     key={conv.id}
-                    type="button"
-                    onClick={() => setActiveConvId(conv.id)}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium truncate transition ${
+                    className={`flex items-center gap-1.5 px-2 py-1.5 rounded-xl border transition ${
                       activeConvId === conv.id
-                        ? 'bg-[#FFF0F1] text-[#E15B64] font-semibold border border-[#F28B82]/30'
-                        : 'bg-[#F8FAFC] text-[#4B5563] hover:bg-[#FFF0F1] hover:text-[#E15B64]'
+                        ? 'bg-[#FCE7EF] border-[#F2B5CA] text-[#9D174D]'
+                        : 'bg-[#FFF7F9] border-transparent text-[#4A142C] hover:bg-[#FFF0F5]'
                     }`}
                   >
-                    {conv.title}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveConvId(conv.id)}
+                      className="flex-1 text-left px-1 py-0.5 text-xs font-semibold truncate"
+                    >
+                      {conv.title}
+                    </button>
+                    <button
+                      type="button"
+                      title="Delete chat"
+                      aria-label={`Delete ${conv.title}`}
+                      onClick={async () => {
+                        await deleteAiConversation(conv.id);
+                        if (activeConvId === conv.id) {
+                          setActiveConvId(null);
+                          setMessages([]);
+                        }
+                      }}
+                      className="p-1 rounded-lg text-[#9D5673] hover:bg-white hover:text-[#DC2626] transition shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 ))
               )}
             </div>

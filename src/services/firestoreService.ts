@@ -1524,6 +1524,13 @@ export async function saveAiMessage(
   writeDb(db);
 }
 
+export async function deleteAiConversation(conversationId: string): Promise<void> {
+  const db = readDb();
+  db.conversations = db.conversations.filter((c) => c.id !== conversationId);
+  delete db.messages[conversationId];
+  writeDb(db);
+}
+
 export async function publishCuratedCurriculum(
   faculty: UserProfile,
   seeds: CuratedCourseSeed[],

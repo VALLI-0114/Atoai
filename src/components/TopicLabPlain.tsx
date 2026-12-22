@@ -208,20 +208,18 @@ export function TopicLabPlain({
         </div>
       </div>
 
-      {/* Topic Illustration Image */}
-      <div className="rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#F5F6F8]">
-        <img
-          src={simAndHunt.image}
-          alt={exp.title}
-          className="w-full h-52 sm:h-64 object-cover"
-        />
-      </div>
-
-      {/* Clean Plain Summary */}
-      <div className="p-4 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB]">
-        <p className="text-xs sm:text-sm text-[#1D2D35] leading-relaxed font-medium whitespace-pre-line">
+      {/* Clean Plain Summary with Small Side Thumbnail */}
+      <div className="p-4 rounded-xl bg-[#FFF7F9] border border-[#F3CFD9] flex flex-col sm:flex-row items-start gap-4">
+        <p className="flex-1 text-xs sm:text-sm text-[#4A142C] leading-relaxed font-medium whitespace-pre-line">
           {exp.explanation[lang]}
         </p>
+        <div className="w-28 sm:w-36 h-24 sm:h-28 rounded-xl overflow-hidden border border-[#F2B5CA] bg-white shrink-0 shadow-2xs">
+          <img
+            src={simAndHunt.image}
+            alt={exp.title}
+            className="w-full h-full object-cover"
+          />
+        </div>
       </div>
 
       {/* Uniform Equal-Width 3 Tabs */}

@@ -22,6 +22,7 @@ import { CoursesPage } from './pages/CoursesPage';
 import { DashboardPage, type NavTab } from './pages/DashboardPage';
 import { ExamFlowPage } from './pages/ExamFlowPage';
 import { FacultySchoolRosterPage } from './pages/FacultySchoolRosterPage';
+import { SyllabusBookPage } from './pages/SyllabusBookPage';
 import { LandingAuthPage } from './pages/LandingAuthPage';
 import { PracticePlaygroundPage } from './pages/PracticePlaygroundPage';
 import { NotificationsPage, ProfilePage, ProgressPage } from './pages/ProgressAndProfilePages';
@@ -180,6 +181,9 @@ function WorkspaceShell({
 
   const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
     { id: 'dashboard', label: 'Home', icon: <Home className="w-4 h-4" /> },
+    ...(profile.role === 'SCHOOL_STUDENT'
+      ? [{ id: 'syllabus' as NavTab, label: 'Syllabus Book', icon: <BookOpen className="w-4 h-4" /> }]
+      : []),
     { id: 'courses', label: 'Courses', icon: <BookOpen className="w-4 h-4" /> },
     { id: 'playground', label: 'Code & SQL', icon: <Code2 className="w-4 h-4" /> },
     { id: 'ai', label: 'Ask AI', icon: <Sparkles className="w-4 h-4" /> },
@@ -506,6 +510,10 @@ function WorkspaceShell({
           )}
 
           {tab === 'schools' && isFaculty && <FacultySchoolRosterPage profile={profile} />}
+
+          {tab === 'syllabus' && profile.role === 'SCHOOL_STUDENT' && (
+            <SyllabusBookPage profile={profile} />
+          )}
 
           {tab === 'playground' && <PracticePlaygroundPage role={profile.role} />}
 

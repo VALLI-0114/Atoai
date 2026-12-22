@@ -1,0 +1,747 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Award,
+  BookOpen,
+  CheckCircle2,
+  ClipboardCheck,
+  HelpCircle,
+  Lock,
+  Printer,
+  Puzzle,
+  Sparkles,
+} from 'lucide-react';
+import { SoftCard } from '../components/Common';
+import type { UserProfile } from '../types/models';
+
+type BookStep = 'concepts' | 'activity' | 'quiz' | 'puzzle' | 'certificate';
+
+const UNIT_1_TOPICS = [
+  {
+    id: 'what-is-ai',
+    title: '1. What is AI?',
+    image: '/images/topics/what-is-ai.jpg',
+    summary:
+      'Definition of AI; AI vs automation (fixed steps vs learning); AI around us (maps, voice assistants, video suggestions, spam filters); AI, Machine Learning and Generative AI as circles inside circles.',
+    points: [
+      'Artificial = made by humans, not natural. Intelligence = ability to learn, understand and solve problems.',
+      'Automation follows fixed steps written by a human (e.g. washing machine, fixed-timer traffic light). It does not learn.',
+      'AI learns patterns from data and improves with more examples (e.g. Google Maps, voice assistants, YouTube suggestions, spam filters).',
+      'Circles inside circles: AI (outer) ⊃ Machine Learning (middle) ⊃ Generative AI (inner).',
+    ],
+  },
+  {
+    id: 'domains-and-kinds',
+    title: '2. Domains and kinds of AI',
+    image: '/images/topics/domains-ai.jpg',
+    summary:
+      'Three domains: data, computer vision, language (NLP); narrow AI vs general AI; a short history of AI; Input, Process, Output.',
+    points: [
+      'Data (Statistical Data): works with numbers & records to find patterns and predict (e.g. house prices, bank fraud detection).',
+      'Computer Vision (CV): works with pictures & videos so machines can "see" (e.g. face unlock, reading X-rays).',
+      'Natural Language Processing (NLP): works with human text & speech (e.g. chatbots, translation, voice assistants).',
+      'Narrow AI (today): good at one task (spam filter, chess). General AI (future, not yet real): any human thinking task.',
+      'Short History: 1950 Alan Turing Test → 1956 AI named at Dartmouth → 1966 ELIZA → 1997 Deep Blue → 2011 Watson & Siri → 2016 AlphaGo → 2020s Generative AI.',
+      'Every system follows Input → Process → Output (e.g. Voice command → Understands words → Plays a song).',
+    ],
+  },
+  {
+    id: 'ai-applications',
+    title: '3. AI applications',
+    image: '/images/topics/ai-apps.jpg',
+    summary:
+      'Healthcare, agriculture, education, transport, environment, smart homes; benefits and limits of each.',
+    points: [
+      'Healthcare: reading X-rays & scans early. Limit: can make mistakes; a doctor must decide & protect privacy.',
+      'Agriculture: crop-disease detection from leaf photos, weather & smart watering. Limit: needs internet & equipment.',
+      'Education: personalised learning & language tools. Limit: students might copy; AI cannot replace a caring teacher.',
+      'Transport: navigation, smart traffic lights & self-driving cars. Limit: rare failures in unusual situations.',
+      'Environment: flood/cyclone prediction & tracking deforestation. Limit: AI uses a lot of electricity.',
+      'Smart Homes: voice-controlled lights & security cameras. Limit: privacy & hacking risks.',
+    ],
+  },
+  {
+    id: 'project-cycle',
+    title: '4. The AI Project Cycle',
+    image: '/images/topics/project-cycle.jpg',
+    summary:
+      'Six stages: problem scoping, data acquisition, data exploration, modelling, evaluation, deployment; writing a problem statement; Garbage In, Garbage Out.',
+    points: [
+      '1. Problem Scoping — decide who has the problem, what, where/when, and how AI helps.',
+      '2. Data Acquisition — collect reliable photos, numbers, sounds or text.',
+      '3. Data Exploration — clean mistakes, remove blurry items, spot patterns.',
+      '4. Modelling — train the AI "brain" on labelled examples.',
+      '5. Evaluation — test on new unseen data (e.g. 92 right out of 100 = 92% accuracy).',
+      '6. Deployment — put the model into real use and keep improving it.',
+      'Garbage In, Garbage Out (GIGO): bad or unfair data produces bad AI results.',
+    ],
+  },
+  {
+    id: 'genai-prompting',
+    title: '5. Generative AI and prompting',
+    image: '/images/topics/domains-ai.jpg',
+    summary:
+      'Text, image, music and code generators and how they differ from normal AI; the prompt recipe (task, context, requirements, format); hallucination and fact-checking; working with AI as a partner (Think, Ask, Check, Improve, Tell).',
+    points: [
+      'Normal AI sorts/predicts ("Is this email spam?"). Generative AI creates new content: text, images, music, and code.',
+      'T-C-R-F Prompt Recipe: Task (what to do) + Context (background) + Requirements (rules/limits) + Format (how to show it).',
+      'Hallucination: when AI sounds sure but gives a wrong or made-up answer. Always fact-check with 2 trusted sources!',
+      'AI Partner Habit: THINK → ASK → CHECK → IMPROVE → TELL (always say when you used AI).',
+    ],
+  },
+  {
+    id: 'ethics-safety',
+    title: '6. Ethics and safety',
+    image: '/images/topics/ethics-safety.jpg',
+    summary:
+      'Bias and fairness; privacy and personal data; deepfakes and fake news; copyright and honesty; AI and jobs; human in the loop; a Responsible AI pledge.',
+    points: [
+      'Bias & Fairness: unfair data makes AI unfair. Use varied data and test on different groups.',
+      'Privacy: never share passwords, address, phone number, school details or private photos with AI tools.',
+      'Deepfakes & Fake News: fake AI photos/videos/voices. Rule: Stop – Think – Check – Then share.',
+      'Copyright & Honesty: never copy-paste AI answers as your own. Give credit and tell your teacher.',
+      'Human in the Loop: a human checks and controls important AI decisions (e.g. a doctor confirms a scan).',
+      'AI & Jobs: routine tasks change, new jobs appear. Creativity, kindness & critical thinking stay important.',
+    ],
+  },
+];
+
+const SPOT_AI_ITEMS = [
+  { id: 'maps', name: 'Google Maps finding fastest route', correctType: 'AI', correctDomain: 'Data' },
+  { id: 'timer', name: 'Kitchen timer ringing after 10 minutes', correctType: 'Fixed', correctDomain: 'None' },
+  { id: 'face', name: 'Phone Face Unlock', correctType: 'AI', correctDomain: 'Vision' },
+  { id: 'door', name: 'Automatic door sensor', correctType: 'Fixed', correctDomain: 'None' },
+  { id: 'voice', name: 'Voice assistant answering questions', correctType: 'AI', correctDomain: 'Language' },
+  { id: 'spam', name: 'Spam filter in email', correctType: 'AI', correctDomain: 'Language' },
+];
+
+const UNIT_1_QUIZ = [
+  {
+    q: '1. AI that does only one specific task (like a spam filter) is called ______ AI.',
+    options: ['General', 'Narrow', 'Super', 'Fixed'],
+    answer: 1,
+  },
+  {
+    q: '2. What are the three main domains of AI?',
+    options: [
+      'Data, Computer Vision, and Language (NLP)',
+      'Word, Excel, and PowerPoint',
+      'Red, Green, and Blue',
+      'Input, Save, and Print',
+    ],
+    answer: 0,
+  },
+  {
+    q: '3. What is the final (6th) stage of the AI Project Cycle?',
+    options: ['Problem Scoping', 'Data Exploration', 'Modelling', 'Deployment'],
+    answer: 3,
+  },
+  {
+    q: '4. When an AI gives a confident answer that is wrong or made up, it is called ______.',
+    options: ['Automation', 'Hallucination', 'Deployment', 'Prompting'],
+    answer: 1,
+  },
+  {
+    q: '5. Which statement is TRUE about AI safety?',
+    options: [
+      'It is safe to share passwords with AI chatbots.',
+      'AI answers never need to be fact-checked.',
+      'A human should check AI decisions in important matters.',
+      'Automation can learn from data by itself.',
+    ],
+    answer: 2,
+  },
+];
+
+const PUZZLE_WORDS = ['DATA', 'NLP', 'GIGO', 'BIAS', 'MODEL', 'PROMPT', 'ETHICS', 'VISION'];
+const PUZZLE_GRID = [
+  ['P', 'R', 'O', 'M', 'P', 'T', 'X', 'B'],
+  ['D', 'A', 'T', 'A', 'Q', 'N', 'L', 'I'],
+  ['V', 'I', 'S', 'I', 'O', 'N', 'P', 'A'],
+  ['M', 'O', 'D', 'E', 'L', 'R', 'K', 'S'],
+  ['G', 'I', 'G', 'O', 'Z', 'T', 'W', 'J'],
+  ['E', 'T', 'H', 'I', 'C', 'S', 'Y', 'M'],
+];
+
+export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
+  const [step, setStep] = useState<BookStep>('concepts');
+  const [readTopics, setReadTopics] = useState<Record<string, boolean>>({});
+
+  // Activity state (Spot the AI + Plan It, Prompt It, Pledge It)
+  const [spotAnswers, setSpotAnswers] = useState<Record<string, string>>({});
+  const [problemStatement, setProblemStatement] = useState('');
+  const [promptTask, setPromptTask] = useState('');
+  const [pledgeName, setPledgeName] = useState(profile.fullName);
+  const [pledgeChecked, setPledgeChecked] = useState(false);
+  const [activityDone, setActivityDone] = useState(false);
+  const [activityMsg, setActivityMsg] = useState('');
+
+  // Quiz state
+  const [quizChoice, setQuizChoice] = useState<Record<number, number>>({});
+  const [quizScore, setQuizScore] = useState<number | null>(null);
+
+  // Puzzle state
+  const [foundWords, setFoundWords] = useState<string[]>([]);
+  const [selectedCells, setSelectedCells] = useState<string[]>([]);
+
+  const allConceptsRead = UNIT_1_TOPICS.every((t) => readTopics[t.id]);
+  const quizPassed = quizScore !== null && quizScore >= 3;
+  const puzzleDone = foundWords.length >= 4;
+  const certificateUnlocked = allConceptsRead && activityDone && quizPassed && puzzleDone;
+
+  const progressCount = useMemo(() => {
+    let done = 0;
+    if (allConceptsRead) done += 1;
+    if (activityDone) done += 1;
+    if (quizPassed) done += 1;
+    if (puzzleDone) done += 1;
+    return done;
+  }, [allConceptsRead, activityDone, quizPassed, puzzleDone]);
+
+  const toggleCell = (r: number, c: number) => {
+    const key = `${r}-${c}`;
+    setSelectedCells((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
+
+  const markWordFound = (word: string) => {
+    if (!foundWords.includes(word)) {
+      setFoundWords((prev) => [...prev, word]);
+    }
+  };
+
+  const submitActivity = () => {
+    const correctCount = SPOT_AI_ITEMS.filter(
+      (item) => spotAnswers[item.id] === item.correctType
+    ).length;
+    if (correctCount < 4) {
+      setActivityMsg(`You got ${correctCount}/6 right in Spot the AI! Try matching at least 4 correctly.`);
+      return;
+    }
+    if (!problemStatement.trim() || !promptTask.trim()) {
+      setActivityMsg('Please fill in both your Problem Statement and your T-C-R-F Prompt.');
+      return;
+    }
+    if (!pledgeChecked || !pledgeName.trim()) {
+      setActivityMsg('Please tick the Responsible AI Pledge checkbox and confirm your name.');
+      return;
+    }
+    setActivityDone(true);
+    setActivityMsg(`Great work! Spot the AI score: ${correctCount}/6. Unit 1 Activity completed!`);
+  };
+
+  const submitQuiz = () => {
+    const score = UNIT_1_QUIZ.reduce(
+      (sum, q, i) => (quizChoice[i] === q.answer ? sum + 1 : sum),
+      0
+    );
+    setQuizScore(score);
+  };
+
+  const tabs: { id: BookStep; label: string; icon: React.ReactNode; done: boolean }[] = [
+    { id: 'concepts', label: '1. Concepts', icon: <BookOpen className="w-4 h-4" />, done: allConceptsRead },
+    { id: 'activity', label: '2. Activity', icon: <ClipboardCheck className="w-4 h-4" />, done: activityDone },
+    { id: 'quiz', label: '3. Quiz', icon: <HelpCircle className="w-4 h-4" />, done: quizPassed },
+    { id: 'puzzle', label: '4. Puzzle', icon: <Puzzle className="w-4 h-4" />, done: puzzleDone },
+    {
+      id: 'certificate',
+      label: '5. Certificate',
+      icon: certificateUnlocked ? <Award className="w-4 h-4" /> : <Lock className="w-4 h-4" />,
+      done: certificateUnlocked,
+    },
+  ];
+
+  return (
+    <div className="space-y-5">
+      {/* Header Banner */}
+      <SoftCard className="bg-gradient-to-br from-[#FFE4EC] via-[#FFF0F5] to-white border border-[#F3CFD9]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#F2B5CA] text-[#BE185D] text-xs font-bold">
+              <Sparkles className="w-3.5 h-3.5" /> Official Syllabus Book · Unit 1 (4 Hours)
+            </span>
+            <h1 className="font-kibco-serif text-2xl sm:text-3xl font-black text-[#4A142C]">
+              AI Foundations — My AI Journey Book
+            </h1>
+            <p className="text-xs sm:text-sm text-[#5B384A]">
+              Read all 6 topics → Complete Activity → Pass Quiz → Finish Puzzle → Earn Unit 1 Certificate!
+            </p>
+          </div>
+          <div className="shrink-0 bg-white border border-[#F2B5CA] rounded-2xl px-4 py-3 text-center">
+            <div className="text-xl font-black text-[#C2185B]">{progressCount} / 4</div>
+            <div className="text-[11px] font-bold text-[#5B384A]">Steps Done</div>
+          </div>
+        </div>
+      </SoftCard>
+
+      {/* Step Flow Navigation */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        {tabs.map((t) => {
+          const active = step === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setStep(t.id)}
+              className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl border text-xs font-bold transition ${
+                active
+                  ? 'bg-[#C2185B] border-[#C2185B] text-white shadow-sm'
+                  : t.done
+                    ? 'bg-[#FCE7EF] border-[#F2B5CA] text-[#9D174D]'
+                    : 'bg-white border-[#F3CFD9] text-[#4A142C] hover:bg-[#FFF0F5]'
+              }`}
+            >
+              {t.icon}
+              <span>{t.label}</span>
+              {t.done && !active && <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9488]" />}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* STEP 1: UNIT 1 CONCEPTS */}
+      {step === 'concepts' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <h2 className="font-kibco-serif text-lg font-bold text-[#4A142C]">
+              Unit 1 Topics (6 Chapters from My AI Journey Book)
+            </h2>
+            <button
+              type="button"
+              onClick={() => {
+                const allDone: Record<string, boolean> = {};
+                UNIT_1_TOPICS.forEach((t) => {
+                  allDone[t.id] = true;
+                });
+                setReadTopics(allDone);
+              }}
+              className="px-3.5 py-1.5 rounded-full bg-[#FFF0F5] border border-[#F2B5CA] text-xs font-bold text-[#C2185B] hover:bg-[#FCE7EF]"
+            >
+              Mark All Read
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            {UNIT_1_TOPICS.map((topic) => {
+              const isRead = Boolean(readTopics[topic.id]);
+              return (
+                <SoftCard key={topic.id} className="space-y-3 border-[#F3CFD9]">
+                  <div className="flex flex-col sm:flex-row items-start gap-4">
+                    <div className="flex-1 space-y-2">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 className="font-kibco-serif text-base sm:text-lg font-bold text-[#4A142C]">
+                          {topic.title}
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setReadTopics((prev) => ({ ...prev, [topic.id]: !prev[topic.id] }))
+                          }
+                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border transition ${
+                            isRead
+                              ? 'bg-[#CCFBF1] border-[#99F6E4] text-[#0D9488]'
+                              : 'bg-[#FFF0F5] border-[#F2B5CA] text-[#C2185B] hover:bg-[#FCE7EF]'
+                          }`}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" /> {isRead ? 'Read' : 'Mark as Read'}
+                        </button>
+                      </div>
+                      <p className="text-xs sm:text-sm font-medium text-[#5B384A] bg-[#FFF7F9] border border-[#F5C6D6] rounded-xl p-3">
+                        {topic.summary}
+                      </p>
+                      <ul className="space-y-1.5 pt-1 text-xs sm:text-sm text-[#4A142C]">
+                        {topic.points.map((pt, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#C2185B] shrink-0" />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {/* Small side illustration */}
+                    <div className="w-24 sm:w-28 h-20 sm:h-24 rounded-2xl overflow-hidden border border-[#F2B5CA] bg-[#FFF5F8] shrink-0">
+                      <img
+                        src={topic.image}
+                        alt={topic.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  </div>
+                </SoftCard>
+              );
+            })}
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setStep('activity')}
+              className="px-6 py-3 rounded-xl bg-[#C2185B] hover:bg-[#9D174D] text-white text-sm font-bold shadow-sm transition"
+            >
+              Next: Unit 1 Activity →
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 2: UNIT 1 ACTIVITY (ALL ON ONE PAGE) */}
+      {step === 'activity' && (
+        <SoftCard className="space-y-6 border-[#F3CFD9]">
+          <div className="space-y-1">
+            <h2 className="font-kibco-serif text-xl font-bold text-[#4A142C]">
+              Unit 1 Activities — Spot the AI! &amp; Plan It, Prompt It, Pledge It
+            </h2>
+            <p className="text-xs text-[#5B384A]">
+              Complete all three parts below on this page to unlock your Quiz &amp; Certificate progress.
+            </p>
+          </div>
+
+          {/* Part A: Spot the AI */}
+          <div className="space-y-3 p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9]">
+            <h3 className="text-sm font-extrabold text-[#4A142C]">
+              Part A · Activity 1 — Spot the AI! (AI vs Fixed Steps)
+            </h3>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {SPOT_AI_ITEMS.map((item) => {
+                const val = spotAnswers[item.id] || '';
+                return (
+                  <div
+                    key={item.id}
+                    className="p-3 rounded-xl bg-white border border-[#F5C6D6] flex flex-col gap-2"
+                  >
+                    <span className="text-xs font-bold text-[#4A142C]">{item.name}</span>
+                    <div className="flex gap-2">
+                      {(['AI', 'Fixed'] as const).map((choice) => (
+                        <button
+                          key={choice}
+                          type="button"
+                          onClick={() =>
+                            setSpotAnswers((prev) => ({ ...prev, [item.id]: choice }))
+                          }
+                          className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition ${
+                            val === choice
+                              ? 'bg-[#C2185B] border-[#C2185B] text-white'
+                              : 'bg-[#FFF5F8] border-[#F2B5CA] text-[#4A142C] hover:bg-[#FCE7EF]'
+                          }`}
+                        >
+                          {choice === 'AI' ? 'AI (Learns)' : 'Fixed Steps'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Part B: Plan It & Prompt It */}
+          <div className="space-y-3 p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9]">
+            <h3 className="text-sm font-extrabold text-[#4A142C]">
+              Part B · Activity 2 — Plan It &amp; Prompt It (T-C-R-F)
+            </h3>
+            <div>
+              <label className="block text-xs font-semibold text-[#5B384A] mb-1">
+                Problem Statement ("Our ___ have a problem of ___ when ___. AI could help by ___.")
+              </label>
+              <textarea
+                rows={2}
+                value={problemStatement}
+                onChange={(e) => setProblemStatement(e.target.value)}
+                placeholder="Example: Farmers have a problem of crop disease going unnoticed. AI could help by checking leaf photos."
+                className="w-full p-3 rounded-xl border border-[#F2B5CA] bg-white text-xs sm:text-sm text-[#4A142C]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#5B384A] mb-1">
+                Your T-C-R-F Prompt (Task + Context + Requirements + Format)
+              </label>
+              <textarea
+                rows={2}
+                value={promptTask}
+                onChange={(e) => setPromptTask(e.target.value)}
+                placeholder="Example: Write a short poem for my science fair about the water cycle using 8 simple lines with a title."
+                className="w-full p-3 rounded-xl border border-[#F2B5CA] bg-white text-xs sm:text-sm text-[#4A142C]"
+              />
+            </div>
+          </div>
+
+          {/* Part C: Responsible AI Pledge */}
+          <div className="space-y-3 p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9]">
+            <h3 className="text-sm font-extrabold text-[#4A142C]">
+              Part C · My Responsible AI Pledge
+            </h3>
+            <ul className="text-xs text-[#5B384A] space-y-1 list-disc list-inside">
+              <li>I will use AI to learn, not to cheat.</li>
+              <li>I will check facts before I believe or share them.</li>
+              <li>I will protect my personal data and respect others&apos; privacy.</li>
+              <li>I will give credit and tell when I used AI.</li>
+            </ul>
+            <label className="flex items-center gap-2 text-xs font-bold text-[#4A142C] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={pledgeChecked}
+                onChange={(e) => setPledgeChecked(e.target.checked)}
+                className="w-4 h-4 accent-[#C2185B]"
+              />
+              I promise to follow the Responsible AI Pledge.
+            </label>
+            <input
+              type="text"
+              value={pledgeName}
+              onChange={(e) => setPledgeName(e.target.value)}
+              placeholder="Your full name"
+              className="w-full sm:w-80 px-3 py-2 rounded-xl border border-[#F2B5CA] bg-white text-xs font-semibold text-[#4A142C]"
+            />
+          </div>
+
+          {activityMsg && (
+            <div
+              className={`p-3 rounded-xl text-xs font-bold ${
+                activityDone
+                  ? 'bg-[#CCFBF1] text-[#0D9488]'
+                  : 'bg-[#FFF0F5] text-[#C2185B] border border-[#F2B5CA]'
+              }`}
+            >
+              {activityMsg}
+            </div>
+          )}
+
+          <div className="flex justify-between gap-3 flex-wrap">
+            <button
+              type="button"
+              onClick={submitActivity}
+              className="px-5 py-2.5 rounded-xl bg-[#C2185B] hover:bg-[#9D174D] text-white text-sm font-bold transition"
+            >
+              Save &amp; Complete Activity
+            </button>
+            <button
+              type="button"
+              onClick={() => setStep('quiz')}
+              className="px-5 py-2.5 rounded-xl bg-white border border-[#F2B5CA] text-[#4A142C] text-sm font-bold hover:bg-[#FFF0F5]"
+            >
+              Next: Unit 1 Quiz →
+            </button>
+          </div>
+        </SoftCard>
+      )}
+
+      {/* STEP 3: UNIT 1 QUIZ */}
+      {step === 'quiz' && (
+        <SoftCard className="space-y-5 border-[#F3CFD9]">
+          <div>
+            <h2 className="font-kibco-serif text-xl font-bold text-[#4A142C]">
+              Unit 1 Quiz (5 Questions)
+            </h2>
+            <p className="text-xs text-[#5B384A]">Score at least 3 / 5 to complete the quiz step.</p>
+          </div>
+
+          <div className="space-y-4">
+            {UNIT_1_QUIZ.map((item, qIdx) => (
+              <div key={qIdx} className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-2.5">
+                <p className="text-sm font-bold text-[#4A142C]">{item.q}</p>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  {item.options.map((opt, oIdx) => {
+                    const picked = quizChoice[qIdx] === oIdx;
+                    return (
+                      <button
+                        key={oIdx}
+                        type="button"
+                        onClick={() => setQuizChoice((prev) => ({ ...prev, [qIdx]: oIdx }))}
+                        className={`text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition ${
+                          picked
+                            ? 'bg-[#C2185B] border-[#C2185B] text-white'
+                            : 'bg-white border-[#F2B5CA] text-[#4A142C] hover:bg-[#FCE7EF]'
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {quizScore !== null && (
+            <div
+              className={`p-3.5 rounded-xl text-sm font-bold ${
+                quizPassed ? 'bg-[#CCFBF1] text-[#0D9488]' : 'bg-[#FFF0F5] text-[#C2185B]'
+              }`}
+            >
+              Your Score: {quizScore} / {UNIT_1_QUIZ.length}{' '}
+              {quizPassed ? '— Passed! Great job!' : '— Try again to score at least 3 / 5.'}
+            </div>
+          )}
+
+          <div className="flex justify-between gap-3 flex-wrap">
+            <button
+              type="button"
+              onClick={submitQuiz}
+              className="px-5 py-2.5 rounded-xl bg-[#C2185B] hover:bg-[#9D174D] text-white text-sm font-bold transition"
+            >
+              Submit Quiz
+            </button>
+            <button
+              type="button"
+              onClick={() => setStep('puzzle')}
+              className="px-5 py-2.5 rounded-xl bg-white border border-[#F2B5CA] text-[#4A142C] text-sm font-bold hover:bg-[#FFF0F5]"
+            >
+              Next: Word-Hunt Puzzle →
+            </button>
+          </div>
+        </SoftCard>
+      )}
+
+      {/* STEP 4: UNIT 1 WORD-HUNT PUZZLE */}
+      {step === 'puzzle' && (
+        <SoftCard className="space-y-5 border-[#F3CFD9]">
+          <div>
+            <h2 className="font-kibco-serif text-xl font-bold text-[#4A142C]">
+              Unit 1 Word-Hunt Puzzle
+            </h2>
+            <p className="text-xs text-[#5B384A]">
+              Spot each word in the grid below, highlight the letters, and tap the word chip when you find it! Find at least 4 words to complete this step.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6 items-start">
+            <div className="grid grid-cols-8 gap-1.5 max-w-sm">
+              {PUZZLE_GRID.map((row, r) =>
+                row.map((letter, c) => {
+                  const key = `${r}-${c}`;
+                  const active = selectedCells.includes(key);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => toggleCell(r, c)}
+                      className={`aspect-square rounded-lg border text-sm font-black transition ${
+                        active
+                          ? 'bg-[#C2185B] border-[#C2185B] text-white'
+                          : 'bg-[#FFF7F9] border-[#F2B5CA] text-[#4A142C] hover:bg-[#FCE7EF]'
+                      }`}
+                    >
+                      {letter}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="space-y-3">
+              <div className="text-xs font-bold text-[#4A142C]">
+                Tap each word once you find it ({foundWords.length} / {PUZZLE_WORDS.length}):
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {PUZZLE_WORDS.map((word) => {
+                  const found = foundWords.includes(word);
+                  return (
+                    <button
+                      key={word}
+                      type="button"
+                      onClick={() => markWordFound(word)}
+                      className={`px-3.5 py-2 rounded-full text-xs font-bold border transition ${
+                        found
+                          ? 'bg-[#CCFBF1] border-[#99F6E4] text-[#0D9488] line-through'
+                          : 'bg-white border-[#F2B5CA] text-[#4A142C] hover:bg-[#FCE7EF]'
+                      }`}
+                    >
+                      {word}
+                    </button>
+                  );
+                })}
+              </div>
+              {puzzleDone && (
+                <div className="p-3 rounded-xl bg-[#CCFBF1] text-[#0D9488] text-xs font-bold">
+                  Awesome! You completed the Unit 1 Word-Hunt Puzzle!
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setStep('certificate')}
+                className="mt-2 px-5 py-2.5 rounded-xl bg-[#C2185B] hover:bg-[#9D174D] text-white text-sm font-bold transition"
+              >
+                Next: View Unit 1 Certificate →
+              </button>
+            </div>
+          </div>
+        </SoftCard>
+      )}
+
+      {/* STEP 5: UNIT 1 COMPLETION CERTIFICATE */}
+      {step === 'certificate' && (
+        <SoftCard className="space-y-5 border-[#F3CFD9]">
+          {!certificateUnlocked ? (
+            <div className="py-10 text-center space-y-3">
+              <div className="w-14 h-14 rounded-2xl bg-[#FFF0F5] text-[#C2185B] flex items-center justify-center mx-auto border border-[#F2B5CA]">
+                <Lock className="w-7 h-7" />
+              </div>
+              <h2 className="font-kibco-serif text-xl font-bold text-[#4A142C]">
+                Complete All 4 Steps to Unlock Your Certificate
+              </h2>
+              <p className="text-xs sm:text-sm text-[#5B384A] max-w-md mx-auto">
+                Finish reading the 6 concepts, submit the Unit 1 Activity, pass the Quiz (3/5+), and find at least 4 words in the Puzzle.
+              </p>
+              <div className="flex flex-wrap justify-center gap-2 pt-2">
+                <span className={`px-3 py-1 rounded-full text-xs font-bold ${allConceptsRead ? 'bg-[#CCFBF1] text-[#0D9488]' : 'bg-[#FFF0F5] text-[#C2185B]'}`}>
+                  Concepts: {allConceptsRead ? 'Done' : 'Pending'}
+                </span>
+                <span className={`px-3 py-1 rounded-full text-xs font-bold ${activityDone ? 'bg-[#CCFBF1] text-[#0D9488]' : 'bg-[#FFF0F5] text-[#C2185B]'}`}>
+                  Activity: {activityDone ? 'Done' : 'Pending'}
+                </span>
+                <span className={`px-3 py-1 rounded-full text-xs font-bold ${quizPassed ? 'bg-[#CCFBF1] text-[#0D9488]' : 'bg-[#FFF0F5] text-[#C2185B]'}`}>
+                  Quiz: {quizPassed ? 'Passed' : 'Pending'}
+                </span>
+                <span className={`px-3 py-1 rounded-full text-xs font-bold ${puzzleDone ? 'bg-[#CCFBF1] text-[#0D9488]' : 'bg-[#FFF0F5] text-[#C2185B]'}`}>
+                  Puzzle: {puzzleDone ? 'Done' : 'Pending'}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="border-4 border-[#C2185B] rounded-3xl p-8 bg-gradient-to-br from-[#FFF7F9] via-white to-[#FCE7EF] text-center space-y-4 shadow-md">
+                <div className="flex items-center justify-center gap-4">
+                  <img src="/images/jntugv-logo.png" alt="JNTU-GV" className="h-14 w-14 object-contain" />
+                  <img src="/images/a2ai-logo.png" alt="A to AI" className="h-12 w-auto object-contain" />
+                </div>
+                <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#BE185D]">
+                  Jawaharlal Nehru Technological University Gurajada Vizianagaram
+                </div>
+                <h2 className="font-kibco-serif text-3xl font-black text-[#4A142C]">
+                  Certificate of Appreciation
+                </h2>
+                <p className="text-sm text-[#5B384A]">This is to certify that</p>
+                <div className="font-kibco-serif text-2xl sm:text-3xl font-bold text-[#C2185B] underline decoration-[#F2B5CA] underline-offset-8">
+                  {profile.fullName}
+                </div>
+                <p className="text-sm text-[#4A142C]">
+                  of <strong>{profile.academicLevel || 'School'}</strong> ·{' '}
+                  <strong>{profile.institution || 'KGBV Partner School'}</strong>
+                </p>
+                <p className="text-sm text-[#5B384A] max-w-xl mx-auto leading-relaxed">
+                  has successfully completed <strong>Unit 1: AI Foundations</strong> from{' '}
+                  <em>&ldquo;AI Fundamentals: My AI Journey Book&rdquo;</em> including all 6 topics, hands-on activities, quiz, and puzzle.
+                </p>
+                <div className="pt-4 flex items-center justify-between text-xs text-[#5B384A] max-w-md mx-auto border-t border-[#F2B5CA]">
+                  <span>Date: {new Date().toLocaleDateString()}</span>
+                  <span className="font-bold text-[#4A142C]">A to AI · JNTU-GV</span>
+                </div>
+              </div>
+
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#C2185B] hover:bg-[#9D174D] text-white text-sm font-bold shadow-sm transition"
+                >
+                  <Printer className="w-4 h-4" /> Print / Download Certificate
+                </button>
+              </div>
+            </div>
+          )}
+        </SoftCard>
+      )}
+    </div>
+  );
+}

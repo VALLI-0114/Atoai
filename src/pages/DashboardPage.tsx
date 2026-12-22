@@ -39,6 +39,7 @@ import { ACADEMIC_LEVEL_LABELS, USER_ROLE_META, roleToAcademicLevel } from '../t
 
 export type NavTab =
   | 'dashboard'
+  | 'syllabus'
   | 'courses'
   | 'playground'
   | 'ai'
@@ -176,11 +177,11 @@ export function DashboardPage({
           </div>
         </div>
       )}
-      {/* Welcome Banner styled in the exact Landing Page Coral + Light Slate aesthetic */}
-      <SoftCard className="bg-[radial-gradient(circle_at_92%_20%,rgba(244,129,138,0.22)_0%,rgba(253,225,222,0.16)_45%,rgba(255,255,255,1)_85%)] border border-[#E5E7EB]">
+      {/* Welcome Banner styled in the exact Landing Page Light-Pink palette */}
+      <SoftCard className="bg-gradient-to-br from-[#FFE4EC] via-[#FFF0F5] to-white border border-[#F3CFD9]">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F1] border border-[#FECDD3] text-[#E15B64] text-xs font-bold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#F2B5CA] text-[#BE185D] text-xs font-bold">
               {isFaculty ? (
                 <>
                   <ShieldCheck className="w-3.5 h-3.5" /> Administrator Portal
@@ -193,10 +194,10 @@ export function DashboardPage({
               )}
               {profile.institution ? ` • ${profile.institution}` : ''}
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1D2D35]">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#4A142C]">
               Welcome back, {profile.fullName}!
             </h1>
-            <p className="text-sm text-[#4B5563] max-w-xl">
+            <p className="text-sm text-[#5B384A] max-w-xl">
               {isFaculty
                 ? 'Manage courses across all 6 learning portals, school rosters, and timed QR ExamFlow assessments.'
                 : USER_ROLE_META[profile.role].description}
