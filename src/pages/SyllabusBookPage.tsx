@@ -399,13 +399,33 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
         );
       let chosenVoice: SpeechSynthesisVoice | undefined;
       if (lang === 'en') {
-        chosenVoice =
-          voices.find((v) => v.lang.toLowerCase() === 'en-in' && isFemaleVoice(v)) ||
-          voices.find((v) => v.lang.toLowerCase().startsWith('en') && isFemaleVoice(v)) ||
-          voices.find((v) => v.lang.toLowerCase() === 'en-in') ||
-          voices.find((v) => v.lang.toLowerCase().startsWith('en'));
-        utter.rate = 0.92;
-        utter.pitch = 1.08;
+        const chunk = text.slice(0, 180);
+        const audio = new Audio(`/api/tts?tl=en-IN&q=${encodeURIComponent(chunk)}`);
+        audioRef.current = audio;
+        setSpeakingId(id);
+        audio.onended = () => {
+          audioRef.current = null;
+          setSpeakingId(null);
+        };
+        audio.onerror = () => {
+          audioRef.current = null;
+          chosenVoice =
+            voices.find((v) => v.lang.toLowerCase() === 'en-in' && isFemaleVoice(v)) ||
+            voices.find((v) => v.lang.toLowerCase().startsWith('en') && isFemaleVoice(v)) ||
+            voices.find((v) => v.lang.toLowerCase() === 'en-in') ||
+            voices.find((v) => v.lang.toLowerCase().startsWith('en'));
+          utter.rate = 0.92;
+          utter.pitch = 1.08;
+          if (chosenVoice) utter.voice = chosenVoice;
+          utter.onend = () => setSpeakingId(null);
+          utter.onerror = () => setSpeakingId(null);
+          window.speechSynthesis.speak(utter);
+        };
+        void audio.play().catch(() => {
+          audioRef.current = null;
+          setSpeakingId(null);
+        });
+        return;
       } else if (lang === 'te') {
         chosenVoice =
           voices.find((v) => v.lang.toLowerCase() === 'te-in') ||
