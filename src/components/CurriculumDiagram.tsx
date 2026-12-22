@@ -54,9 +54,10 @@ export function CurriculumDiagram({
                 </span>
               </div>
               {idx < SCHOOL_SYLLABUS_UNITS.length - 1 && (
-                <div className="flex items-center gap-0.5 shrink-0 px-0.5">
-                  <span className="w-2 h-2 rounded-full bg-[#BE185D] animate-ping" />
-                  <ArrowRight className="w-3.5 h-3.5 text-[#BE185D] animate-pulse" />
+                <div className="relative w-6 h-5 flex items-center shrink-0 overflow-visible">
+                  <span className="absolute top-1/2 -translate-y-1/2 text-xs font-black leading-none text-[#BE185D] animate-arrow-flow pointer-events-none select-none drop-shadow-[0_0_6px_rgba(190,24,93,0.45)]">
+                    »
+                  </span>
                 </div>
               )}
             </React.Fragment>
