@@ -63,16 +63,8 @@ export function CurriculumDiagram({
               </div>
               {idx < SCHOOL_SYLLABUS_UNITS.length - 1 && (
                 <div className="flex items-center gap-0.5 shrink-0 px-0.5">
-                  <span
-                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                      isActive ? 'bg-[#BE185D] animate-ping' : 'bg-[#F3CFD9]'
-                    }`}
-                  />
-                  <ArrowRight
-                    className={`w-3.5 h-3.5 ${
-                      isActive ? 'text-[#BE185D]' : 'text-[#F2B5CA]'
-                    }`}
-                  />
+                  <span className="w-2 h-2 rounded-full bg-[#BE185D] animate-ping" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#BE185D] animate-pulse" />
                 </div>
               )}
             </React.Fragment>
