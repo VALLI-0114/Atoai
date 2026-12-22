@@ -290,27 +290,16 @@ export function LandingAuthPage({
                         researchDomain,
                         researchTrack,
                       }
-                    : selectedRole === 'ADMIN'
-                      ? {
-                          role: 'ADMIN',
-                          fullName: regFullName,
-                          password: regPassword,
-                          adminId: facultyIdInput,
-                          institutionName: facultyInstitution,
-                          department: facultyDept,
-                          designation: facultyDesignation,
-                          specialization: facultySpecialization,
-                        }
-                      : {
-                          role: 'FACULTY',
-                          fullName: regFullName,
-                          password: regPassword,
-                          facultyId: facultyIdInput,
-                          institutionName: facultyInstitution,
-                          department: facultyDept,
-                          designation: facultyDesignation,
-                          specialization: facultySpecialization,
-                        };
+                    : {
+                        role: 'FACULTY',
+                        fullName: regFullName,
+                        password: regPassword,
+                        facultyId: facultyIdInput,
+                        institutionName: facultyInstitution,
+                        department: facultyDept,
+                        designation: facultyDesignation,
+                        specialization: facultySpecialization,
+                      };
 
         const res = await registerWithBackend(payload);
         const assignedLoginId = res.user.username || res.user.rollNumber || '';
@@ -938,19 +927,19 @@ export function LandingAuthPage({
                       </>
                     )}
 
-                    {(selectedRole === 'FACULTY' || selectedRole === 'ADMIN') && (
+                    {selectedRole === 'FACULTY' && (
                       <>
                         <div className="grid sm:grid-cols-2 gap-3">
                           <div>
                             <label className="block text-xs font-semibold text-[#4B5563] mb-1">
-                              {selectedRole === 'ADMIN' ? 'Administrator ID *' : 'Faculty ID *'}
+                              Faculty ID *
                             </label>
                             <input
                               type="text"
                               required
                               value={facultyIdInput}
                               onChange={(e) => setFacultyIdInput(e.target.value.toUpperCase())}
-                              placeholder={selectedRole === 'ADMIN' ? 'ADM-104' : 'FAC-104'}
+                              placeholder="FAC-104"
                               className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm uppercase font-mono"
                             />
                           </div>
@@ -1006,11 +995,6 @@ export function LandingAuthPage({
                             />
                           </div>
                         </div>
-                        {selectedRole === 'ADMIN' && (
-                          <p className="text-[11px] font-medium text-[#B45309] bg-[#FEF3C7] px-3 py-2 rounded-xl">
-                            Note: New Administrator accounts remain PENDING until verified &amp; approved by an active Administrator.
-                          </p>
-                        )}
                       </>
                     )}
                   </div>
