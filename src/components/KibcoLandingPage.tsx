@@ -413,22 +413,17 @@ export function KibcoLandingPage({
               <button
                 key={item.id}
                 type="button"
+                aria-label={`View photo ${idx + 1}`}
                 onClick={() => setLightboxIdx(idx)}
-                className="text-left group bg-white rounded-3xl border border-[#F3CFD9] overflow-hidden shadow-sm hover:shadow-lg hover:border-[#C2185B]/60 transition flex flex-col"
+                className="group bg-white rounded-3xl border border-[#F3CFD9] overflow-hidden shadow-sm hover:shadow-lg hover:border-[#C2185B]/60 transition"
               >
-                <div className="aspect-[4/3] bg-gradient-to-br from-[#FFF5F8] to-[#FCE4EC] overflow-hidden border-b border-[#F5C6D6]">
+                <div className="aspect-[4/3] bg-gradient-to-br from-[#FFF5F8] to-[#FCE4EC] overflow-hidden">
                   <img
                     src={item.src}
-                    alt={item.title}
+                    alt={`A to AI photo ${idx + 1}`}
                     loading="lazy"
                     className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
-                </div>
-                <div className="p-4 flex items-center justify-between gap-2">
-                  <h2 className="font-kibco-serif text-sm font-bold text-[#4A142C] group-hover:text-[#BE185D] transition">
-                    {item.title}
-                  </h2>
-                  <span className="text-[11px] font-bold text-[#BE185D] shrink-0">View</span>
                 </div>
               </button>
             ))}
@@ -461,14 +456,9 @@ export function KibcoLandingPage({
                   />
                 </div>
                 <div className="p-4 sm:p-5 border-t border-[#F5C6D6] flex items-center justify-between gap-4">
-                  <div>
-                    <h3 className="font-kibco-serif text-base sm:text-lg font-bold text-[#4A142C]">
-                      {albumPhotos[lightboxIdx].title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#5B384A] mt-0.5">
-                      {lightboxIdx + 1} / {albumPhotos.length}
-                    </p>
-                  </div>
+                  <p className="text-xs sm:text-sm font-semibold text-[#5B384A]">
+                    {lightboxIdx + 1} / {albumPhotos.length}
+                  </p>
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
