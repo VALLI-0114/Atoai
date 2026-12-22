@@ -164,7 +164,6 @@ export function KibcoLandingPage({
 }) {
   const [pageView, setPageView] = useState<'home' | 'about' | 'album'>('home');
   const [slideIdx, setSlideIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -199,21 +198,21 @@ export function KibcoLandingPage({
     },
     {
       id: 'slide-3',
-      label: 'AI Fundamentals — KGBV (A2AI) Training',
-      caption: 'JNTU-GV Vizianagaram & Samagra Shiksha training poster, press coverage, and hands-on computer lab session.',
+      label: 'Interactive Mentoring & Student Engagement',
+      caption: 'Officials and JNTU-GV faculty mentors engaging directly with KGBV students during the A to AI programme.',
       imageSrc: '/images/carousel/slide-3.jpg',
-      isPortrait: true,
+      isPortrait: false,
       icon: <Code2 className="w-8 h-8" />,
     },
   ];
 
   useEffect(() => {
-    if (paused || pageView !== 'home') return;
+    if (pageView !== 'home') return;
     const timer = window.setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % carouselSlides.length);
-    }, 4000);
+    }, 3000);
     return () => window.clearInterval(timer);
-  }, [paused, pageView, carouselSlides.length]);
+  }, [pageView, carouselSlides.length]);
 
   const activeSlide = HERO_SLIDES[0];
   const totalSchoolStudents = SCHOOLS.reduce((sum, s) => sum + s.studentCount, 0);
@@ -657,13 +656,9 @@ export function KibcoLandingPage({
           </div>
 
           {/* Right: Single Sliding Image Carousel Grid */}
-          <div
-            className="lg:col-span-7 relative rounded-3xl overflow-hidden bg-white border-2 border-[#F5B8CC] shadow-xl aspect-[16/10]"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-          >
+          <div className="lg:col-span-7 relative rounded-3xl overflow-hidden bg-white border-2 border-[#F5B8CC] shadow-xl aspect-[16/10]">
             <div
-              className="flex h-full transition-transform duration-1000 ease-in-out"
+              className="flex h-full transition-transform duration-1000 ease-in-out will-change-transform"
               style={{ transform: `translateX(-${slideIdx * 100}%)` }}
             >
               {carouselSlides.map((tile) => {
