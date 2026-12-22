@@ -5,10 +5,9 @@ import {
   Award,
   BookOpen,
   Building2,
-  ChevronLeft,
-  ChevronRight,
   Code2,
   GraduationCap,
+  Images,
   Layers,
   Microscope,
   QrCode,
@@ -17,6 +16,7 @@ import {
   Sparkles,
   User,
   Users,
+  X,
 } from 'lucide-react';
 import { SCHOOLS } from '../../shared/schoolRoster.mjs';
 import { ALL_CURATED_SEEDS } from '../data/curriculumCatalog';
@@ -162,41 +162,38 @@ export function KibcoLandingPage({
 }: {
   onSelectRole: (role: UserRole) => void;
 }) {
-  const [pageView, setPageView] = useState<'home' | 'about'>('home');
+  const [pageView, setPageView] = useState<'home' | 'about' | 'album'>('home');
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const [lightboxImg, setLightboxImg] = useState<{ src: string; title: string; caption: string } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<AcademicLevel>('ALL');
 
   const carouselSlides = [
     {
       id: 'slide-1',
-      label: 'KGBV Partner Campuses',
-      caption: 'Empowering 395 girls across 5 KGBV schools mapped with JNTU-GV, SITAM, Miracle, Lendi & MVGR.',
+      label: 'KGBV Campus Launch & Academic Team',
+      caption: 'Officials, mentors, and students gathered at Kasturba Gandhi Balika Vidyalaya for the A to AI programme.',
       imageSrc: '/images/carousel/slide-1.jpg',
+      isPortrait: false,
       icon: <Building2 className="w-8 h-8" />,
     },
     {
       id: 'slide-2',
-      label: 'AI & Coding Labs',
-      caption: 'Hands-on Python & SQL sandboxes, live simulations, word-hunt puzzles, and mastery quizzes.',
+      label: 'Inspiring Girls in Artificial Intelligence',
+      caption: 'KGBV girl students with District Collector and JNTU-GV leadership during the AI Fundamentals launch.',
       imageSrc: '/images/carousel/slide-2.jpg',
-      icon: <Code2 className="w-8 h-8" />,
+      isPortrait: false,
+      icon: <Users className="w-8 h-8" />,
     },
     {
       id: 'slide-3',
-      label: 'Faculty & Research',
-      caption: 'Dedicated upskilling tracks for educators and AI research scholars with grounded PDF tutoring.',
+      label: 'AI Fundamentals — KGBV (A2AI) Training',
+      caption: 'JNTU-GV Vizianagaram & Samagra Shiksha training poster, press coverage, and hands-on computer lab session.',
       imageSrc: '/images/carousel/slide-3.jpg',
-      icon: <Microscope className="w-8 h-8" />,
-    },
-    {
-      id: 'slide-4',
-      label: 'QR ExamFlow & Certificates',
-      caption: 'Timed QR-gated assessments and downloadable verified course completion certificates.',
-      imageSrc: '/images/carousel/slide-4.jpg',
-      icon: <QrCode className="w-8 h-8" />,
+      isPortrait: true,
+      icon: <Code2 className="w-8 h-8" />,
     },
   ];
 
@@ -204,7 +201,7 @@ export function KibcoLandingPage({
     if (paused || pageView !== 'home') return;
     const timer = window.setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % carouselSlides.length);
-    }, 4500);
+    }, 4000);
     return () => window.clearInterval(timer);
   }, [paused, pageView, carouselSlides.length]);
 
@@ -213,6 +210,11 @@ export function KibcoLandingPage({
 
   const openAboutPage = () => {
     setPageView('about');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openAlbumPage = () => {
+    setPageView('album');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -301,6 +303,17 @@ export function KibcoLandingPage({
             ))}
             <button
               type="button"
+              onClick={openAlbumPage}
+              className={`px-3 py-2 rounded-lg text-[13px] font-semibold transition ${
+                pageView === 'album'
+                  ? 'bg-[#FFF0F4] text-[#BE185D]'
+                  : 'text-[#4A142C] hover:bg-[#FFF0F4] hover:text-[#BE185D]'
+              }`}
+            >
+              Album
+            </button>
+            <button
+              type="button"
               onClick={openAboutPage}
               className={`px-3 py-2 rounded-lg text-[13px] font-semibold transition ${
                 pageView === 'about'
@@ -344,6 +357,13 @@ export function KibcoLandingPage({
           ))}
           <button
             type="button"
+            onClick={openAlbumPage}
+            className="px-3 py-1.5 rounded-full text-xs font-semibold text-[#BE185D] bg-[#FFF0F5] border border-[#F2B5CA] whitespace-nowrap shrink-0"
+          >
+            Album
+          </button>
+          <button
+            type="button"
             onClick={openAboutPage}
             className="px-3 py-1.5 rounded-full text-xs font-semibold text-[#BE185D] bg-[#FFF0F5] border border-[#F2B5CA] whitespace-nowrap shrink-0"
           >
@@ -352,7 +372,103 @@ export function KibcoLandingPage({
         </div>
       </header>
 
-      {pageView === 'about' ? (
+      {pageView === 'album' ? (
+        <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-8 py-12 sm:py-16 space-y-10">
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={() => {
+                setPageView('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#F2B5CA] text-xs font-bold text-[#4A142C] hover:bg-[#FFF0F5] hover:text-[#BE185D] transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
+            </button>
+
+            <div className="rounded-3xl bg-gradient-to-br from-[#FFE4EC] via-[#FFF0F5] to-[#FDE2EE] border border-[#F5C6D6] p-8 sm:p-10 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#F2B5CA] text-[#BE185D] text-xs font-bold uppercase tracking-wider">
+                <Images className="w-3.5 h-3.5" /> A to AI Album
+              </div>
+              <h1 className="font-kibco-serif text-3xl sm:text-5xl font-black text-[#4A142C] leading-tight">
+                Moments From Our KGBV Journey
+              </h1>
+              <p className="text-sm sm:text-base text-[#5B384A] max-w-2xl leading-relaxed">
+                Highlights from the A to AI Training Programme, campus launches, press coverage, and hands-on lab sessions with JNTU-GV Vizianagaram. Click any photo to enlarge.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {carouselSlides.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  setLightboxImg({
+                    src: item.imageSrc,
+                    title: item.label,
+                    caption: item.caption,
+                  })
+                }
+                className="text-left group bg-white rounded-3xl border border-[#F3CFD9] overflow-hidden shadow-sm hover:shadow-lg hover:border-[#C2185B]/60 transition flex flex-col"
+              >
+                <div className="aspect-[4/3] bg-gradient-to-br from-[#FFF5F8] to-[#FCE4EC] overflow-hidden border-b border-[#F5C6D6]">
+                  <img
+                    src={item.imageSrc}
+                    alt={item.label}
+                    className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${
+                      item.isPortrait ? 'object-contain bg-white p-1' : 'object-cover object-center'
+                    }`}
+                  />
+                </div>
+                <div className="p-5 space-y-1.5 flex-1">
+                  <h2 className="font-kibco-serif text-base font-bold text-[#4A142C] group-hover:text-[#BE185D] transition">
+                    {item.label}
+                  </h2>
+                  <p className="text-xs text-[#5B384A] leading-relaxed">{item.caption}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {lightboxImg && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              onClick={() => setLightboxImg(null)}
+              className="fixed inset-0 z-50 bg-[#2D1220]/80 backdrop-blur-xs p-4 sm:p-8 flex items-center justify-center"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="relative max-w-4xl w-full bg-white rounded-3xl overflow-hidden border border-[#F3CFD9] shadow-2xl"
+              >
+                <button
+                  type="button"
+                  aria-label="Close preview"
+                  onClick={() => setLightboxImg(null)}
+                  className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-[#C2185B] hover:text-white border border-[#F2B5CA] text-[#4A142C] flex items-center justify-center shadow-md transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+                <div className="bg-[#FFF7F9] max-h-[75vh] flex items-center justify-center overflow-hidden">
+                  <img
+                    src={lightboxImg.src}
+                    alt={lightboxImg.title}
+                    className="max-h-[75vh] w-auto object-contain"
+                  />
+                </div>
+                <div className="p-5 border-t border-[#F5C6D6]">
+                  <h3 className="font-kibco-serif text-lg font-bold text-[#4A142C]">
+                    {lightboxImg.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#5B384A] mt-1">{lightboxImg.caption}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      ) : pageView === 'about' ? (
         <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-8 py-12 sm:py-16 space-y-12">
           <div className="space-y-4">
             <button
@@ -522,7 +638,7 @@ export function KibcoLandingPage({
             onMouseLeave={() => setPaused(false)}
           >
             <div
-              className="flex h-full transition-transform duration-700 ease-out"
+              className="flex h-full transition-transform duration-1000 ease-in-out"
               style={{ transform: `translateX(-${slideIdx * 100}%)` }}
             >
               {carouselSlides.map((tile) => {
@@ -530,7 +646,9 @@ export function KibcoLandingPage({
                 return (
                   <div
                     key={tile.id}
-                    className="w-full h-full shrink-0 relative bg-gradient-to-br from-[#FFF5F8] to-[#FCE4EC]"
+                    className={`w-full h-full shrink-0 relative ${
+                      tile.isPortrait ? 'bg-white' : 'bg-gradient-to-br from-[#FFF5F8] to-[#FCE4EC]'
+                    }`}
                   >
                     {showImage ? (
                       <img
@@ -541,7 +659,9 @@ export function KibcoLandingPage({
                             prev[tile.id] ? prev : { ...prev, [tile.id]: true }
                           )
                         }
-                        className="w-full h-full object-cover object-center"
+                        className={`w-full h-full ${
+                          tile.isPortrait ? 'object-contain bg-white' : 'object-cover object-center'
+                        }`}
                       />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center">
@@ -557,10 +677,10 @@ export function KibcoLandingPage({
                       </div>
                     )}
 
-                    {/* Bottom overlay with About link inside the carousel */}
+                    {/* Bottom overlay with Album & About links inside the carousel */}
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#4A142C]/85 via-[#4A142C]/45 to-transparent px-5 py-4 flex items-end justify-between gap-4">
-                      <div>
-                        <div className="text-sm sm:text-base font-bold text-white">
+                      <div className="min-w-0">
+                        <div className="text-sm sm:text-base font-bold text-white truncate">
                           {tile.label}
                         </div>
                         {showImage && (
@@ -569,38 +689,27 @@ export function KibcoLandingPage({
                           </p>
                         )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={openAboutPage}
-                        className="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#FFF0F5] text-[#BE185D] text-xs font-bold shrink-0 shadow-xs transition"
-                      >
-                        About →
-                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={openAlbumPage}
+                          className="px-3.5 py-1.5 rounded-full bg-[#C2185B] hover:bg-[#9D174D] text-white text-xs font-bold shadow-xs transition"
+                        >
+                          Album →
+                        </button>
+                        <button
+                          type="button"
+                          onClick={openAboutPage}
+                          className="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#FFF0F5] text-[#BE185D] text-xs font-bold shadow-xs transition"
+                        >
+                          About →
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
               })}
             </div>
-
-            {/* Carousel Left / Right Controls */}
-            <button
-              type="button"
-              aria-label="Previous slide"
-              onClick={() =>
-                setSlideIdx((prev) => (prev - 1 + carouselSlides.length) % carouselSlides.length)
-              }
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-[#C2185B] hover:text-white border border-[#F2B5CA] text-[#4A142C] flex items-center justify-center shadow-md transition"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next slide"
-              onClick={() => setSlideIdx((prev) => (prev + 1) % carouselSlides.length)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-[#C2185B] hover:text-white border border-[#F2B5CA] text-[#4A142C] flex items-center justify-center shadow-md transition"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
           </div>
         </div>
       </section>
@@ -949,6 +1058,15 @@ export function KibcoLandingPage({
                   className="hover:text-[#BE185D] transition inline-flex items-center gap-1.5"
                 >
                   <BookOpen className="w-3.5 h-3.5" /> Faculty Upskilling (FDP)
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={openAlbumPage}
+                  className="hover:text-[#BE185D] transition inline-flex items-center gap-1.5"
+                >
+                  <Images className="w-3.5 h-3.5" /> A to AI Album
                 </button>
               </li>
               <li>

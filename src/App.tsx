@@ -194,9 +194,9 @@ function WorkspaceShell({
   ];
 
   return (
-    <div className="h-screen overflow-hidden bg-[#F5F6F8] text-[#1D2D35] flex flex-col">
+    <div className="h-screen overflow-hidden bg-[#FFF7F9] text-[#2D1220] flex flex-col">
       {/* Static Top Navbar */}
-      <header className="shrink-0 z-30 h-16 bg-white border-b border-[#E5E7EB] px-4 sm:px-6 flex items-center justify-between">
+      <header className="shrink-0 z-30 h-16 bg-white border-b border-[#F5D0DE] px-4 sm:px-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -218,7 +218,7 @@ function WorkspaceShell({
           <button
             type="button"
             onClick={() => setTab('profile')}
-            className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FFF0F1] text-xs font-semibold text-[#E15B64]"
+            className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FFF0F5] border border-[#F5C6D6] text-xs font-semibold text-[#BE185D]"
           >
             <UserIcon className="w-3.5 h-3.5" />
             {profile.fullName}
@@ -227,7 +227,7 @@ function WorkspaceShell({
           <button
             type="button"
             onClick={onSignOut}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:bg-[#FFF0F1] hover:border-[#F28B82] hover:text-[#E15B64] text-xs font-semibold text-[#4B5563] transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#F2B5CA] hover:bg-[#FFF0F5] hover:border-[#C2185B] hover:text-[#BE185D] text-xs font-semibold text-[#4A142C] transition"
             title={isFaculty ? 'Switch Role or Sign Out' : 'Sign Out'}
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -240,7 +240,7 @@ function WorkspaceShell({
 
       <div className="flex-1 flex min-h-0 w-full">
         {/* Static Desktop Sidebar */}
-        <aside className="hidden md:flex flex-col w-56 shrink-0 h-full overflow-y-auto border-r border-[#E5E7EB] bg-white p-4 gap-1.5">
+        <aside className="hidden md:flex flex-col w-56 shrink-0 h-full overflow-y-auto border-r border-[#F5D0DE] bg-white p-4 gap-1.5">
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -251,8 +251,8 @@ function WorkspaceShell({
               }}
               className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
                 tab === item.id
-                  ? 'bg-[#F28B82] text-white shadow-xs'
-                  : 'text-[#4B5563] hover:bg-[#FFF0F1] hover:text-[#E15B64]'
+                  ? 'bg-[#C2185B] text-white shadow-xs'
+                  : 'text-[#4A142C] hover:bg-[#FFF0F5] hover:text-[#BE185D]'
               }`}
             >
               {item.icon}
@@ -537,14 +537,14 @@ function WorkspaceShell({
       </div>
 
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#E5E7EB] px-2 py-1.5 flex justify-around">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#F5D0DE] px-2 py-1.5 flex justify-around">
         {navItems.slice(0, 5).map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
             className={`flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold ${
-              tab === item.id ? 'text-[#E15B64]' : 'text-[#4B5563]'
+              tab === item.id ? 'text-[#C2185B]' : 'text-[#4A142C]'
             }`}
           >
             {item.icon}

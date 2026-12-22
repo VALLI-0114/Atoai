@@ -327,9 +327,9 @@ export function LandingAuthPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F6F8] p-3 sm:p-5 text-[#1D2D35] flex flex-col">
-      <div className="max-w-6xl w-full mx-auto flex-1 flex flex-col rounded-[32px] bg-[#F5F6F8] border border-white shadow-xl overflow-hidden">
-        <header className="px-4 sm:px-6 py-3 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen bg-[#FFF7F9] p-3 sm:p-5 text-[#2D1220] flex flex-col">
+      <div className="max-w-7xl w-full mx-auto flex-1 flex flex-col rounded-[32px] bg-[#FFF7F9] border border-[#F5C6D6] shadow-xl overflow-hidden">
+        <header className="px-4 sm:px-6 py-3 bg-white/95 backdrop-blur-md border-b border-[#F5D0DE] flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 shrink-0">
             <img
               src="/images/a2ai-logo.png"
@@ -344,10 +344,10 @@ export function LandingAuthPage({
             />
           </div>
 
-          {/* 6 Independent Role Portal Tabs in Top Navbar */}
+          {/* Independent Role Portal Tabs in Top Navbar */}
           <nav
             aria-label="Role Portals"
-            className="order-3 lg:order-2 w-full lg:w-auto flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0"
+            className="order-3 lg:order-2 w-full lg:w-auto flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0"
           >
             {ROLE_OPTIONS.map((opt) => {
               const active = selectedRole === opt.role;
@@ -362,10 +362,10 @@ export function LandingAuthPage({
                     setStatusNotice(null);
                     onClearError();
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap transition shrink-0 ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition shrink-0 ${
                     active
-                      ? 'bg-[#F28B82] text-white shadow-xs'
-                      : 'bg-[#F5F6F8] text-[#4B5563] hover:bg-[#FFF0F1] hover:text-[#E15B64]'
+                      ? 'bg-[#C2185B] text-white shadow-xs'
+                      : 'bg-[#FFF5F8] text-[#4A142C] border border-[#F5C6D6] hover:bg-[#FCE7EF] hover:text-[#BE185D]'
                   }`}
                 >
                   {opt.icon}
@@ -382,7 +382,7 @@ export function LandingAuthPage({
               onClearError();
               setView('landing');
             }}
-            className="order-2 lg:order-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#E5E7EB] bg-white text-xs font-semibold text-[#4B5563] hover:border-[#F28B82] hover:text-[#1D2D35] shrink-0"
+            className="order-2 lg:order-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#F2B5CA] bg-white text-xs font-semibold text-[#4A142C] hover:bg-[#FFF0F5] hover:border-[#C2185B] hover:text-[#BE185D] shrink-0 whitespace-nowrap transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
           </button>
@@ -405,7 +405,7 @@ export function LandingAuthPage({
               </div>
             )}
 
-            <div className="rounded-3xl bg-white border border-[#E5E7EB] shadow-xl p-6 sm:p-8 space-y-5">
+            <div className="rounded-3xl bg-white border border-[#F3CFD9] shadow-xl p-6 sm:p-8 space-y-5">
               <div className="text-center space-y-2">
                 <img
                   src="/images/a2ai-logo.png"
@@ -413,15 +413,15 @@ export function LandingAuthPage({
                   className="h-14 w-auto mx-auto object-contain"
                 />
                 <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F1] border border-[#FECDD3] text-[#E15B64] text-[11px] font-bold">
-                    <UserCheck className="w-3.5 h-3.5 text-[#F28B82]" /> {current.badge} · Username Auth
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F5] border border-[#F2B5CA] text-[#BE185D] text-[11px] font-bold">
+                    <UserCheck className="w-3.5 h-3.5 text-[#C2185B]" /> {current.badge} · Username Auth
                   </span>
                 </div>
-                <h1 className="text-2xl font-extrabold text-[#1D2D35]">{current.title}</h1>
+                <h1 className="text-2xl font-extrabold text-[#4A142C]">{current.title}</h1>
               </div>
 
               {/* Mode Switcher: School Students Sign In only; Intermediate–Researchers show Create Account first */}
-              <div className="flex gap-1.5 p-1 rounded-2xl bg-[#F5F6F8] border border-[#E5E7EB]">
+              <div className="flex gap-1.5 p-1 rounded-2xl bg-[#FFF0F5] border border-[#F3CFD9]">
                 {(
                   (selectedRole === 'SCHOOL_STUDENT'
                     ? [
@@ -443,8 +443,8 @@ export function LandingAuthPage({
                     }}
                     className={`flex-1 py-2 rounded-xl text-xs font-bold transition ${
                       authMode === m.id
-                        ? 'bg-white text-[#1D2D35] shadow-xs'
-                        : 'text-[#6B7280] hover:text-[#1D2D35]'
+                        ? 'bg-white text-[#4A142C] shadow-xs border border-[#F5C6D6]'
+                        : 'text-[#7A5466] hover:text-[#4A142C]'
                     }`}
                   >
                     {m.label}
@@ -454,16 +454,16 @@ export function LandingAuthPage({
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 {authMode === 'login' && (
-                  <div className="p-4 rounded-2xl bg-[#F5F6F8] border border-[#E5E7EB] space-y-3.5">
+                  <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-3.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-[#1D2D35] flex items-center gap-1.5">
-                        <KeyRound className="w-3.5 h-3.5 text-[#F28B82]" /> {current.tabLabel} Login
+                      <span className="text-xs font-bold text-[#4A142C] flex items-center gap-1.5">
+                        <KeyRound className="w-3.5 h-3.5 text-[#C2185B]" /> {current.tabLabel} Login
                       </span>
                       {selectedRole !== 'SCHOOL_STUDENT' && (
                         <button
                           type="button"
                           onClick={fillDemoForRole}
-                          className="text-[11px] font-semibold text-[#E15B64] hover:underline"
+                          className="text-[11px] font-semibold text-[#BE185D] hover:underline"
                         >
                           Fill Demo ({current.demoUser})
                         </button>
@@ -471,12 +471,12 @@ export function LandingAuthPage({
                     </div>
 
                     {selectedRole === 'SCHOOL_STUDENT' && (
-                      <div className="p-3.5 rounded-2xl bg-white border border-[#FECDD3] space-y-2.5">
+                      <div className="p-3.5 rounded-2xl bg-white border border-[#F2B5CA] space-y-2.5">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <span className="text-xs font-bold text-[#1D2D35] flex items-center gap-1.5">
-                            <Building2 className="w-3.5 h-3.5 text-[#F28B82]" /> Select Your School *
+                          <span className="text-xs font-bold text-[#4A142C] flex items-center gap-1.5">
+                            <Building2 className="w-3.5 h-3.5 text-[#C2185B]" /> Select Your School *
                           </span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#FFF0F1] border border-[#FECDD3] text-[#E15B64] text-[11px] font-extrabold font-mono">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#FFF0F5] border border-[#F2B5CA] text-[#BE185D] text-[11px] font-extrabold font-mono">
                             Code: {activeSchool.schoolCode}
                           </span>
                         </div>
@@ -540,7 +540,7 @@ export function LandingAuthPage({
                 )}
 
                 {authMode === 'register' && selectedRole !== 'SCHOOL_STUDENT' && (
-                  <div className="p-4 rounded-2xl bg-[#F5F6F8] border border-[#E5E7EB] space-y-3.5">
+                  <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-3.5">
                     <div>
                       <label className="block text-xs font-semibold text-[#4B5563] mb-1">
                         Full Name *
@@ -955,7 +955,7 @@ export function LandingAuthPage({
                 )}
 
                 {authMode === 'recover' && (
-                  <div className="p-4 rounded-2xl bg-[#F5F6F8] border border-[#E5E7EB] space-y-3">
+                  <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-3">
                     <p className="text-xs text-[#4B5563]">
                       Non-email Account Recovery: enter your portal Username and the Recovery Code issued at registration.
                     </p>
@@ -992,7 +992,7 @@ export function LandingAuthPage({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[#F28B82] hover:bg-[#EC756C] text-white font-bold text-sm shadow-md disabled:opacity-60 transition"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[#C2185B] hover:bg-[#9D174D] text-white font-bold text-sm shadow-md disabled:opacity-60 transition"
                 >
                   <LogIn className="w-4 h-4" />
                   {submitting

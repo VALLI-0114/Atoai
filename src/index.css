@@ -3,8 +3,8 @@
 @layer base {
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #F5F6F8;
-    color: #1D2D35;
+    background-color: #FFF7F9;
+    color: #2D1220;
   }
 
   h1, h2, h3, h4 {
@@ -15,9 +15,9 @@
 @layer components {
   .soft-card {
     background: #FFFFFF;
-    border: 1px solid #E5E7EB;
+    border: 1px solid #F3CFD9;
     border-radius: 1.5rem;
-    box-shadow: 0 4px 20px -4px rgba(29, 45, 53, 0.05);
+    box-shadow: 0 4px 20px -4px rgba(74, 20, 44, 0.06);
   }
 
   .font-kibco-serif {
