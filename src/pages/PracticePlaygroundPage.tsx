@@ -358,13 +358,76 @@ export function PracticePlaygroundPage({ role }: { role: UserRole }) {
     setPyError('');
     setPyOutput('');
     try {
+      const win = window as unknown as {
+        loadPyodide?: (opts: { indexURL: string }) => Promise<{
+          runPythonAsync: (code: string) => Promise<unknown>;
+          globals: { set: (k: string, v: unknown) => void };
+        }>;
+        __atoaiPyodide?: {
+          runPythonAsync: (code: string) => Promise<unknown>;
+          globals: { set: (k: string, v: unknown) => void };
+        };
+      };
+
+      if (!win.__atoaiPyodide) {
+        if (!win.loadPyodide) {
+          await new Promise<void>((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+            script.async = true;
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error('Pyodide CDN unavailable'));
+            document.head.appendChild(script);
+          });
+        }
+        if (win.loadPyodide) {
+          win.__atoaiPyodide = await win.loadPyodide({
+            indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/',
+          });
+        }
+      }
+
+      if (win.__atoaiPyodide) {
+        const py = win.__atoaiPyodide;
+        py.globals.set('__user_code', pyCode);
+        py.globals.set('__user_stdin', pyStdin.replace(/\r/g, ''));
+        const wrapped = `
+import sys, io, builtins
+_out = io.StringIO()
+_err = io.StringIO()
+_lines = __user_stdin.split("\\n")
+_idx = [0]
+def _custom_input(prompt=""):
+    if prompt:
+        _out.write(str(prompt))
+    val = _lines[_idx[0]] if _idx[0] < len(_lines) else ""
+    _idx[0] += 1
+    return val
+_orig_stdout, _orig_stderr, _orig_input = sys.stdout, sys.stderr, builtins.input
+sys.stdout, sys.stderr, builtins.input = _out, _err, _custom_input
+try:
+    exec(compile(__user_code, "<student_code>", "exec"), {})
+except Exception as e:
+    import traceback
+    _err.write(traceback.format_exc())
+finally:
+    sys.stdout, sys.stderr, builtins.input = _orig_stdout, _orig_stderr, _orig_input
+(_out.getvalue(), _err.getvalue())
+`;
+        const res = (await py.runPythonAsync(wrapped)) as { toJs?: () => [string, string] };
+        const [outStr, errStr] = res?.toJs ? res.toJs() : ['', ''];
+        setPyOutput(outStr || '');
+        if (errStr) setPyError(errStr);
+        return;
+      }
+
       const localResult = runSimplePython(pyCode, pyStdin);
       setPyOutput(localResult.stdout);
-      if (localResult.stderr) {
-        setPyError(localResult.stderr);
-      }
-    } catch (err) {
-      setPyError(err instanceof Error ? err.message : 'Could not run code.');
+      if (localResult.stderr) setPyError(localResult.stderr);
+    } catch {
+      const localResult = runSimplePython(pyCode, pyStdin);
+      setPyOutput(localResult.stdout);
+      if (localResult.stderr) setPyError(localResult.stderr);
     } finally {
       setPyRunning(false);
     }
