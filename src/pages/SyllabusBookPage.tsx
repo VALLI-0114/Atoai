@@ -426,7 +426,7 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
       if (lang === 'te' || lang === 'hi') {
         const chunk = text.slice(0, 180);
         const audio = new Audio(
-          `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang}&q=${encodeURIComponent(chunk)}`,
+          `/api/tts?tl=${lang}&q=${encodeURIComponent(chunk)}`,
         );
         audioRef.current = audio;
         setSpeakingId(id);
@@ -496,16 +496,39 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
       const next = prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key];
       const nextSet = new Set(next);
 
-      const wordCoords: Record<string, string[]> = {
-        PROMPT: ['0-0', '0-1', '0-2', '0-3', '0-4', '0-5'],
-        DATA: ['1-0', '1-1', '1-2', '1-3'],
-        VISION: ['2-0', '2-1', '2-2', '2-3', '2-4', '2-5'],
-        MODEL: ['3-0', '3-1', '3-2', '3-3', '3-4'],
-        GIGO: ['4-0', '4-1', '4-2', '4-3'],
-        ETHICS: ['5-0', '5-1', '5-2', '5-3', '5-4', '5-5'],
-        NLP: ['1-5', '1-6', '2-6'],
-        BIAS: ['0-7', '1-7', '2-7', '3-7'],
-      };
+      const wordCoords: Record<string, string[]> =
+        unitNumber === 2
+          ? {
+              RIBBON: ['0-0', '0-1', '0-2', '0-3', '0-4', '0-5'],
+              TABLE: ['1-0', '1-1', '1-2', '1-3', '1-4'],
+              EXCEL: ['2-0', '2-1', '2-2', '2-3', '2-4'],
+              CHART: ['3-0', '3-1', '3-2', '3-3', '3-4'],
+              SLIDE: ['4-0', '4-1', '4-2', '4-3', '4-4'],
+              CELL: ['5-0', '5-1', '5-2', '5-3'],
+              PDF: ['0-7', '1-7', '2-7'],
+              SUM: ['1-6', '2-6', '3-6'],
+            }
+          : unitNumber === 3
+            ? {
+                PRINT: ['0-0', '0-1', '0-2', '0-3', '0-4'],
+                INPUT: ['1-0', '1-1', '1-2', '1-3', '1-4'],
+                FLOAT: ['2-0', '2-1', '2-2', '2-3', '2-4'],
+                ELIF: ['3-0', '3-1', '3-2', '3-3'],
+                ELSE: ['4-0', '4-1', '4-2', '4-3'],
+                TYPE: ['5-0', '5-1', '5-2', '5-3'],
+                BOOL: ['0-6', '1-6', '2-6', '3-6'],
+                CODE: ['0-7', '1-7', '2-7', '3-7'],
+              }
+            : {
+                PROMPT: ['0-0', '0-1', '0-2', '0-3', '0-4', '0-5'],
+                DATA: ['1-0', '1-1', '1-2', '1-3'],
+                VISION: ['2-0', '2-1', '2-2', '2-3', '2-4', '2-5'],
+                MODEL: ['3-0', '3-1', '3-2', '3-3', '3-4'],
+                GIGO: ['4-0', '4-1', '4-2', '4-3'],
+                ETHICS: ['5-0', '5-1', '5-2', '5-3', '5-4', '5-5'],
+                NLP: ['1-5', '1-6', '2-6'],
+                BIAS: ['0-7', '1-7', '2-7', '3-7'],
+              };
 
       const newlyFound = Object.entries(wordCoords)
         .filter(([, coords]) => coords.every((coord) => nextSet.has(coord)))
