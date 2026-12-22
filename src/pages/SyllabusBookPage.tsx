@@ -406,6 +406,30 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
           voices.find((v) => v.lang.toLowerCase().startsWith('en'));
         utter.rate = 0.92;
         utter.pitch = 1.08;
+      } else if (lang === 'te') {
+        chosenVoice =
+          voices.find((v) => v.lang.toLowerCase() === 'te-in') ||
+          voices.find((v) => v.lang.toLowerCase().startsWith('te'));
+        if (!chosenVoice) {
+          const chunk = text.slice(0, 180);
+          const audio = new Audio(`/api/tts?tl=te&q=${encodeURIComponent(chunk)}`);
+          audioRef.current = audio;
+          setSpeakingId(id);
+          audio.onended = () => {
+            audioRef.current = null;
+            setSpeakingId(null);
+          };
+          audio.onerror = () => {
+            audioRef.current = null;
+            setSpeakingId(null);
+          };
+          void audio.play().catch(() => {
+            audioRef.current = null;
+            setSpeakingId(null);
+          });
+          return;
+        }
+        utter.rate = 0.85;
       } else {
         chosenVoice =
           voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
