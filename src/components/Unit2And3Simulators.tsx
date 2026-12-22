@@ -356,3 +356,170 @@ export function PythonBasicsSimulator() {
     </div>
   );
 }
+
+/**
+ * Interactive Unit 2 Activities:
+ * Activity 3: Mini MS Word blank page with font, size, bold, italic & alignment controls.
+ * Activity 4: Mini MS Excel editable spreadsheet with live SUM, AVERAGE & MAX.
+ */
+export function Unit2InteractiveActivities() {
+  const [wordText, setWordText] = useState(
+    'School AI & Water Survey Report\nWe surveyed 40 students in Class 8 and 9...',
+  );
+  const [fontFamily, setFontFamily] = useState<'sans' | 'serif' | 'mono'>('sans');
+  const [fontSize, setFontSize] = useState<'sm' | 'base' | 'lg'>('sm');
+  const [isBold, setIsBold] = useState(false);
+  const [isItalic, setIsItalic] = useState(false);
+  const [align, setAlign] = useState<'left' | 'center' | 'right'>('left');
+
+  const [rows, setRows] = useState([
+    { label: 'Class 8A', val: 42 },
+    { label: 'Class 8B', val: 48 },
+    { label: 'Class 9A', val: 39 },
+    { label: 'Class 9B', val: 45 },
+  ]);
+
+  const nums = rows.map((r) => (Number.isFinite(r.val) ? r.val : 0));
+  const sum = nums.reduce((a, b) => a + b, 0);
+  const avg = (sum / nums.length).toFixed(1);
+  const max = Math.max(...nums);
+
+  return (
+    <div className="grid sm:grid-cols-2 gap-4">
+      {/* Activity 3: Mini MS Word Blank Page */}
+      <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-3">
+        <div>
+          <h3 className="text-sm font-extrabold text-[#4A142C]">
+            Activity 3 — Write It in Word (Live Page)
+          </h3>
+          <p className="text-[11px] text-[#5B384A]">
+            Type your 1-page report below and test fonts, size, bold, italic &amp; alignment.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-xl border border-[#F5C6D6]">
+          <select
+            value={fontFamily}
+            onChange={(e) => setFontFamily(e.target.value as 'sans' | 'serif' | 'mono')}
+            className="text-[11px] font-semibold px-2 py-1 rounded-lg border border-[#F3CFD9] bg-[#FFF7F9]"
+          >
+            <option value="sans">Sans</option>
+            <option value="serif">Serif</option>
+            <option value="mono">Mono</option>
+          </select>
+          <select
+            value={fontSize}
+            onChange={(e) => setFontSize(e.target.value as 'sm' | 'base' | 'lg')}
+            className="text-[11px] font-semibold px-2 py-1 rounded-lg border border-[#F3CFD9] bg-[#FFF7F9]"
+          >
+            <option value="sm">Small</option>
+            <option value="base">Normal</option>
+            <option value="lg">Large</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => setIsBold((v) => !v)}
+            className={`px-2 py-1 rounded-lg text-[11px] font-black border ${
+              isBold ? 'bg-[#E15B64] text-white border-[#E15B64]' : 'bg-white border-[#F3CFD9]'
+            }`}
+          >
+            B
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsItalic((v) => !v)}
+            className={`px-2 py-1 rounded-lg text-[11px] italic font-bold border ${
+              isItalic ? 'bg-[#E15B64] text-white border-[#E15B64]' : 'bg-white border-[#F3CFD9]'
+            }`}
+          >
+            I
+          </button>
+          {(['left', 'center', 'right'] as const).map((a) => (
+            <button
+              key={a}
+              type="button"
+              onClick={() => setAlign(a)}
+              className={`px-2 py-1 rounded-lg text-[10px] font-bold capitalize border ${
+                align === a
+                  ? 'bg-[#E15B64] text-white border-[#E15B64]'
+                  : 'bg-white border-[#F3CFD9]'
+              }`}
+            >
+              {a}
+            </button>
+          ))}
+        </div>
+        <textarea
+          rows={5}
+          value={wordText}
+          onChange={(e) => setWordText(e.target.value)}
+          style={{ textAlign: align }}
+          className={`w-full p-3 rounded-xl bg-white border border-[#F5C6D6] text-[#1D2D35] focus:outline-none focus:border-[#E15B64] ${
+            fontFamily === 'serif' ? 'font-serif' : fontFamily === 'mono' ? 'font-mono' : 'font-sans'
+          } ${fontSize === 'lg' ? 'text-base' : fontSize === 'base' ? 'text-sm' : 'text-xs'} ${
+            isBold ? 'font-bold' : 'font-normal'
+          } ${isItalic ? 'italic' : ''}`}
+        />
+      </div>
+
+      {/* Activity 4: Mini MS Excel Sheet */}
+      <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-3">
+        <div>
+          <h3 className="text-sm font-extrabold text-[#4A142C]">
+            Activity 4 — Chart It &amp; Present It (Live Excel Sheet)
+          </h3>
+          <p className="text-[11px] text-[#5B384A]">
+            Edit any cell below to see =SUM, =AVERAGE, and =MAX update live.
+          </p>
+        </div>
+        <div className="rounded-xl overflow-hidden border border-[#F5C6D6] bg-white">
+          <div className="grid grid-cols-3 bg-[#FFE4E6] text-[11px] font-extrabold text-[#4A142C] px-2.5 py-1.5">
+            <span>Row</span>
+            <span>A (Label)</span>
+            <span>B (Score)</span>
+          </div>
+          {rows.map((r, idx) => (
+            <div
+              key={idx}
+              className="grid grid-cols-3 items-center border-t border-[#F3CFD9] text-xs"
+            >
+              <span className="px-2.5 py-1.5 font-bold text-[#6B7280] bg-[#FFF7F9]">
+                {idx + 2}
+              </span>
+              <input
+                type="text"
+                value={r.label}
+                onChange={(e) => {
+                  const next = [...rows];
+                  next[idx] = { ...next[idx], label: e.target.value };
+                  setRows(next);
+                }}
+                className="px-2 py-1.5 border-l border-[#F3CFD9] focus:outline-none"
+              />
+              <input
+                type="number"
+                value={r.val}
+                onChange={(e) => {
+                  const next = [...rows];
+                  next[idx] = { ...next[idx], val: Number(e.target.value) };
+                  setRows(next);
+                }}
+                className="px-2 py-1.5 border-l border-[#F3CFD9] font-bold focus:outline-none"
+              />
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-3 gap-2 text-center text-[11px] font-bold">
+          <div className="p-2 rounded-xl bg-white border border-[#F5C6D6]">
+            =SUM: <span className="text-[#E15B64]">{sum}</span>
+          </div>
+          <div className="p-2 rounded-xl bg-white border border-[#F5C6D6]">
+            =AVG: <span className="text-[#E15B64]">{avg}</span>
+          </div>
+          <div className="p-2 rounded-xl bg-white border border-[#F5C6D6]">
+            =MAX: <span className="text-[#E15B64]">{max}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

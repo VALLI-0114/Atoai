@@ -13,7 +13,11 @@ import {
   Volume2,
 } from 'lucide-react';
 import { SmartTrafficSimulator } from '../components/SmartTrafficSimulator';
-import { OfficeSkillsSimulator, PythonBasicsSimulator } from '../components/Unit2And3Simulators';
+import {
+  OfficeSkillsSimulator,
+  PythonBasicsSimulator,
+  Unit2InteractiveActivities,
+} from '../components/Unit2And3Simulators';
 import {
   UNIT_2_TOPICS,
   UNIT_2_QUIZ,
@@ -357,6 +361,7 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
   const [lang, setLang] = useState<'te' | 'en' | 'hi'>('en');
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
+  const ttsSessionRef = React.useRef(0);
 
   useEffect(() => {
     return () => {
@@ -371,11 +376,13 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
   }, []);
 
   const stopVoice = () => {
+    ttsSessionRef.current += 1;
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
     if (audioRef.current) {
       audioRef.current.pause();
+      audioRef.current.src = '';
       audioRef.current = null;
     }
     setSpeakingId(null);
@@ -388,6 +395,51 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
       return;
     }
     window.speechSynthesis.cancel();
+    const playViaApiChunks = (tl: string, fullText: string, onApiFail?: () => void) => {
+      const session = ++ttsSessionRef.current;
+      const chunks: string[] = [];
+      let remaining = fullText.trim();
+      while (remaining.length > 0) {
+        if (remaining.length <= 170) {
+          chunks.push(remaining);
+          break;
+        }
+        let cut = remaining.lastIndexOf(' ', 170);
+        if (cut < 60) cut = 170;
+        chunks.push(remaining.slice(0, cut).trim());
+        remaining = remaining.slice(cut).trim();
+      }
+      setSpeakingId(id);
+      let idx = 0;
+      const playNext = () => {
+        if (ttsSessionRef.current !== session || idx >= chunks.length) {
+          if (ttsSessionRef.current === session) {
+            audioRef.current = null;
+            setSpeakingId(null);
+          }
+          return;
+        }
+        const audio = new Audio(`/api/tts?tl=${tl}&q=${encodeURIComponent(chunks[idx])}`);
+        audioRef.current = audio;
+        audio.onended = () => {
+          idx += 1;
+          playNext();
+        };
+        audio.onerror = () => {
+          audioRef.current = null;
+          if (ttsSessionRef.current === session) {
+            if (onApiFail && idx === 0) onApiFail();
+            else setSpeakingId(null);
+          }
+        };
+        void audio.play().catch(() => {
+          audioRef.current = null;
+          if (ttsSessionRef.current === session) setSpeakingId(null);
+        });
+      };
+      playNext();
+    };
+
     const doSpeak = () => {
       const utter = new SpeechSynthesisUtterance(text);
       const voices = window.speechSynthesis.getVoices();
@@ -399,16 +451,7 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
         );
       let chosenVoice: SpeechSynthesisVoice | undefined;
       if (lang === 'en') {
-        const chunk = text.slice(0, 180);
-        const audio = new Audio(`/api/tts?tl=en-IN&q=${encodeURIComponent(chunk)}`);
-        audioRef.current = audio;
-        setSpeakingId(id);
-        audio.onended = () => {
-          audioRef.current = null;
-          setSpeakingId(null);
-        };
-        audio.onerror = () => {
-          audioRef.current = null;
+        playViaApiChunks('en-IN', text, () => {
           chosenVoice =
             voices.find((v) => v.lang.toLowerCase() === 'en-in' && isFemaleVoice(v)) ||
             voices.find((v) => v.lang.toLowerCase().startsWith('en') && isFemaleVoice(v)) ||
@@ -420,10 +463,6 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
           utter.onend = () => setSpeakingId(null);
           utter.onerror = () => setSpeakingId(null);
           window.speechSynthesis.speak(utter);
-        };
-        void audio.play().catch(() => {
-          audioRef.current = null;
-          setSpeakingId(null);
         });
         return;
       } else if (lang === 'te') {
@@ -431,22 +470,7 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
           voices.find((v) => v.lang.toLowerCase() === 'te-in') ||
           voices.find((v) => v.lang.toLowerCase().startsWith('te'));
         if (!chosenVoice) {
-          const chunk = text.slice(0, 180);
-          const audio = new Audio(`/api/tts?tl=te&q=${encodeURIComponent(chunk)}`);
-          audioRef.current = audio;
-          setSpeakingId(id);
-          audio.onended = () => {
-            audioRef.current = null;
-            setSpeakingId(null);
-          };
-          audio.onerror = () => {
-            audioRef.current = null;
-            setSpeakingId(null);
-          };
-          void audio.play().catch(() => {
-            audioRef.current = null;
-            setSpeakingId(null);
-          });
+          playViaApiChunks('te', text);
           return;
         }
         utter.rate = 0.85;
@@ -811,30 +835,28 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
               Complete the hands-on tasks below, then mark this activity complete to unlock your Quiz &amp; Certificate.
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-2">
-              <h3 className="text-sm font-extrabold text-[#4A142C]">
-                {unitNumber === 2 ? 'Activity 3 — Write It in Word' : 'Activity 5 — Hello, Python!'}
-              </h3>
-              <p className="text-xs text-[#5B384A] leading-relaxed">
-                {unitNumber === 2
-                  ? 'Create a 1-page survey report in MS Word with Headings, a Table, Page Numbers, and export it to PDF.'
-                  : 'Build a Profile Maker and Marks Calculator using variables, input(), int()/float(), operators, and print().'}
-              </p>
+          {unitNumber === 2 ? (
+            <Unit2InteractiveActivities />
+          ) : (
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-2">
+                <h3 className="text-sm font-extrabold text-[#4A142C]">
+                  Activity 5 — Hello, Python!
+                </h3>
+                <p className="text-xs text-[#5B384A] leading-relaxed">
+                  Build a Profile Maker and Marks Calculator using variables, input(), int()/float(), operators, and print().
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-2">
+                <h3 className="text-sm font-extrabold text-[#4A142C]">
+                  Activity 6 — Smart Helper Programs
+                </h3>
+                <p className="text-xs text-[#5B384A] leading-relaxed">
+                  Build a Smart Fan simulation and Quiz Game using if/elif/else, loops, lists, and reusable functions.
+                </p>
+              </div>
             </div>
-            <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-2">
-              <h3 className="text-sm font-extrabold text-[#4A142C]">
-                {unitNumber === 2
-                  ? 'Activity 4 — Chart It and Present It'
-                  : 'Activity 6 — Smart Helper Programs'}
-              </h3>
-              <p className="text-xs text-[#5B384A] leading-relaxed">
-                {unitNumber === 2
-                  ? 'Enter survey data in Excel, apply SUM/AVERAGE formulas, create a chart, and build a 3-slide PowerPoint.'
-                  : 'Build a Smart Fan simulation and Quiz Game using if/elif/else, loops, lists, and reusable functions.'}
-              </p>
-            </div>
-          </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
