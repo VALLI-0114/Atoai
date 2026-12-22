@@ -1,14 +1,22 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { SCHOOL_SYLLABUS_UNITS } from '../data/curriculumCatalog';
 
 export function CurriculumDiagram({
-  onSelectUnit,
   onOpenCourses,
 }: {
-  onSelectUnit: (unitNumber: number) => void;
+  onSelectUnit?: (unitNumber: number) => void;
   onOpenCourses: () => void;
 }) {
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % SCHOOL_SYLLABUS_UNITS.length);
+    }, 1800);
+    return () => window.clearInterval(id);
+  }, []);
+
   return (
     <div className="soft-card p-5 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -17,43 +25,59 @@ export function CurriculumDiagram({
             A to AI · Learning Roadmap Diagram
           </h2>
           <p className="text-xs text-[#4B5563]">
-            Click any unit or topic node below to start studying
+            Live animated learning journey across all 5 units
           </p>
         </div>
         <button
           type="button"
           onClick={onOpenCourses}
-          className="text-xs font-bold text-[#E15B64] hover:underline"
+          className="text-xs font-bold text-[#BE185D] hover:underline"
         >
           Open Courses →
         </button>
       </div>
 
       {/* Top Connected 5-Stage Spine Flow */}
-      <div className="hidden lg:flex items-center justify-between gap-1 p-3 rounded-2xl bg-[#F8FAFC] border border-[#E5E7EB]">
-        {SCHOOL_SYLLABUS_UNITS.map((unit, idx) => (
-          <React.Fragment key={unit.unitNumber}>
-            <button
-              type="button"
-              onClick={() => onSelectUnit(unit.unitNumber)}
-              className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-white border hover:shadow-xs transition text-left"
-              style={{ borderColor: unit.borderHex }}
-            >
-              <span
-                className="w-6 h-6 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0"
-                style={{ backgroundColor: unit.bgHex, color: unit.colorHex }}
+      <div className="hidden lg:flex items-center justify-between gap-1 p-3 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9]">
+        {SCHOOL_SYLLABUS_UNITS.map((unit, idx) => {
+          const isActive = idx === activeIdx;
+          return (
+            <React.Fragment key={unit.unitNumber}>
+              <div
+                className={`flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border transition-all duration-500 text-left select-none ${
+                  isActive
+                    ? 'bg-[#FFF0F5] border-[#BE185D] ring-2 ring-[#BE185D]/30 scale-[1.02]'
+                    : 'bg-white border-[#F3CFD9] opacity-80'
+                }`}
               >
-                {unit.unitNumber}
-              </span>
-              <span className="text-xs font-bold text-[#1D2D35] truncate">
-                {unit.title.replace(/^Unit \d+:\s*/, '')}
-              </span>
-            </button>
-            {idx < SCHOOL_SYLLABUS_UNITS.length - 1 && (
-              <ArrowRight className="w-4 h-4 text-[#F28B82] shrink-0" />
-            )}
-          </React.Fragment>
-        ))}
+                <span
+                  className={`w-6 h-6 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 transition-colors ${
+                    isActive ? 'bg-[#BE185D] text-white' : 'bg-[#FCE7F3] text-[#BE185D]'
+                  }`}
+                >
+                  {unit.unitNumber}
+                </span>
+                <span className="text-xs font-bold text-[#1D2D35] truncate">
+                  {unit.title.replace(/^Unit \d+:\s*/, '')}
+                </span>
+              </div>
+              {idx < SCHOOL_SYLLABUS_UNITS.length - 1 && (
+                <div className="flex items-center gap-0.5 shrink-0 px-0.5">
+                  <span
+                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                      isActive ? 'bg-[#BE185D] animate-ping' : 'bg-[#F3CFD9]'
+                    }`}
+                  />
+                  <ArrowRight
+                    className={`w-3.5 h-3.5 ${
+                      isActive ? 'text-[#BE185D]' : 'text-[#F2B5CA]'
+                    }`}
+                  />
+                </div>
+              )}
+            </React.Fragment>
+          );
+        })}
       </div>
 
       {/* Branching Mind-Map Diagram: Unit Hub -> Topic Nodes */}
@@ -68,7 +92,7 @@ export function CurriculumDiagram({
                 <div className="md:w-52 shrink-0 flex flex-col items-center md:items-stretch justify-center relative">
                   <button
                     type="button"
-                    onClick={() => onSelectUnit(unit.unitNumber)}
+                    
                     style={{
                       backgroundColor: unit.bgHex,
                       borderColor: unit.borderHex,
@@ -116,7 +140,7 @@ export function CurriculumDiagram({
                     <button
                       key={topic.title}
                       type="button"
-                      onClick={() => onSelectUnit(unit.unitNumber)}
+                      
                       className="h-full min-h-[46px] px-3 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#F28B82] hover:bg-[#FFF5F5] flex items-center gap-2 text-left transition"
                     >
                       <span
