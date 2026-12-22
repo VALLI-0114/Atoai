@@ -351,8 +351,11 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
     utter.lang = targetLang;
     const matched =
       voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
-      voices.find((v) => v.lang.toLowerCase().startsWith(lang));
+      voices.find((v) => v.name.toLowerCase().includes('india') && v.lang.toLowerCase().startsWith(lang)) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ||
+      voices.find((v) => v.lang.toLowerCase().includes('-in'));
     if (matched) utter.voice = matched;
+    utter.rate = 0.95;
     utter.onend = () => setSpeakingId(null);
     utter.onerror = () => setSpeakingId(null);
     setSpeakingId(id);

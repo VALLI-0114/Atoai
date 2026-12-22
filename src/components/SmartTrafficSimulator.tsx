@@ -157,42 +157,35 @@ export function SmartTrafficSimulator({ onComplete }: { onComplete?: () => void 
 
       {/* MISSION 0: WELCOME */}
       {mission === 0 && (
-        <div className="rounded-2xl bg-gradient-to-br from-[#DBEAFE] via-[#E0F2FE] to-[#DCFCE7] border border-[#93C5FD] p-6 text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[#0369A1] text-xs font-extrabold shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5" /> Meet T-Rex (Traffic Robot Explorer)
-          </div>
-          <h3 className="font-kibco-serif text-2xl sm:text-3xl font-black text-[#1E3A8A]">
-            WELCOME TO SMART CITY!
-          </h3>
-          <p className="text-sm text-[#1E40AF] max-w-xl mx-auto font-medium">
-            Can you help our AI robot control traffic and reduce traffic jams across the 4-way city intersection?
-          </p>
-          {/* Animated miniature road preview */}
-          <div className="relative h-24 max-w-lg mx-auto rounded-2xl bg-[#334155] overflow-hidden border-2 border-[#64748B] flex items-center">
-            <div className="w-full border-t-2 border-dashed border-yellow-300" />
-            <div
-              className="absolute top-3 px-2.5 py-1 rounded-lg bg-[#EF4444] text-white text-xs font-bold shadow"
-              style={{ left: `${carOffset}%` }}
-            >
-              🚗 Car
-            </div>
-            <div
-              className="absolute bottom-3 px-2.5 py-1 rounded-lg bg-[#F59E0B] text-white text-xs font-bold shadow"
-              style={{ left: `${(carOffset + 45) % 90}%` }}
-            >
-              🚌 Bus
+        <div className="rounded-2xl overflow-hidden border border-[#93C5FD] bg-gradient-to-br from-[#DBEAFE] via-[#E0F2FE] to-[#DCFCE7] grid md:grid-cols-2 items-center">
+          <div className="h-64 sm:h-80 overflow-hidden relative">
+            <img
+              src="/images/smart-traffic-hero.jpg"
+              alt="Smart Traffic AI City"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-white/90 text-[#1E3A8A] text-xs font-extrabold shadow">
+              🤖 T-Rex · Smart City Guide
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              playTone(620);
-              setMission(1);
-            }}
-            className="inline-flex items-center gap-2 px-7 py-3 rounded-2xl bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:opacity-95 text-white font-black text-sm shadow-lg transition"
-          >
-            <Play className="w-4 h-4 fill-current" /> START MISSION
-          </button>
+          <div className="p-6 text-center space-y-4">
+            <h3 className="font-kibco-serif text-2xl sm:text-3xl font-black text-[#1E3A8A]">
+              WELCOME TO SMART CITY!
+            </h3>
+            <p className="text-xs sm:text-sm text-[#1E40AF] font-semibold">
+              Help our AI robot control traffic and clear jams!
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                playTone(620);
+                setMission(1);
+              }}
+              className="inline-flex items-center gap-2 px-7 py-3 rounded-2xl bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:opacity-95 text-white font-black text-sm shadow-lg transition"
+            >
+              <Play className="w-4 h-4 fill-current" /> START MISSION
+            </button>
+          </div>
         </div>
       )}
 
