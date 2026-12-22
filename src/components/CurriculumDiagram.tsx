@@ -140,9 +140,11 @@ export function CurriculumDiagram({
                       className="h-full min-h-[46px] px-3 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#F28B82] hover:bg-[#FFF5F5] flex items-center gap-2 text-left transition"
                     >
                       <span
-                        className="w-2 h-2 rounded-full shrink-0"
-                        style={{ backgroundColor: unit.colorHex }}
-                      />
+                        className="text-xs font-black shrink-0"
+                        style={{ color: unit.colorHex }}
+                      >
+                        →
+                      </span>
                       <span className="text-xs font-semibold text-[#1D2D35] leading-snug">
                         {topic.title}
                       </span>
