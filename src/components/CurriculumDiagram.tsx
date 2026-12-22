@@ -111,10 +111,6 @@ export function CurriculumDiagram({
                       className="absolute top-1/2 left-0 w-full h-0.5 -translate-y-1/2 rounded-full"
                       style={{ backgroundColor: unit.borderHex }}
                     />
-                    <div
-                      className="absolute right-0 top-1/2 w-2.5 h-2.5 -translate-y-1/2 rounded-full"
-                      style={{ backgroundColor: unit.colorHex }}
-                    />
                     <span
                       className="absolute top-1/2 -translate-y-1/2 text-xs font-black leading-none animate-arrow-flow pointer-events-none select-none"
                       style={{
