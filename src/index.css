@@ -103,37 +103,39 @@
   animation-play-state: paused;
 }
 
-@keyframes connector-flow-x {
+@keyframes arrowFlow {
   0% {
-    transform: translateX(0);
-    opacity: 0.25;
+    left: 0%;
+    opacity: 0;
   }
-  50% {
-    transform: translateX(14px);
+  12% {
+    opacity: 1;
+  }
+  85% {
     opacity: 1;
   }
   100% {
-    transform: translateX(0);
-    opacity: 0.25;
+    left: 80%;
+    opacity: 0;
   }
 }
 
-@keyframes connector-flow-y {
+@keyframes downFlow {
   0%,
   100% {
-    transform: translateY(-2px);
-    opacity: 0.45;
+    transform: translateY(0);
+    opacity: 0.6;
   }
   50% {
-    transform: translateY(4px);
+    transform: translateY(7px);
     opacity: 1;
   }
 }
 
-.animate-connector-x {
-  animation: connector-flow-x 2s ease-in-out infinite;
+.animate-arrow-flow {
+  animation: arrowFlow 1.8s ease-in-out infinite;
 }
 
-.animate-connector-y {
-  animation: connector-flow-y 2s ease-in-out infinite;
+.animate-down-flow {
+  animation: downFlow 1.8s ease-in-out infinite;
 }

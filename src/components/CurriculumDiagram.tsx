@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronsDown } from 'lucide-react';
 import { SCHOOL_SYLLABUS_UNITS } from '../data/curriculumCatalog';
 
 export function CurriculumDiagram({
@@ -96,8 +96,8 @@ export function CurriculumDiagram({
 
                   {!isLast && (
                     <div className="hidden md:flex justify-center py-0.5 text-[#EC4899]">
-                      <div className="relative w-4 h-5 flex items-center justify-center overflow-visible">
-                        <ArrowDown className="w-4 h-4 animate-connector-y drop-shadow-[0_0_6px_rgba(236,72,153,0.55)]" />
+                      <div className="relative w-4 h-6 flex items-center justify-center overflow-visible">
+                        <ChevronsDown className="w-4 h-4 animate-down-flow drop-shadow-[0_0_6px_rgba(236,72,153,0.55)]" />
                       </div>
                     </div>
                   )}
@@ -105,22 +105,24 @@ export function CurriculumDiagram({
 
                 {/* Horizontal Connector Branch */}
                 <div className="hidden md:flex items-center px-1 shrink-0">
-                  <div className="relative w-8 h-4 flex items-center overflow-visible">
+                  <div className="relative w-10 h-6 flex items-center overflow-visible">
                     <div
-                      className="w-6 h-0.5 rounded-full"
+                      className="absolute top-1/2 left-0 w-full h-0.5 -translate-y-1/2 rounded-full"
                       style={{ backgroundColor: unit.borderHex }}
                     />
                     <div
-                      className="w-2 h-2 rounded-full"
+                      className="absolute right-0 top-1/2 w-2.5 h-2.5 -translate-y-1/2 rounded-full"
                       style={{ backgroundColor: unit.colorHex }}
                     />
                     <span
-                      className="absolute left-0 w-2 h-2 rounded-full animate-connector-x pointer-events-none"
+                      className="absolute top-1/2 -translate-y-1/2 text-xs font-black leading-none animate-arrow-flow pointer-events-none select-none"
                       style={{
-                        backgroundColor: unit.colorHex,
-                        boxShadow: `0 0 8px ${unit.colorHex}`,
+                        color: unit.colorHex,
+                        textShadow: `0 0 8px ${unit.colorHex}`,
                       }}
-                    />
+                    >
+                      »
+                    </span>
                   </div>
                 </div>
 
