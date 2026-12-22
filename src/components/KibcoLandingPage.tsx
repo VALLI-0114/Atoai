@@ -1,11 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Award,
   BookOpen,
   Building2,
-  ChevronLeft,
-  ChevronRight,
   Code2,
   GraduationCap,
   Layers,
@@ -160,21 +158,17 @@ export function KibcoLandingPage({
 }: {
   onSelectRole: (role: UserRole) => void;
 }) {
-  const [slideIdx, setSlideIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<AcademicLevel>('ALL');
 
-  useEffect(() => {
-    if (paused) return;
-    const timer = window.setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, [paused]);
-
-  const activeSlide = HERO_SLIDES[slideIdx];
+  const activeSlide = HERO_SLIDES[0];
+  const gridTiles = [
+    { id: 'slide-1', label: 'KGBV Partner Campuses', imageSrc: '/images/carousel/slide-1.jpg', icon: <Building2 className="w-6 h-6" /> },
+    { id: 'slide-2', label: 'AI & Coding Labs', imageSrc: '/images/carousel/slide-2.jpg', icon: <Code2 className="w-6 h-6" /> },
+    { id: 'slide-3', label: 'Faculty & Research', imageSrc: '/images/carousel/slide-3.jpg', icon: <Microscope className="w-6 h-6" /> },
+    { id: 'slide-4', label: 'QR ExamFlow & Certificates', imageSrc: '/images/carousel/slide-4.jpg', icon: <QrCode className="w-6 h-6" /> },
+  ];
   const totalSchoolStudents = SCHOOLS.reduce((sum, s) => sum + s.studentCount, 0);
 
   const filteredCourses = ALL_CURATED_SEEDS.filter((c) => {
@@ -289,116 +283,80 @@ export function KibcoLandingPage({
         </div>
       </header>
 
-      {/* 3. Full-Bleed Hero Carousel (Swappable Campus Photos) */}
-      <section
-        className="relative overflow-hidden bg-[#0B1F3A] text-white"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-      >
-        <div className="relative min-h-[500px] sm:min-h-[560px] lg:min-h-[600px] flex items-center">
-          {/* Background Slides */}
-          {HERO_SLIDES.map((slide, idx) => {
-            const isActive = idx === slideIdx;
-            const showImage = !brokenImages[slide.id];
-            return (
-              <div
-                key={slide.id}
-                className={`absolute inset-0 transition-opacity duration-700 ${
-                  isActive ? 'opacity-100 z-0' : 'opacity-0 -z-10 pointer-events-none'
-                }`}
+      {/* 3. Hero Section with 2x2 Campus Photo Grid */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#071528] via-[#0B1F3A] to-[#16325C] text-white">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-8 py-14 sm:py-20 pb-24 sm:pb-28 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left: Hero Headline & CTAs */}
+          <div className="lg:col-span-6 space-y-5">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C99A2E]/20 border border-[#D4AF37]/50 text-[#F3D98B] text-xs font-bold tracking-wide uppercase">
+              <Sparkles className="w-3.5 h-3.5" />
+              {activeSlide.tag}
+            </div>
+
+            <h1 className="font-kibco-serif text-3xl sm:text-5xl lg:text-[50px] font-black leading-[1.12] tracking-tight text-white">
+              {activeSlide.headline}
+            </h1>
+
+            <p className="text-sm sm:text-base lg:text-lg text-white/85 leading-relaxed max-w-xl">
+              {activeSlide.subtext}
+            </p>
+
+            <div className="pt-2 flex flex-wrap items-center gap-3.5">
+              <button
+                type="button"
+                onClick={() => onSelectRole(activeSlide.primaryRole)}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#C99A2E] hover:bg-[#B38620] text-white text-sm font-bold shadow-lg transition"
               >
-                <div className={`absolute inset-0 bg-gradient-to-br ${slide.gradientClass}`} />
-                {showImage && (
-                  <img
-                    src={slide.imageSrc}
-                    alt={slide.headline}
-                    onError={() =>
-                      setBrokenImages((prev) => (prev[slide.id] ? prev : { ...prev, [slide.id]: true }))
-                    }
-                    className="w-full h-full object-cover object-center"
-                  />
-                )}
-                {/* Dark Navy Scrim for Crisp Text Readability */}
-                <div className="absolute inset-0 bg-gradient-to-r from-[#071528]/92 via-[#0B1F3A]/75 to-[#0B1F3A]/35" />
-                {/* Subtle Gold Geometric Accent Lines */}
-                <div className="hidden lg:block absolute right-0 top-0 bottom-0 w-1/3 pointer-events-none overflow-hidden opacity-25">
-                  <div className="absolute -right-24 top-12 w-96 h-96 rounded-full border border-[#D4AF37]" />
-                  <div className="absolute -right-10 bottom-10 w-72 h-72 rounded-full border border-[#D4AF37]/70" />
-                </div>
-              </div>
-            );
-          })}
-
-          {/* Foreground Slide Copy */}
-          <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-8 py-16 sm:py-20 pb-28 sm:pb-32">
-            <div className="max-w-2xl space-y-5">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C99A2E]/20 border border-[#D4AF37]/50 text-[#F3D98B] text-xs font-bold tracking-wide uppercase">
-                <Sparkles className="w-3.5 h-3.5" />
-                {activeSlide.tag}
-              </div>
-
-              <h1 className="font-kibco-serif text-3xl sm:text-5xl lg:text-[54px] font-black leading-[1.12] tracking-tight text-white">
-                {activeSlide.headline}
-              </h1>
-
-              <p className="text-sm sm:text-lg text-white/85 leading-relaxed max-w-xl">
-                {activeSlide.subtext}
-              </p>
-
-              <div className="pt-2 flex flex-wrap items-center gap-3.5">
-                <button
-                  type="button"
-                  onClick={() => onSelectRole(activeSlide.primaryRole)}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#C99A2E] hover:bg-[#B38620] text-white text-sm font-bold shadow-lg transition"
-                >
-                  {activeSlide.primaryCta} <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSelectRole(activeSlide.secondaryRole)}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/35 text-white text-sm font-bold backdrop-blur-xs transition"
-                >
-                  {activeSlide.secondaryCta}
-                </button>
-              </div>
+                {activeSlide.primaryCta} <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectRole(activeSlide.secondaryRole)}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/35 text-white text-sm font-bold backdrop-blur-xs transition"
+              >
+                {activeSlide.secondaryCta}
+              </button>
             </div>
           </div>
 
-          {/* Left / Right Carousel Arrows */}
-          <button
-            type="button"
-            aria-label="Previous slide"
-            onClick={() =>
-              setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
-            }
-            className="hidden sm:flex absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#071528]/55 hover:bg-[#C99A2E] border border-white/25 text-white items-center justify-center transition"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next slide"
-            onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
-            className="hidden sm:flex absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#071528]/55 hover:bg-[#C99A2E] border border-white/25 text-white items-center justify-center transition"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-
-          {/* Slide Dots */}
-          <div className="absolute bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5">
-            {HERO_SLIDES.map((s, idx) => (
-              <button
-                key={s.id}
-                type="button"
-                aria-label={`Go to slide ${idx + 1}`}
-                onClick={() => setSlideIdx(idx)}
-                className={`h-2.5 rounded-full transition-all ${
-                  idx === slideIdx
-                    ? 'w-9 bg-[#D4AF37]'
-                    : 'w-2.5 bg-white/45 hover:bg-white/80'
-                }`}
-              />
-            ))}
+          {/* Right: 2x2 Campus & Activity Image Grid */}
+          <div className="lg:col-span-6 grid grid-cols-2 gap-3.5 sm:gap-4">
+            {gridTiles.map((tile) => {
+              const showImage = !brokenImages[tile.id];
+              return (
+                <div
+                  key={tile.id}
+                  className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#112A4C] border border-[#D4AF37]/35 shadow-xl"
+                >
+                  {showImage ? (
+                    <img
+                      src={tile.imageSrc}
+                      alt={tile.label}
+                      onError={() =>
+                        setBrokenImages((prev) =>
+                          prev[tile.id] ? prev : { ...prev, [tile.id]: true }
+                        )
+                      }
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-2.5 p-4 text-center bg-gradient-to-br from-[#122D52] to-[#0B1F3A]">
+                      <div className="w-11 h-11 rounded-xl bg-[#C99A2E]/20 border border-[#D4AF37]/40 text-[#F3D98B] flex items-center justify-center">
+                        {tile.icon}
+                      </div>
+                      <span className="text-xs font-semibold text-white/85">{tile.label}</span>
+                    </div>
+                  )}
+                  {showImage && (
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#071528]/85 via-[#071528]/35 to-transparent px-3 py-2.5">
+                      <span className="text-[11px] sm:text-xs font-bold text-white">
+                        {tile.label}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
