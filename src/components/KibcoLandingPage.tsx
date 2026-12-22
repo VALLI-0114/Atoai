@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Award,
   BookOpen,
   Building2,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   GraduationCap,
   Layers,
@@ -12,6 +15,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  User,
   Users,
 } from 'lucide-react';
 import { SCHOOLS } from '../../shared/schoolRoster.mjs';
@@ -158,18 +162,59 @@ export function KibcoLandingPage({
 }: {
   onSelectRole: (role: UserRole) => void;
 }) {
+  const [pageView, setPageView] = useState<'home' | 'about'>('home');
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<AcademicLevel>('ALL');
 
-  const activeSlide = HERO_SLIDES[0];
-  const gridTiles = [
-    { id: 'slide-1', label: 'KGBV Partner Campuses', imageSrc: '/images/carousel/slide-1.jpg', icon: <Building2 className="w-6 h-6" /> },
-    { id: 'slide-2', label: 'AI & Coding Labs', imageSrc: '/images/carousel/slide-2.jpg', icon: <Code2 className="w-6 h-6" /> },
-    { id: 'slide-3', label: 'Faculty & Research', imageSrc: '/images/carousel/slide-3.jpg', icon: <Microscope className="w-6 h-6" /> },
-    { id: 'slide-4', label: 'QR ExamFlow & Certificates', imageSrc: '/images/carousel/slide-4.jpg', icon: <QrCode className="w-6 h-6" /> },
+  const carouselSlides = [
+    {
+      id: 'slide-1',
+      label: 'KGBV Partner Campuses',
+      caption: 'Empowering 395 girls across 5 KGBV schools mapped with JNTU-GV, SITAM, Miracle, Lendi & MVGR.',
+      imageSrc: '/images/carousel/slide-1.jpg',
+      icon: <Building2 className="w-8 h-8" />,
+    },
+    {
+      id: 'slide-2',
+      label: 'AI & Coding Labs',
+      caption: 'Hands-on Python & SQL sandboxes, live simulations, word-hunt puzzles, and mastery quizzes.',
+      imageSrc: '/images/carousel/slide-2.jpg',
+      icon: <Code2 className="w-8 h-8" />,
+    },
+    {
+      id: 'slide-3',
+      label: 'Faculty & Research',
+      caption: 'Dedicated upskilling tracks for educators and AI research scholars with grounded PDF tutoring.',
+      imageSrc: '/images/carousel/slide-3.jpg',
+      icon: <Microscope className="w-8 h-8" />,
+    },
+    {
+      id: 'slide-4',
+      label: 'QR ExamFlow & Certificates',
+      caption: 'Timed QR-gated assessments and downloadable verified course completion certificates.',
+      imageSrc: '/images/carousel/slide-4.jpg',
+      icon: <QrCode className="w-8 h-8" />,
+    },
   ];
+
+  useEffect(() => {
+    if (paused || pageView !== 'home') return;
+    const timer = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % carouselSlides.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [paused, pageView, carouselSlides.length]);
+
+  const activeSlide = HERO_SLIDES[0];
   const totalSchoolStudents = SCHOOLS.reduce((sum, s) => sum + s.studentCount, 0);
+
+  const openAboutPage = () => {
+    setPageView('about');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const filteredCourses = ALL_CURATED_SEEDS.filter((c) => {
     const matchLevel = levelFilter === 'ALL' || c.academicLevel === levelFilter;
@@ -254,6 +299,17 @@ export function KibcoLandingPage({
                 {item.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={openAboutPage}
+              className={`px-3 py-2 rounded-lg text-[13px] font-semibold transition ${
+                pageView === 'about'
+                  ? 'bg-[#FFF0F4] text-[#BE185D]'
+                  : 'text-[#4A142C] hover:bg-[#FFF0F4] hover:text-[#BE185D]'
+              }`}
+            >
+              About
+            </button>
           </nav>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -286,28 +342,162 @@ export function KibcoLandingPage({
               {item.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={openAboutPage}
+            className="px-3 py-1.5 rounded-full text-xs font-semibold text-[#BE185D] bg-[#FFF0F5] border border-[#F2B5CA] whitespace-nowrap shrink-0"
+          >
+            About
+          </button>
         </div>
       </header>
 
-      {/* 3. Light Pink Hero Section with 2x2 Campus Photo Grid */}
+      {pageView === 'about' ? (
+        <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-8 py-12 sm:py-16 space-y-12">
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={() => {
+                setPageView('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#F2B5CA] text-xs font-bold text-[#4A142C] hover:bg-[#FFF0F5] hover:text-[#BE185D] transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
+            </button>
+
+            <div className="rounded-3xl bg-gradient-to-br from-[#FFE4EC] via-[#FFF0F5] to-[#FDE2EE] border border-[#F5C6D6] p-8 sm:p-10 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#F2B5CA] text-[#BE185D] text-xs font-bold uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5" /> About A to AI
+              </div>
+              <h1 className="font-kibco-serif text-3xl sm:text-5xl font-black text-[#4A142C] leading-tight">
+                Empowering Girls Through Practical AI Education
+              </h1>
+              <p className="text-sm sm:text-base text-[#5B384A] max-w-3xl leading-relaxed">
+                <strong>A to AI</strong> is an initiative associated with{' '}
+                <strong>JNTU-GV Vizianagaram</strong> connecting 5 partner KGBV schools and mapped engineering colleges with structured AI literacy, hands-on Python &amp; SQL coding labs, multilingual Indian-language tutoring (Telugu, Hindi &amp; Indian English), QR-gated ExamFlow assessments, and verifiable digital certificates.
+              </p>
+            </div>
+          </div>
+
+          {/* 2-Column Developer & Guidance Photo Grid */}
+          <section className="space-y-6">
+            <div className="text-center space-y-2">
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#BE185D]">
+                Development &amp; Guidance
+              </span>
+              <h2 className="font-kibco-serif text-2xl sm:text-3xl font-bold text-[#4A142C]">
+                Developed By
+              </h2>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
+              {[
+                {
+                  id: 'dev-pravallika',
+                  name: 'Kundum Pravallika',
+                  role: 'Developer',
+                  subtitle: 'Full-Stack Design & Development · A to AI',
+                  imageSrc: '/images/team/pravallika.jpg',
+                },
+                {
+                  id: 'mentor-jayasuma',
+                  name: 'Snr.Prof Dr.G.Jaya Suma',
+                  role: 'Under the Guidance of',
+                  subtitle: 'Senior Professor & Faculty Mentor · JNTU-GV Vizianagaram',
+                  imageSrc: '/images/team/jayasuma.jpg',
+                },
+              ].map((person) => {
+                const showPhoto = !brokenImages[person.id];
+                return (
+                  <div
+                    key={person.id}
+                    className="bg-white rounded-3xl border border-[#F3CFD9] overflow-hidden shadow-md hover:shadow-lg transition"
+                  >
+                    <div className="aspect-[4/3] bg-gradient-to-br from-[#FFF0F5] to-[#FCE4EC] flex items-center justify-center overflow-hidden border-b border-[#F5C6D6]">
+                      {showPhoto ? (
+                        <img
+                          src={person.imageSrc}
+                          alt={person.name}
+                          onError={() =>
+                            setBrokenImages((prev) =>
+                              prev[person.id] ? prev : { ...prev, [person.id]: true }
+                            )
+                          }
+                          className="w-full h-full object-cover object-top"
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center gap-2 text-[#BE185D]">
+                          <div className="w-20 h-20 rounded-full bg-white border-2 border-[#F2B5CA] flex items-center justify-center shadow-xs">
+                            <User className="w-10 h-10" />
+                          </div>
+                          <span className="text-[11px] font-semibold text-[#7A5466]">
+                            Photo slot ready
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-5 text-center space-y-1.5">
+                      <span className="inline-block px-3 py-0.5 rounded-full bg-[#FFF0F5] border border-[#F2B5CA] text-[#BE185D] text-[11px] font-bold">
+                        {person.role}
+                      </span>
+                      <h3 className="font-kibco-serif text-lg font-bold text-[#4A142C]">
+                        {person.name}
+                      </h3>
+                      <p className="text-xs text-[#5B384A]">{person.subtitle}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Partner Schools Summary inside About */}
+          <section className="space-y-4">
+            <h2 className="font-kibco-serif text-xl sm:text-2xl font-bold text-[#4A142C]">
+              Partner KGBV Schools &amp; Mapped Engineering Colleges
+            </h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              {SCHOOLS.map((sc) => (
+                <div
+                  key={sc.schoolCode}
+                  className="p-4 rounded-2xl bg-white border border-[#F3CFD9] space-y-1.5"
+                >
+                  <span className="inline-block px-2 py-0.5 rounded bg-[#FFF0F5] text-[#BE185D] font-mono text-[10px] font-bold">
+                    {sc.schoolCode}
+                  </span>
+                  <div className="font-kibco-serif font-bold text-sm text-[#4A142C]">
+                    {sc.schoolName}
+                  </div>
+                  <div className="text-xs font-semibold text-[#BE185D]">{sc.mappedCollege}</div>
+                  <div className="text-[11px] text-[#7A5466]">{sc.studentCount} students</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </main>
+      ) : (
+        <>
+
+      {/* 3. Light Pink Hero Section with Single Sliding Carousel Frame */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#FFE4EC] via-[#FFF0F5] to-[#FDE2EE] text-[#2D1220] border-b border-[#F5C6D6]">
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-8 py-14 sm:py-20 pb-24 sm:pb-28 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left: Hero Headline & CTAs */}
-          <div className="lg:col-span-6 space-y-5">
+          <div className="lg:col-span-5 space-y-5">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 border border-[#F2B5CA] text-[#AD1457] text-xs font-bold tracking-wide uppercase shadow-2xs">
               <Sparkles className="w-3.5 h-3.5" />
               {activeSlide.tag}
             </div>
 
-            <h1 className="font-kibco-serif text-3xl sm:text-5xl lg:text-[50px] font-black leading-[1.12] tracking-tight text-[#4A142C]">
+            <h1 className="font-kibco-serif text-3xl sm:text-5xl lg:text-[46px] font-black leading-[1.12] tracking-tight text-[#4A142C]">
               {activeSlide.headline}
             </h1>
 
-            <p className="text-sm sm:text-base lg:text-lg text-[#5B384A] leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-base text-[#5B384A] leading-relaxed max-w-xl">
               {activeSlide.subtext}
             </p>
 
-            <div className="pt-2 flex flex-wrap items-center gap-3.5">
+            <div className="pt-2 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => onSelectRole(activeSlide.primaryRole)}
@@ -317,52 +507,100 @@ export function KibcoLandingPage({
               </button>
               <button
                 type="button"
-                onClick={() => onSelectRole(activeSlide.secondaryRole)}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white hover:bg-[#FFF0F4] border border-[#E6A4BC] text-[#4A142C] text-sm font-bold shadow-2xs transition"
+                onClick={openAboutPage}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-lg bg-white hover:bg-[#FFF0F4] border border-[#E6A4BC] text-[#4A142C] text-sm font-bold shadow-2xs transition"
               >
-                {activeSlide.secondaryCta}
+                About A to AI
               </button>
             </div>
           </div>
 
-          {/* Right: 2x2 Campus & Activity Image Grid */}
-          <div className="lg:col-span-6 grid grid-cols-2 gap-3.5 sm:gap-4">
-            {gridTiles.map((tile) => {
-              const showImage = !brokenImages[tile.id];
-              return (
-                <div
-                  key={tile.id}
-                  className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-white border-2 border-[#F5B8CC] shadow-md"
-                >
-                  {showImage ? (
-                    <img
-                      src={tile.imageSrc}
-                      alt={tile.label}
-                      onError={() =>
-                        setBrokenImages((prev) =>
-                          prev[tile.id] ? prev : { ...prev, [tile.id]: true }
-                        )
-                      }
-                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center gap-2.5 p-4 text-center bg-gradient-to-br from-[#FFF5F8] to-[#FCE4EC]">
-                      <div className="w-11 h-11 rounded-xl bg-white border border-[#F2B5CA] text-[#BE185D] flex items-center justify-center shadow-2xs">
-                        {tile.icon}
+          {/* Right: Single Sliding Image Carousel Grid */}
+          <div
+            className="lg:col-span-7 relative rounded-3xl overflow-hidden bg-white border-2 border-[#F5B8CC] shadow-xl aspect-[16/10]"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+          >
+            <div
+              className="flex h-full transition-transform duration-700 ease-out"
+              style={{ transform: `translateX(-${slideIdx * 100}%)` }}
+            >
+              {carouselSlides.map((tile) => {
+                const showImage = !brokenImages[tile.id];
+                return (
+                  <div
+                    key={tile.id}
+                    className="w-full h-full shrink-0 relative bg-gradient-to-br from-[#FFF5F8] to-[#FCE4EC]"
+                  >
+                    {showImage ? (
+                      <img
+                        src={tile.imageSrc}
+                        alt={tile.label}
+                        onError={() =>
+                          setBrokenImages((prev) =>
+                            prev[tile.id] ? prev : { ...prev, [tile.id]: true }
+                          )
+                        }
+                        className="w-full h-full object-cover object-center"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center">
+                        <div className="w-16 h-16 rounded-2xl bg-white border border-[#F2B5CA] text-[#BE185D] flex items-center justify-center shadow-sm">
+                          {tile.icon}
+                        </div>
+                        <div className="font-kibco-serif text-xl sm:text-2xl font-bold text-[#4A142C]">
+                          {tile.label}
+                        </div>
+                        <p className="text-xs sm:text-sm text-[#5B384A] max-w-md leading-relaxed">
+                          {tile.caption}
+                        </p>
                       </div>
-                      <span className="text-xs font-bold text-[#4A142C]">{tile.label}</span>
+                    )}
+
+                    {/* Bottom overlay with About link inside the carousel */}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#4A142C]/85 via-[#4A142C]/45 to-transparent px-5 py-4 flex items-end justify-between gap-4">
+                      <div>
+                        <div className="text-sm sm:text-base font-bold text-white">
+                          {tile.label}
+                        </div>
+                        {showImage && (
+                          <p className="text-[11px] sm:text-xs text-white/85 line-clamp-1">
+                            {tile.caption}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={openAboutPage}
+                        className="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#FFF0F5] text-[#BE185D] text-xs font-bold shrink-0 shadow-xs transition"
+                      >
+                        About →
+                      </button>
                     </div>
-                  )}
-                  {showImage && (
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#4A142C]/80 via-[#4A142C]/30 to-transparent px-3 py-2.5">
-                      <span className="text-[11px] sm:text-xs font-bold text-white">
-                        {tile.label}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Carousel Left / Right Controls */}
+            <button
+              type="button"
+              aria-label="Previous slide"
+              onClick={() =>
+                setSlideIdx((prev) => (prev - 1 + carouselSlides.length) % carouselSlides.length)
+              }
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-[#C2185B] hover:text-white border border-[#F2B5CA] text-[#4A142C] flex items-center justify-center shadow-md transition"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next slide"
+              onClick={() => setSlideIdx((prev) => (prev + 1) % carouselSlides.length)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-[#C2185B] hover:text-white border border-[#F2B5CA] text-[#4A142C] flex items-center justify-center shadow-md transition"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
           </div>
         </div>
       </section>
@@ -647,6 +885,8 @@ export function KibcoLandingPage({
           </div>
         </div>
       </section>
+        </>
+      )}
 
       {/* 10. Soft Blush Footer (A to AI + JNTU-GV Logos) */}
       <footer className="bg-[#FCE7EF] text-[#4A142C] border-t border-[#F2C4D4] mt-auto">
@@ -735,9 +975,11 @@ export function KibcoLandingPage({
           </div>
         </div>
         <div className="border-t border-[#F2C4D4]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#7A5466]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6D1D3B]">
             <span>© {new Date().getFullYear()} A to AI · JNTU-GV Vizianagaram</span>
-            <span>Curiosity In. Intelligence Out.</span>
+            <span className="font-semibold text-center sm:text-right">
+              Developed by Kundum Pravallika Under the Guidance of Snr.Prof Dr.G.Jaya Suma
+            </span>
           </div>
         </div>
       </footer>
