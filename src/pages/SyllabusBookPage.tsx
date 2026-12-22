@@ -345,21 +345,33 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
       return;
     }
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
-    const targetLang = lang === 'te' ? 'te-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN';
-    utter.lang = targetLang;
-    const matched =
-      voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
-      voices.find((v) => v.name.toLowerCase().includes('india') && v.lang.toLowerCase().startsWith(lang)) ||
-      voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ||
-      voices.find((v) => v.lang.toLowerCase().includes('-in'));
-    if (matched) utter.voice = matched;
-    utter.rate = 0.95;
-    utter.onend = () => setSpeakingId(null);
-    utter.onerror = () => setSpeakingId(null);
-    setSpeakingId(id);
-    window.speechSynthesis.speak(utter);
+    const doSpeak = () => {
+      const utter = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      const targetLang = lang === 'te' ? 'te-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN';
+      utter.lang = targetLang;
+      const indianVoice =
+        voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith(lang) && v.lang.toLowerCase().includes('in')) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ||
+        voices.find((v) => v.lang.toLowerCase() === 'en-in' || v.name.toLowerCase().includes('india'));
+      if (indianVoice) {
+        utter.voice = indianVoice;
+      }
+      utter.rate = 0.95;
+      utter.onend = () => setSpeakingId(null);
+      utter.onerror = () => setSpeakingId(null);
+      setSpeakingId(id);
+      window.speechSynthesis.speak(utter);
+    };
+
+    if (window.speechSynthesis.getVoices().length === 0) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.onvoiceschanged = null;
+        doSpeak();
+      };
+    }
+    doSpeak();
   };
 
   // Activity state (Spot the AI + Plan It, Prompt It, Pledge It)

@@ -157,23 +157,16 @@ export function SmartTrafficSimulator({ onComplete }: { onComplete?: () => void 
 
       {/* MISSION 0: WELCOME */}
       {mission === 0 && (
-        <div className="rounded-2xl overflow-hidden border border-[#93C5FD] bg-gradient-to-br from-[#DBEAFE] via-[#E0F2FE] to-[#DCFCE7] grid md:grid-cols-2 items-center">
-          <div className="h-64 sm:h-80 overflow-hidden relative">
-            <img
-              src="/images/smart-traffic-hero.jpg"
-              alt="Smart Traffic AI City"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-white/90 text-[#1E3A8A] text-xs font-extrabold shadow">
-              🤖 T-Rex · Smart City Guide
+        <div className="rounded-2xl bg-gradient-to-br from-[#DBEAFE] via-[#E0F2FE] to-[#DCFCE7] border border-[#93C5FD] p-4 sm:p-6 grid md:grid-cols-12 gap-5 items-center">
+          <div className="md:col-span-6 space-y-3 text-center md:text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[#0369A1] text-xs font-extrabold shadow-2xs">
+              <Sparkles className="w-3.5 h-3.5" /> Meet T-Rex (Traffic Robot Explorer)
             </div>
-          </div>
-          <div className="p-6 text-center space-y-4">
             <h3 className="font-kibco-serif text-2xl sm:text-3xl font-black text-[#1E3A8A]">
               WELCOME TO SMART CITY!
             </h3>
-            <p className="text-xs sm:text-sm text-[#1E40AF] font-semibold">
-              Help our AI robot control traffic and clear jams!
+            <p className="text-xs sm:text-sm text-[#1E40AF] font-medium">
+              Help our AI robot control traffic and stop traffic jams!
             </p>
             <button
               type="button"
@@ -185,6 +178,13 @@ export function SmartTrafficSimulator({ onComplete }: { onComplete?: () => void 
             >
               <Play className="w-4 h-4 fill-current" /> START MISSION
             </button>
+          </div>
+          <div className="md:col-span-6 rounded-2xl overflow-hidden border-2 border-white shadow-lg aspect-[4/3] bg-white">
+            <img
+              src="/images/smart-traffic-hero.jpg"
+              alt="Smart Traffic AI City"
+              className="w-full h-full object-cover"
+            />
           </div>
         </div>
       )}
