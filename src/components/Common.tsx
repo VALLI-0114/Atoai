@@ -11,6 +11,11 @@ export function BrandLogo({ compact = false }: { compact?: boolean }) {
         alt="A2AI"
         className="h-9 w-auto object-contain"
       />
+      <img
+        src="/images/jntugv-logo.png"
+        alt="JNTU-GV"
+        className="h-9 w-9 object-contain"
+      />
       {!compact && (
         <div className="leading-tight">
           <div className="font-bold text-sm tracking-tight text-[#1D2D35]">Learning & ExamFlow</div>
