@@ -228,12 +228,10 @@ function WorkspaceShell({
             type="button"
             onClick={onSignOut}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#F2B5CA] hover:bg-[#FFF0F5] hover:border-[#C2185B] hover:text-[#BE185D] text-xs font-semibold text-[#4A142C] transition"
-            title={isFaculty ? 'Switch Role or Sign Out' : 'Sign Out'}
+            title="Sign Out"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">
-              {isFaculty ? 'Switch Role' : 'Sign Out'}
-            </span>
+            <span className="hidden sm:inline">Sign Out</span>
           </button>
         </div>
       </header>

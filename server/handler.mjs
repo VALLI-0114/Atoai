@@ -1454,9 +1454,23 @@ export async function handleRequest(req, res) {
       }
 
       await supabaseStore.updateUserFields(role, row.id, { failed_attempts: 0, locked_until: 0 });
-      const tokenHash = createSessionCookie(res, row);
-      void supabaseStore.saveAuthSession(tokenHash, row);
-      sendJson(res, 200, { user: toSafeUser(row) });
+      const authoritativeSchool =
+        role === 'SCHOOL_STUDENT'
+          ? SCHOOL_STUDENTS.find((s) => s.username === username)
+          : null;
+      const syncedRow = authoritativeSchool
+        ? {
+            ...row,
+            full_name: authoritativeSchool.fullName,
+            school_code: authoritativeSchool.schoolCode,
+            school_name: authoritativeSchool.schoolName,
+            class_grade: authoritativeSchool.classGrade,
+            student_roll_no: authoritativeSchool.rollNo,
+          }
+        : row;
+      const tokenHash = createSessionCookie(res, syncedRow);
+      void supabaseStore.saveAuthSession(tokenHash, syncedRow);
+      sendJson(res, 200, { user: toSafeUser(syncedRow) });
       return;
     }
 

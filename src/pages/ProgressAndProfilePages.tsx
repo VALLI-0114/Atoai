@@ -178,14 +178,15 @@ export function ProfilePage({
             {USER_ROLE_META[profile.role].label} • {profile.institution}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#FCA5A5] bg-[#FEE2E2] text-xs font-semibold text-[#DC2626] hover:bg-[#FECACA]"
-        >
-          <LogOut className="w-4 h-4" />{' '}
-          {profile.role === 'ADMIN' ? 'Switch Role / Sign Out' : 'Sign Out'}
-        </button>
+        {profile.role !== 'ADMIN' && (
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#F2B5CA] bg-[#FFF0F5] text-xs font-semibold text-[#C2185B] hover:bg-[#FCE7EF]"
+          >
+            <LogOut className="w-4 h-4" /> Sign Out
+          </button>
+        )}
       </div>
 
       <SoftCard className="flex items-center justify-between gap-4">

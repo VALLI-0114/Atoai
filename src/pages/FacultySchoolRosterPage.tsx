@@ -226,21 +226,21 @@ export function FacultySchoolRosterPage({ profile }: { profile: UserProfile }) {
           </select>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-[#4B5563]">
+        <div className="flex items-center justify-between text-xs text-[#5B384A]">
           <span className="flex items-center gap-1.5 font-semibold">
-            <Users className="w-3.5 h-3.5 text-[#F28B82]" /> Showing {filtered.length} of {students.length} school students
+            <Users className="w-3.5 h-3.5 text-[#C2185B]" /> Showing {filtered.length} of {students.length} school students
           </span>
           <span className="flex items-center gap-1.5">
-            <KeyRound className="w-3.5 h-3.5 text-[#F28B82]" /> Visible to Administrator only
+            <KeyRound className="w-3.5 h-3.5 text-[#C2185B]" /> Visible to Administrator only
           </span>
         </div>
 
         {loading ? (
           <div className="py-12 text-center text-sm text-[#4B5563]">Loading school student credentials...</div>
         ) : (
-          <div className="max-h-[540px] overflow-auto rounded-2xl border border-[#E5E7EB]">
+          <div className="max-h-[540px] overflow-auto rounded-2xl border border-[#F3CFD9]">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F5F6F8] text-[#4B5563] sticky top-0 z-10">
+              <thead className="bg-[#FFF0F5] text-[#4A142C] sticky top-0 z-10 border-b border-[#F5C6D6]">
                 <tr>
                   <th className="px-3 py-2.5">S.No</th>
                   <th className="px-3 py-2.5">School Code</th>
@@ -253,20 +253,20 @@ export function FacultySchoolRosterPage({ profile }: { profile: UserProfile }) {
                   <th className="px-3 py-2.5">Recovery Code</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F3F4F6] bg-white">
-                {filtered.map((st) => (
-                  <tr key={st.username} className="hover:bg-[#FFF5F5]">
-                    <td className="px-3 py-2 font-mono text-[#6B7280]">{st.sno}</td>
-                    <td className="px-3 py-2 font-mono font-bold text-[#E15B64]">{st.schoolCode}</td>
-                    <td className="px-3 py-2 font-medium text-[#4B5563]">{st.schoolName}</td>
-                    <td className="px-3 py-2 font-bold text-[#1D2D35]">{st.fullName}</td>
+              <tbody className="divide-y divide-[#F7DCE6] bg-white">
+                {filtered.map((st, idx) => (
+                  <tr key={st.username} className="hover:bg-[#FFF7F9]">
+                    <td className="px-3 py-2 font-mono text-[#7A5466]">{idx + 1}</td>
+                    <td className="px-3 py-2 font-mono font-bold text-[#BE185D]">{st.schoolCode}</td>
+                    <td className="px-3 py-2 font-medium text-[#5B384A]">{st.schoolName}</td>
+                    <td className="px-3 py-2 font-bold text-[#4A142C]">{st.fullName}</td>
                     <td className="px-3 py-2">{st.classGrade}</td>
-                    <td className="px-3 py-2 font-mono text-[#4B5563]">{st.rollNo}</td>
-                    <td className="px-3 py-2 font-mono font-bold text-[#1D2D35]">{st.username}</td>
-                    <td className="px-3 py-2 font-mono font-bold text-[#E15B64]">
+                    <td className="px-3 py-2 font-mono text-[#5B384A]">{st.rollNo}</td>
+                    <td className="px-3 py-2 font-mono font-bold text-[#4A142C]">{st.username}</td>
+                    <td className="px-3 py-2 font-mono font-bold text-[#C2185B]">
                       {showPasswords ? st.defaultPassword : '••••••••'}
                     </td>
-                    <td className="px-3 py-2 font-mono text-[#6B7280]">{st.recoveryCode}</td>
+                    <td className="px-3 py-2 font-mono text-[#7A5466]">{st.recoveryCode}</td>
                   </tr>
                 ))}
               </tbody>

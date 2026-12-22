@@ -208,14 +208,14 @@ export function DashboardPage({
                 <button
                   type="button"
                   onClick={() => onNavigate('courses')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F28B82] hover:bg-[#EC756C] text-white font-bold text-sm shadow-sm transition"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C2185B] hover:bg-[#9D174D] text-white font-bold text-sm shadow-sm transition"
                 >
                   <Plus className="w-4 h-4" /> Add Course
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('exams')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2D3134] hover:bg-[#1D2D35] text-white font-bold text-sm shadow-sm transition"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4A142C] hover:bg-[#2D1220] text-white font-bold text-sm shadow-sm transition"
                 >
                   <QrCode className="w-4 h-4" /> Create QR Test
                 </button>
@@ -223,9 +223,9 @@ export function DashboardPage({
                   <button
                     type="button"
                     onClick={() => setShowAnnouncementModal(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#F28B82] text-[#1D2D35] font-bold text-sm shadow-xs transition"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#F2B5CA] hover:bg-[#FFF0F5] hover:border-[#C2185B] text-[#4A142C] font-bold text-sm shadow-xs transition"
                   >
-                    <Megaphone className="w-4 h-4 text-[#E15B64]" /> Post Announcement
+                    <Megaphone className="w-4 h-4 text-[#C2185B]" /> Post Announcement
                   </button>
                 )}
               </>
@@ -234,21 +234,21 @@ export function DashboardPage({
                 <button
                   type="button"
                   onClick={() => onNavigate('ai')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F28B82] hover:bg-[#EC756C] text-white font-bold text-sm shadow-sm transition"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C2185B] hover:bg-[#9D174D] text-white font-bold text-sm shadow-sm transition"
                 >
                   <WandSparkles className="w-4 h-4" /> Ask A to AI
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('playground')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#F28B82] text-[#1D2D35] font-bold text-sm shadow-xs transition"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#F2B5CA] hover:bg-[#FFF0F5] hover:border-[#C2185B] text-[#4A142C] font-bold text-sm shadow-xs transition"
                 >
-                  <Code2 className="w-4 h-4 text-[#F28B82]" /> Code & SQL Lab
+                  <Code2 className="w-4 h-4 text-[#C2185B]" /> Code & SQL Lab
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('exams')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2D3134] hover:bg-[#1D2D35] text-white font-bold text-sm shadow-sm transition"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4A142C] hover:bg-[#2D1220] text-white font-bold text-sm shadow-sm transition"
                 >
                   <QrCode className="w-4 h-4" /> Scan Test QR
                 </button>
