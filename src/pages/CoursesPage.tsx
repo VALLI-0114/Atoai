@@ -930,9 +930,10 @@ function CourseDetailView({
             )}
 
             {/* Equal-Height 3-Column Study Extras Grid */}
-            {(activeLesson.simpleAnalogies ||
-              activeLesson.codeSnippet ||
-              activeLesson.activityPrompt) && (
+            {!(profile.role === 'SCHOOL_STUDENT' && /^A2AIU[1-3]$/i.test(course.classCode)) &&
+              (activeLesson.simpleAnalogies ||
+                activeLesson.codeSnippet ||
+                activeLesson.activityPrompt) && (
               <div className="space-y-2.5">
                 <div className="text-xs font-extrabold uppercase tracking-wider text-[#E15B64]">
                   Extra Study Material & Practice

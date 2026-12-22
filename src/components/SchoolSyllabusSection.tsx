@@ -167,7 +167,7 @@ export function SchoolSyllabusSection({
                   <button
                     type="button"
                     onClick={() => onOpenUnitCourse(unit.unitNumber)}
-                    className="inline-flex items-center gap-1.5 py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition"
+                    className="inline-flex items-center gap-1.5 py-2 px-4 rounded-xl bg-[#F28B82] hover:bg-[#E15B64] text-white text-xs font-bold shadow-xs transition"
                   >
                     <BookOpen className="w-3.5 h-3.5" /> Study
                   </button>

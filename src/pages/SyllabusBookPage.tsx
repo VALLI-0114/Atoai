@@ -401,10 +401,8 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
           voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase() && isFemaleVoice(v)) ||
           voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
           voices.find((v) => v.lang.toLowerCase().startsWith(lang) && v.lang.toLowerCase().includes('in')) ||
-          voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ||
-          voices.find((v) => v.lang.toLowerCase() === 'en-in' && isFemaleVoice(v)) ||
-          voices.find((v) => v.lang.toLowerCase() === 'en-in' || v.name.toLowerCase().includes('india'));
-        utter.rate = lang === 'te' ? 0.78 : 0.85;
+          voices.find((v) => v.lang.toLowerCase().startsWith(lang));
+        utter.rate = lang === 'te' ? 0.8 : 0.85;
         utter.pitch = 1.02;
       }
       if (chosenVoice) {
@@ -538,13 +536,13 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#F2B5CA] text-[#BE185D] text-xs font-bold">
-              <Sparkles className="w-3.5 h-3.5" /> Official Syllabus Book · Unit 1 (4 Hours)
+              <Sparkles className="w-3.5 h-3.5" /> Official Syllabus Book · Unit {unitNumber} (4 Hours)
             </span>
             <h1 className="font-kibco-serif text-2xl sm:text-3xl font-black text-[#4A142C]">
-              AI Foundations — My AI Journey Book
+              {unitTitle}
             </h1>
             <p className="text-xs sm:text-sm text-[#5B384A]">
-              Read all 6 topics → Complete Activity → Pass Quiz → Finish Puzzle → Earn Unit 1 Certificate!
+              Read all {activeTopics.length} topics → Complete Activity → Pass Quiz → Finish Puzzle → Earn Unit {unitNumber} Certificate!
             </p>
           </div>
           <div className="shrink-0 bg-white border border-[#F2B5CA] rounded-2xl px-4 py-3 text-center">
@@ -720,8 +718,67 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
         </div>
       )}
 
-      {/* STEP 2: UNIT 1 ACTIVITY (ALL ON ONE PAGE) */}
-      {step === 'activity' && (
+      {/* STEP 2: UNIT ACTIVITY */}
+      {step === 'activity' && unitNumber !== 1 && (
+        <SoftCard className="space-y-5 border-[#F3CFD9]">
+          <div className="space-y-1">
+            <h2 className="font-kibco-serif text-xl font-bold text-[#4A142C]">
+              {unitNumber === 2
+                ? 'Unit 2 Activities — Write It in Word & Chart It and Present It'
+                : 'Unit 3 Activities — Hello, Python! & Smart Helper Programs'}
+            </h2>
+            <p className="text-xs text-[#5B384A]">
+              Complete the hands-on tasks below, then mark this activity complete to unlock your Quiz &amp; Certificate.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-2">
+              <h3 className="text-sm font-extrabold text-[#4A142C]">
+                {unitNumber === 2 ? 'Activity 3 — Write It in Word' : 'Activity 5 — Hello, Python!'}
+              </h3>
+              <p className="text-xs text-[#5B384A] leading-relaxed">
+                {unitNumber === 2
+                  ? 'Create a 1-page survey report in MS Word with Headings, a Table, Page Numbers, and export it to PDF.'
+                  : 'Build a Profile Maker and Marks Calculator using variables, input(), int()/float(), operators, and print().'}
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-2">
+              <h3 className="text-sm font-extrabold text-[#4A142C]">
+                {unitNumber === 2
+                  ? 'Activity 4 — Chart It and Present It'
+                  : 'Activity 6 — Smart Helper Programs'}
+              </h3>
+              <p className="text-xs text-[#5B384A] leading-relaxed">
+                {unitNumber === 2
+                  ? 'Enter survey data in Excel, apply SUM/AVERAGE formulas, create a chart, and build a 3-slide PowerPoint.'
+                  : 'Build a Smart Fan simulation and Quiz Game using if/elif/else, loops, lists, and reusable functions.'}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setActivityDone(true);
+                setActivityMsg(`Unit ${unitNumber} Activity completed!`);
+              }}
+              className="px-5 py-2.5 rounded-xl bg-[#F28B82] hover:bg-[#E15B64] text-white text-xs font-bold shadow-xs"
+            >
+              {activityDone ? '✓ Activity Completed' : `Complete Unit ${unitNumber} Activity`}
+            </button>
+            {activityDone && (
+              <button
+                type="button"
+                onClick={() => setStep('quiz')}
+                className="px-5 py-2.5 rounded-xl bg-[#0D9488] text-white text-xs font-bold"
+              >
+                Next: Unit {unitNumber} Quiz →
+              </button>
+            )}
+          </div>
+        </SoftCard>
+      )}
+      {step === 'activity' && unitNumber === 1 && (
         <SoftCard className="space-y-6 border-[#F3CFD9]">
           <div className="space-y-1">
             <h2 className="font-kibco-serif text-xl font-bold text-[#4A142C]">

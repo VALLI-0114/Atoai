@@ -178,6 +178,52 @@ export const UNIT_3_TOPICS = [
       'Nested conditions (an if inside another if) let you turn real-life IF-THEN rules into code.',
     ],
   },
+  {
+    id: 'python-loops',
+    title: '6. Loops',
+    image: '/images/topics/python-loops.jpg',
+    summary:
+      'for with range(); while; break and continue; counters and totals; multiplication tables.',
+    points: [
+      'Use for i in range(n): to repeat a fixed number of times, and while for condition-based loops.',
+      'break exits a loop early; continue skips to the next iteration.',
+      'Use counters and totals in loops to print multiplication tables and running sums.',
+    ],
+  },
+  {
+    id: 'python-lists',
+    title: '7. Lists',
+    image: '/images/topics/python-lists.jpg',
+    summary:
+      'Creating a list; index and slicing; append, remove, len, sum, sort; looping through a list; finding the largest and the average.',
+    points: [
+      'Create a list with square brackets: marks = [85, 90, 78]. Access items by index (marks[0]) or slicing (marks[0:2]).',
+      'Modify lists with append() and remove(); analyse them with len(), sum(), max(), and sort().',
+      'Loop through a list with for m in marks: to find the largest value and calculate the average.',
+    ],
+  },
+  {
+    id: 'python-strings-functions',
+    title: '8. Strings and functions',
+    image: '/images/topics/python-strings.jpg',
+    summary:
+      'String length, upper, lower, slicing, counting letters; writing a function with def and return; why functions save repeating code.',
+    points: [
+      'Strings support len(s), s.upper(), s.lower(), slicing s[0:3], and s.count("a").',
+      'Define reusable functions with def my_func(x): and send back results using return.',
+      'Functions save you from repeating the same code and keep programs clean and easy to test.',
+    ],
+  },
+  {
+    id: 'python-mini-programs',
+    title: '9. Mini programs',
+    image: '/images/topics/python-mini.jpg',
+    summary: 'Quiz game, programs on Aggregation functions.',
+    points: [
+      'Combine variables, input(), if/else, loops, and lists to build an interactive Quiz Game.',
+      'Use aggregation functions (sum, len, min, max, average) to summarise student marks or survey scores.',
+    ],
+  },
 ];
 
 export const UNIT_3_QUIZ = [
