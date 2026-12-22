@@ -521,8 +521,8 @@ export function KibcoLandingPage({
               </h2>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
-              {[
+            {(() => {
+              const teamMembers = [
                 {
                   id: 'dev-pravallika',
                   name: 'Kundum Pravallika',
@@ -537,49 +537,65 @@ export function KibcoLandingPage({
                   subtitle: 'Senior Professor & Faculty Mentor · JNTU-GV Vizianagaram',
                   imageSrc: '/images/team/jayasuma.jpg',
                 },
-              ].map((person) => {
-                const showPhoto = !brokenImages[person.id];
-                return (
-                  <div
-                    key={person.id}
-                    className="bg-white rounded-3xl border border-[#F3CFD9] overflow-hidden shadow-md hover:shadow-lg transition"
-                  >
-                    <div className="aspect-[4/3] bg-gradient-to-br from-[#FFF0F5] to-[#FCE4EC] flex items-center justify-center overflow-hidden border-b border-[#F5C6D6]">
-                      {showPhoto ? (
-                        <img
-                          src={person.imageSrc}
-                          alt={person.name}
-                          onError={() =>
-                            setBrokenImages((prev) =>
-                              prev[person.id] ? prev : { ...prev, [person.id]: true }
-                            )
-                          }
-                          className="w-full h-full object-cover object-top"
-                        />
-                      ) : (
-                        <div className="flex flex-col items-center gap-2 text-[#BE185D]">
-                          <div className="w-20 h-20 rounded-full bg-white border-2 border-[#F2B5CA] flex items-center justify-center shadow-xs">
-                            <User className="w-10 h-10" />
-                          </div>
-                          <span className="text-[11px] font-semibold text-[#7A5466]">
-                            Photo slot ready
-                          </span>
+              ];
+
+              return (
+                <div className="space-y-4 max-w-3xl mx-auto">
+                  {/* Top Grid: Full Photos Only */}
+                  <div className="grid sm:grid-cols-2 gap-6">
+                    {teamMembers.map((person) => {
+                      const showPhoto = !brokenImages[person.id];
+                      return (
+                        <div
+                          key={person.id}
+                          className="bg-white rounded-3xl border border-[#F3CFD9] overflow-hidden shadow-md hover:shadow-lg transition aspect-[4/5] flex items-center justify-center p-2"
+                        >
+                          {showPhoto ? (
+                            <img
+                              src={person.imageSrc}
+                              alt={person.name}
+                              onError={() =>
+                                setBrokenImages((prev) =>
+                                  prev[person.id] ? prev : { ...prev, [person.id]: true }
+                                )
+                              }
+                              className="w-full h-full object-contain rounded-2xl"
+                            />
+                          ) : (
+                            <div className="flex flex-col items-center gap-2 text-[#BE185D]">
+                              <div className="w-20 h-20 rounded-full bg-white border-2 border-[#F2B5CA] flex items-center justify-center shadow-xs">
+                                <User className="w-10 h-10" />
+                              </div>
+                              <span className="text-[11px] font-semibold text-[#7A5466]">
+                                Photo slot ready
+                              </span>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                    <div className="p-5 text-center space-y-1.5">
-                      <span className="inline-block px-3 py-0.5 rounded-full bg-[#FFF0F5] border border-[#F2B5CA] text-[#BE185D] text-[11px] font-bold">
-                        {person.role}
-                      </span>
-                      <h3 className="font-kibco-serif text-lg font-bold text-[#4A142C]">
-                        {person.name}
-                      </h3>
-                      <p className="text-xs text-[#5B384A]">{person.subtitle}</p>
-                    </div>
+                      );
+                    })}
                   </div>
-                );
-              })}
-            </div>
+
+                  {/* Separate Grid Below: Names & Roles */}
+                  <div className="grid sm:grid-cols-2 gap-6">
+                    {teamMembers.map((person) => (
+                      <div
+                        key={`${person.id}-info`}
+                        className="bg-white rounded-2xl border border-[#F3CFD9] p-5 text-center space-y-1.5 shadow-sm"
+                      >
+                        <span className="inline-block px-3 py-0.5 rounded-full bg-[#FFF0F5] border border-[#F2B5CA] text-[#BE185D] text-[11px] font-bold">
+                          {person.role}
+                        </span>
+                        <h3 className="font-kibco-serif text-lg font-bold text-[#4A142C]">
+                          {person.name}
+                        </h3>
+                        <p className="text-xs text-[#5B384A]">{person.subtitle}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </section>
 
           {/* Partner Schools Summary inside About */}
