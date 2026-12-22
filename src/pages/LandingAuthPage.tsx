@@ -336,6 +336,12 @@ export function LandingAuthPage({
               alt="A2AI"
               className="h-9 w-auto object-contain"
             />
+            <span className="h-7 w-px bg-[#F3C6D4]" aria-hidden="true" />
+            <img
+              src="/images/jntugv-logo.png"
+              alt="JNTU-GV Vizianagaram"
+              className="h-9 w-9 object-contain"
+            />
           </div>
 
           {/* 6 Independent Role Portal Tabs in Top Navbar */}

@@ -184,35 +184,35 @@ export function KibcoLandingPage({
   });
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] text-[#0F1D2E] font-kibco-sans flex flex-col">
-      {/* 1. Navy Utility Top Bar */}
-      <div className="bg-[#071528] text-white/90 text-[11px] sm:text-xs border-b border-white/10">
+    <div className="min-h-screen bg-[#FFF7F9] text-[#2D1220] font-kibco-sans flex flex-col">
+      {/* 1. Soft Blush Utility Top Bar */}
+      <div className="bg-[#FCE7EF] text-[#6D1D3B] text-[11px] sm:text-xs border-b border-[#F5C6D6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-9 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 truncate">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#D4AF37] shrink-0" />
-            <span className="truncate">
-              {SCHOOLS.length} Partner KGBV Schools · {totalSchoolStudents} Pre-Provisioned Learners · 7 Independent Portals
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C2185B] shrink-0" />
+            <span className="truncate font-medium">
+              {SCHOOLS.length} Partner KGBV Schools · {totalSchoolStudents} Pre-Provisioned Girls Learners · 7 Independent Portals
             </span>
           </div>
-          <div className="hidden md:flex items-center gap-5 shrink-0 font-medium">
+          <div className="hidden md:flex items-center gap-5 shrink-0 font-semibold">
             <button
               type="button"
               onClick={() => onSelectRole('SCHOOL_STUDENT')}
-              className="hover:text-[#D4AF37] transition"
+              className="hover:text-[#BE185D] transition"
             >
               School Code Login
             </button>
             <button
               type="button"
               onClick={() => onSelectRole('FACULTY')}
-              className="hover:text-[#D4AF37] transition"
+              className="hover:text-[#BE185D] transition"
             >
               Faculty Learning
             </button>
             <button
               type="button"
               onClick={() => onSelectRole('ADMIN')}
-              className="text-[#E5C76B] hover:text-white transition"
+              className="text-[#9D174D] hover:text-[#2D1220] transition"
             >
               Administrator
             </button>
@@ -220,19 +220,25 @@ export function KibcoLandingPage({
         </div>
       </div>
 
-      {/* 2. Sticky Main Navbar */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E2DA] shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-[72px] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 shrink-0">
+      {/* 2. Sticky Main Navbar (A to AI + JNTU-GV Logos) */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#F5D0DE] shadow-2xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-[76px] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <img
               src="/images/a2ai-logo.png"
               alt="A to AI"
               className="h-10 sm:h-11 w-auto object-contain select-none"
             />
-            <div className="hidden sm:block leading-tight border-l border-[#E5E2DA] pl-3">
-              <div className="font-kibco-serif font-bold text-sm text-[#0B1F3A]">A to AI</div>
-              <div className="text-[10px] uppercase tracking-[0.14em] text-[#9A7418] font-bold">
-                Education Ecosystem
+            <span className="h-8 w-px bg-[#F2C4D4]" aria-hidden="true" />
+            <img
+              src="/images/jntugv-logo.png"
+              alt="JNTU-GV Vizianagaram"
+              className="h-10 sm:h-11 w-10 sm:w-11 object-contain select-none"
+            />
+            <div className="hidden sm:block leading-tight border-l border-[#F2C4D4] pl-3">
+              <div className="font-kibco-serif font-bold text-sm text-[#4A142C]">A to AI</div>
+              <div className="text-[10px] uppercase tracking-[0.14em] text-[#BE185D] font-bold">
+                JNTU-GV Initiative
               </div>
             </div>
           </div>
@@ -243,7 +249,7 @@ export function KibcoLandingPage({
                 key={item.label}
                 type="button"
                 onClick={() => onSelectRole(item.role)}
-                className="px-3 py-2 rounded-lg text-[13px] font-semibold text-[#0B1F3A] hover:bg-[#FBF5E6] hover:text-[#9A7418] transition"
+                className="px-3 py-2 rounded-lg text-[13px] font-semibold text-[#4A142C] hover:bg-[#FFF0F4] hover:text-[#BE185D] transition"
               >
                 {item.label}
               </button>
@@ -254,14 +260,14 @@ export function KibcoLandingPage({
             <button
               type="button"
               onClick={() => onSelectRole('SCHOOL_STUDENT')}
-              className="text-sm font-semibold text-[#0B1F3A] hover:text-[#9A7418] transition"
+              className="text-sm font-semibold text-[#4A142C] hover:text-[#BE185D] transition"
             >
               Sign In
             </button>
             <button
               type="button"
               onClick={() => onSelectRole('SCHOOL_STUDENT')}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#C99A2E] hover:bg-[#B38620] text-white text-sm font-bold shadow-sm transition"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#C2185B] hover:bg-[#9D174D] text-white text-sm font-bold shadow-sm transition"
             >
               Get Started <ArrowRight className="w-4 h-4" />
             </button>
@@ -269,13 +275,13 @@ export function KibcoLandingPage({
         </div>
 
         {/* Mobile / Tablet scrollable role bar */}
-        <div className="xl:hidden border-t border-[#EFECE5] px-4 py-2 flex items-center gap-1.5 overflow-x-auto bg-white">
+        <div className="xl:hidden border-t border-[#F7DCE6] px-4 py-2 flex items-center gap-1.5 overflow-x-auto bg-white">
           {NAV_PORTALS.map((item) => (
             <button
               key={item.label}
               type="button"
               onClick={() => onSelectRole(item.role)}
-              className="px-3 py-1.5 rounded-full text-xs font-semibold text-[#0B1F3A] bg-[#F8F7F4] border border-[#E5E2DA] whitespace-nowrap shrink-0 hover:border-[#C99A2E] hover:text-[#9A7418]"
+              className="px-3 py-1.5 rounded-full text-xs font-semibold text-[#4A142C] bg-[#FFF5F8] border border-[#F5C6D6] whitespace-nowrap shrink-0 hover:border-[#C2185B] hover:text-[#BE185D]"
             >
               {item.label}
             </button>
@@ -283,21 +289,21 @@ export function KibcoLandingPage({
         </div>
       </header>
 
-      {/* 3. Hero Section with 2x2 Campus Photo Grid */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#071528] via-[#0B1F3A] to-[#16325C] text-white">
+      {/* 3. Light Pink Hero Section with 2x2 Campus Photo Grid */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#FFE4EC] via-[#FFF0F5] to-[#FDE2EE] text-[#2D1220] border-b border-[#F5C6D6]">
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-8 py-14 sm:py-20 pb-24 sm:pb-28 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left: Hero Headline & CTAs */}
           <div className="lg:col-span-6 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C99A2E]/20 border border-[#D4AF37]/50 text-[#F3D98B] text-xs font-bold tracking-wide uppercase">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 border border-[#F2B5CA] text-[#AD1457] text-xs font-bold tracking-wide uppercase shadow-2xs">
               <Sparkles className="w-3.5 h-3.5" />
               {activeSlide.tag}
             </div>
 
-            <h1 className="font-kibco-serif text-3xl sm:text-5xl lg:text-[50px] font-black leading-[1.12] tracking-tight text-white">
+            <h1 className="font-kibco-serif text-3xl sm:text-5xl lg:text-[50px] font-black leading-[1.12] tracking-tight text-[#4A142C]">
               {activeSlide.headline}
             </h1>
 
-            <p className="text-sm sm:text-base lg:text-lg text-white/85 leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-base lg:text-lg text-[#5B384A] leading-relaxed max-w-xl">
               {activeSlide.subtext}
             </p>
 
@@ -305,14 +311,14 @@ export function KibcoLandingPage({
               <button
                 type="button"
                 onClick={() => onSelectRole(activeSlide.primaryRole)}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#C99A2E] hover:bg-[#B38620] text-white text-sm font-bold shadow-lg transition"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#C2185B] hover:bg-[#9D174D] text-white text-sm font-bold shadow-md transition"
               >
                 {activeSlide.primaryCta} <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => onSelectRole(activeSlide.secondaryRole)}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/35 text-white text-sm font-bold backdrop-blur-xs transition"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white hover:bg-[#FFF0F4] border border-[#E6A4BC] text-[#4A142C] text-sm font-bold shadow-2xs transition"
               >
                 {activeSlide.secondaryCta}
               </button>
@@ -326,7 +332,7 @@ export function KibcoLandingPage({
               return (
                 <div
                   key={tile.id}
-                  className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#112A4C] border border-[#D4AF37]/35 shadow-xl"
+                  className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-white border-2 border-[#F5B8CC] shadow-md"
                 >
                   {showImage ? (
                     <img
@@ -340,15 +346,15 @@ export function KibcoLandingPage({
                       className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center gap-2.5 p-4 text-center bg-gradient-to-br from-[#122D52] to-[#0B1F3A]">
-                      <div className="w-11 h-11 rounded-xl bg-[#C99A2E]/20 border border-[#D4AF37]/40 text-[#F3D98B] flex items-center justify-center">
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-2.5 p-4 text-center bg-gradient-to-br from-[#FFF5F8] to-[#FCE4EC]">
+                      <div className="w-11 h-11 rounded-xl bg-white border border-[#F2B5CA] text-[#BE185D] flex items-center justify-center shadow-2xs">
                         {tile.icon}
                       </div>
-                      <span className="text-xs font-semibold text-white/85">{tile.label}</span>
+                      <span className="text-xs font-bold text-[#4A142C]">{tile.label}</span>
                     </div>
                   )}
                   {showImage && (
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#071528]/85 via-[#071528]/35 to-transparent px-3 py-2.5">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#4A142C]/80 via-[#4A142C]/30 to-transparent px-3 py-2.5">
                       <span className="text-[11px] sm:text-xs font-bold text-white">
                         {tile.label}
                       </span>
@@ -361,9 +367,9 @@ export function KibcoLandingPage({
         </div>
       </section>
 
-      {/* 4. Floating Gold-Topped Institutional Stats Bar */}
+      {/* 4. Floating Rose-Topped Institutional Stats Bar */}
       <section className="relative z-20 max-w-6xl mx-auto w-full px-4 sm:px-8 -mt-12">
-        <div className="grid grid-cols-2 lg:grid-cols-4 bg-white rounded-2xl border border-[#E5E2DA] border-t-4 border-t-[#C99A2E] shadow-xl overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-[#EFECE5]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 bg-white rounded-2xl border border-[#F3CFD9] border-t-4 border-t-[#C2185B] shadow-lg overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-[#F7DCE6]">
           {[
             { value: String(SCHOOLS.length), label: 'Partner KGBV Schools', sub: 'BHP · NLM · VZM · GTD · DNK', icon: <Building2 className="w-5 h-5" /> },
             { value: `${totalSchoolStudents}`, label: 'School Students Ready', sub: 'Class 8th (801+) & 9th (901+)', icon: <Users className="w-5 h-5" /> },
@@ -371,15 +377,15 @@ export function KibcoLandingPage({
             { value: '24/7', label: 'Ask A to AI Tutor', sub: 'Telugu, Hindi & English', icon: <Sparkles className="w-5 h-5" /> },
           ].map((stat) => (
             <div key={stat.label} className="p-5 sm:p-6 flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-[#FBF5E6] text-[#9A7418] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#FFF0F5] text-[#BE185D] flex items-center justify-center shrink-0">
                 {stat.icon}
               </div>
               <div>
-                <div className="font-kibco-serif text-2xl sm:text-3xl font-black text-[#0B1F3A] leading-none">
+                <div className="font-kibco-serif text-2xl sm:text-3xl font-black text-[#4A142C] leading-none">
                   {stat.value}
                 </div>
-                <div className="text-xs font-bold text-[#0F1D2E] mt-1.5">{stat.label}</div>
-                <div className="text-[11px] text-[#64748B] mt-0.5">{stat.sub}</div>
+                <div className="text-xs font-bold text-[#2D1220] mt-1.5">{stat.label}</div>
+                <div className="text-[11px] text-[#7A5466] mt-0.5">{stat.sub}</div>
               </div>
             </div>
           ))}
@@ -390,25 +396,25 @@ export function KibcoLandingPage({
       <section className="max-w-7xl mx-auto w-full px-4 sm:px-8 py-16 sm:py-20 space-y-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#9A7418]">
+            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#BE185D]">
               Explore Curriculum
             </span>
-            <h2 className="font-kibco-serif text-2xl sm:text-4xl font-bold text-[#0B1F3A]">
+            <h2 className="font-kibco-serif text-2xl sm:text-4xl font-bold text-[#4A142C]">
               Find Your AI Programme
             </h2>
-            <p className="text-sm sm:text-base text-[#4A5568]">
+            <p className="text-sm sm:text-base text-[#5B384A]">
               Search structured learning tracks spanning School AI Fundamentals, Intermediate, Degree, B.Tech, Faculty Development, and Research.
             </p>
           </div>
 
           <div className="relative w-full lg:w-96 shrink-0">
-            <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#9D5673] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search Python, SQL, ML, FDP..."
-              className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#D8D3C8] bg-white text-sm text-[#0F1D2E] focus:outline-none focus:ring-2 focus:ring-[#C99A2E]/40"
+              className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#F0C4D4] bg-white text-sm text-[#2D1220] focus:outline-none focus:ring-2 focus:ring-[#C2185B]/30"
             />
           </div>
         </div>
@@ -425,8 +431,8 @@ export function KibcoLandingPage({
                   onClick={() => setLevelFilter(lvl)}
                   className={`px-4 py-2 rounded-full text-xs font-bold transition border ${
                     active
-                      ? 'bg-[#0B1F3A] border-[#0B1F3A] text-white'
-                      : 'bg-white border-[#D8D3C8] text-[#0B1F3A] hover:border-[#C99A2E] hover:text-[#9A7418]'
+                      ? 'bg-[#C2185B] border-[#C2185B] text-white'
+                      : 'bg-white border-[#F0C4D4] text-[#4A142C] hover:border-[#C2185B] hover:text-[#BE185D]'
                   }`}
                 >
                   {lvl === 'ALL' ? 'All Tracks' : ACADEMIC_LEVEL_LABELS[lvl]}
@@ -441,32 +447,32 @@ export function KibcoLandingPage({
           {filteredCourses.slice(0, 9).map((course) => (
             <div
               key={course.id}
-              className="bg-white rounded-2xl border border-[#E5E2DA] p-6 flex flex-col justify-between gap-4 shadow-2xs hover:shadow-md hover:border-[#C99A2E]/60 transition"
+              className="bg-white rounded-2xl border border-[#F3CFD9] p-6 flex flex-col justify-between gap-4 shadow-2xs hover:shadow-md hover:border-[#C2185B]/60 transition"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-1 rounded-md bg-[#FBF5E6] text-[#9A7418] text-[11px] font-bold uppercase tracking-wide">
+                  <span className="px-2.5 py-1 rounded-md bg-[#FFF0F5] text-[#BE185D] text-[11px] font-bold uppercase tracking-wide">
                     {ACADEMIC_LEVEL_LABELS[course.academicLevel]}
                   </span>
-                  <span className="text-[11px] font-mono font-bold text-[#64748B]">
+                  <span className="text-[11px] font-mono font-bold text-[#7A5466]">
                     {course.classCode}
                   </span>
                 </div>
-                <h3 className="font-kibco-serif text-lg font-bold text-[#0B1F3A] leading-snug">
+                <h3 className="font-kibco-serif text-lg font-bold text-[#4A142C] leading-snug">
                   {course.title}
                 </h3>
-                <p className="text-sm text-[#4A5568] leading-relaxed line-clamp-3">
+                <p className="text-sm text-[#5B384A] leading-relaxed line-clamp-3">
                   {course.description}
                 </p>
               </div>
-              <div className="pt-4 border-t border-[#EFECE5] flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#64748B]">
+              <div className="pt-4 border-t border-[#F7DCE6] flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#7A5466]">
                   {course.lessons.length} topic{course.lessons.length === 1 ? '' : 's'} · {course.subject}
                 </span>
                 <button
                   type="button"
                   onClick={() => onSelectRole(levelToRole(course.academicLevel))}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#0B1F3A] hover:text-[#9A7418] transition"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#4A142C] hover:text-[#BE185D] transition"
                 >
                   Open Portal <ArrowRight className="w-3.5 h-3.5" />
                 </button>
@@ -477,13 +483,13 @@ export function KibcoLandingPage({
       </section>
 
       {/* 6. 4-Step Learning & Admissions Journey */}
-      <section className="bg-white border-y border-[#E5E2DA] py-16 sm:py-20">
+      <section className="bg-white border-y border-[#F3CFD9] py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-10">
           <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#9A7418]">
+            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#BE185D]">
               How It Works
             </span>
-            <h2 className="font-kibco-serif text-2xl sm:text-4xl font-bold text-[#0B1F3A]">
+            <h2 className="font-kibco-serif text-2xl sm:text-4xl font-bold text-[#4A142C]">
               Four Clear Steps to Start Learning
             </h2>
           </div>
@@ -492,37 +498,37 @@ export function KibcoLandingPage({
             {ADMISSIONS_STEPS.map((step) => (
               <div
                 key={step.num}
-                className="p-6 rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] space-y-3"
+                className="p-6 rounded-2xl bg-[#FFF7F9] border border-[#F3CFD9] space-y-3"
               >
-                <div className="w-11 h-11 rounded-xl bg-[#0B1F3A] text-[#E5C76B] font-kibco-serif font-black text-base flex items-center justify-center">
+                <div className="w-11 h-11 rounded-xl bg-[#C2185B] text-white font-kibco-serif font-black text-base flex items-center justify-center">
                   {step.num}
                 </div>
-                <h3 className="font-kibco-serif font-bold text-lg text-[#0B1F3A]">
+                <h3 className="font-kibco-serif font-bold text-lg text-[#4A142C]">
                   {step.title}
                 </h3>
-                <p className="text-sm text-[#4A5568] leading-relaxed">{step.desc}</p>
+                <p className="text-sm text-[#5B384A] leading-relaxed">{step.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 7. Partner KGBV Schools & Engineering Colleges (Navy Band) */}
-      <section className="bg-[#0B1F3A] text-white py-16 sm:py-20">
+      {/* 7. Partner KGBV Schools & Engineering Colleges (Light Pink Blush Band) */}
+      <section className="bg-gradient-to-br from-[#FCE7EF] via-[#FFF0F5] to-[#FBDCE8] border-b border-[#F3CFD9] py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#E5C76B]">
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#BE185D]">
                 Partner Campuses
               </span>
-              <h2 className="font-kibco-serif text-2xl sm:text-4xl font-bold text-white">
+              <h2 className="font-kibco-serif text-2xl sm:text-4xl font-bold text-[#4A142C]">
                 5 KGBV Schools &amp; Mapped Engineering Colleges
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onSelectRole('SCHOOL_STUDENT')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#C99A2E] hover:bg-[#B38620] text-white text-sm font-bold shrink-0 transition"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#C2185B] hover:bg-[#9D174D] text-white text-sm font-bold shrink-0 shadow-sm transition"
             >
               School Student Sign In <ArrowRight className="w-4 h-4" />
             </button>
@@ -534,20 +540,20 @@ export function KibcoLandingPage({
                 key={sc.schoolCode}
                 type="button"
                 onClick={() => onSelectRole('SCHOOL_STUDENT')}
-                className="text-left p-5 rounded-2xl bg-[#112A4C] border border-white/15 hover:border-[#D4AF37] transition space-y-3"
+                className="text-left p-5 rounded-2xl bg-white border border-[#F2B5CA] hover:border-[#C2185B] shadow-2xs hover:shadow-md transition space-y-3"
               >
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#C99A2E]/20 border border-[#D4AF37]/45 text-[#F3D98B] text-[11px] font-mono font-bold">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFF0F5] border border-[#F2B5CA] text-[#BE185D] text-[11px] font-mono font-bold">
                   {sc.schoolCode}
                 </span>
                 <div>
-                  <div className="font-kibco-serif font-bold text-sm text-white leading-snug">
+                  <div className="font-kibco-serif font-bold text-sm text-[#4A142C] leading-snug">
                     {sc.schoolName}
                   </div>
-                  <div className="text-xs text-[#E5C76B] font-semibold mt-1">
+                  <div className="text-xs text-[#BE185D] font-semibold mt-1">
                     {sc.mappedCollege}
                   </div>
                 </div>
-                <div className="pt-2 border-t border-white/10 text-[11px] text-white/75 font-medium">
+                <div className="pt-2 border-t border-[#F7DCE6] text-[11px] text-[#5B384A] font-medium">
                   {sc.studentCount} Pre-Provisioned Students
                 </div>
               </button>
@@ -560,27 +566,27 @@ export function KibcoLandingPage({
       <section className="max-w-7xl mx-auto w-full px-4 sm:px-8 py-16 sm:py-20 space-y-10">
         <div className="grid lg:grid-cols-2 gap-8 items-center">
           <div className="space-y-4">
-            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#9A7418]">
+            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#BE185D]">
               Virtual Learning Campus
             </span>
-            <h2 className="font-kibco-serif text-2xl sm:text-4xl font-bold text-[#0B1F3A] leading-tight">
+            <h2 className="font-kibco-serif text-2xl sm:text-4xl font-bold text-[#4A142C] leading-tight">
               Built for Practical AI Mastery, Assessments &amp; Guidance
             </h2>
-            <p className="text-sm sm:text-base text-[#4A5568] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#5B384A] leading-relaxed">
               Every portal pairs guided study material with safe coding sandboxes, real-time Indian-language AI tutoring, QR-gated examinations, and verifiable PDF certificates.
             </p>
             <div className="pt-2 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={() => onSelectRole('FACULTY')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#0B1F3A] hover:bg-[#16325C] text-white text-sm font-bold transition"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C2185B] hover:bg-[#9D174D] text-white text-sm font-bold shadow-sm transition"
               >
                 Explore Faculty Learning <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => onSelectRole('RESEARCHER')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white border border-[#D8D3C8] hover:border-[#C99A2E] text-[#0B1F3A] text-sm font-bold transition"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white border border-[#F0C4D4] hover:border-[#C2185B] text-[#4A142C] text-sm font-bold transition"
               >
                 Researchers Portal
               </button>
@@ -596,15 +602,15 @@ export function KibcoLandingPage({
             ].map((item) => (
               <div
                 key={item.title}
-                className="p-5 rounded-2xl bg-white border border-[#E5E2DA] shadow-2xs space-y-2.5"
+                className="p-5 rounded-2xl bg-white border border-[#F3CFD9] shadow-2xs space-y-2.5"
               >
-                <div className="w-10 h-10 rounded-xl bg-[#FBF5E6] text-[#9A7418] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[#FFF0F5] text-[#BE185D] flex items-center justify-center">
                   {item.icon}
                 </div>
-                <h3 className="font-kibco-serif font-bold text-base text-[#0B1F3A]">
+                <h3 className="font-kibco-serif font-bold text-base text-[#4A142C]">
                   {item.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#4A5568] leading-relaxed">{item.desc}</p>
+                <p className="text-xs sm:text-sm text-[#5B384A] leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -612,13 +618,13 @@ export function KibcoLandingPage({
       </section>
 
       {/* 9. Learning Progression Timeline */}
-      <section className="bg-white border-t border-[#E5E2DA] py-16">
+      <section className="bg-white border-t border-[#F3CFD9] py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
           <div className="text-center space-y-2">
-            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#9A7418]">
+            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#BE185D]">
               Curriculum Pathway
             </span>
-            <h2 className="font-kibco-serif text-2xl sm:text-3xl font-bold text-[#0B1F3A]">
+            <h2 className="font-kibco-serif text-2xl sm:text-3xl font-bold text-[#4A142C]">
               From AI Foundations to Research
             </h2>
           </div>
@@ -627,45 +633,46 @@ export function KibcoLandingPage({
             {TIMELINE_ITEMS.map((item) => (
               <div
                 key={item.step}
-                className="p-4 rounded-xl bg-[#F8F7F4] border border-[#E5E2DA] border-t-4 border-t-[#0B1F3A] space-y-1.5"
+                className="p-4 rounded-xl bg-[#FFF7F9] border border-[#F3CFD9] border-t-4 border-t-[#C2185B] space-y-1.5"
               >
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#9A7418]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#BE185D]">
                   {item.step}
                 </span>
-                <div className="font-kibco-serif font-bold text-sm text-[#0B1F3A]">
+                <div className="font-kibco-serif font-bold text-sm text-[#4A142C]">
                   {item.title}
                 </div>
-                <p className="text-xs text-[#4A5568] leading-relaxed">{item.note}</p>
+                <p className="text-xs text-[#5B384A] leading-relaxed">{item.note}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 10. Editorial Navy Footer */}
-      <footer className="bg-[#071528] text-white/80 mt-auto">
+      {/* 10. Soft Blush Footer (A to AI + JNTU-GV Logos) */}
+      <footer className="bg-[#FCE7EF] text-[#4A142C] border-t border-[#F2C4D4] mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
-              <div className="bg-white rounded-lg p-1.5">
+              <div className="bg-white rounded-xl p-1.5 border border-[#F2C4D4] flex items-center gap-2">
                 <img src="/images/a2ai-logo.png" alt="A to AI" className="h-8 w-auto object-contain" />
+                <span className="h-6 w-px bg-[#F2C4D4]" aria-hidden="true" />
+                <img src="/images/jntugv-logo.png" alt="JNTU-GV Vizianagaram" className="h-8 w-8 object-contain" />
               </div>
-              <span className="font-kibco-serif font-bold text-lg text-white">A to AI</span>
             </div>
-            <p className="text-xs text-white/70 leading-relaxed">
-              Complete AI educational ecosystem bringing together School Students, Intermediate, Degree, B.Tech/University, Faculty, Researchers, and Administrators.
+            <p className="text-xs text-[#5B384A] leading-relaxed">
+              Complete AI educational ecosystem for girls across School Students, Intermediate, Degree, B.Tech/University, Faculty, Researchers, and Administrators.
             </p>
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-kibco-serif font-bold text-sm text-[#E5C76B]">Learning Portals</h4>
-            <ul className="space-y-1.5 text-xs">
+            <h4 className="font-kibco-serif font-bold text-sm text-[#AD1457]">Learning Portals</h4>
+            <ul className="space-y-1.5 text-xs text-[#4A142C]">
               {NAV_PORTALS.slice(0, 5).map((p) => (
                 <li key={p.role}>
                   <button
                     type="button"
                     onClick={() => onSelectRole(p.role)}
-                    className="hover:text-[#D4AF37] transition"
+                    className="hover:text-[#BE185D] transition"
                   >
                     {p.label}
                   </button>
@@ -675,13 +682,13 @@ export function KibcoLandingPage({
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-kibco-serif font-bold text-sm text-[#E5C76B]">Research &amp; Admin</h4>
-            <ul className="space-y-1.5 text-xs">
+            <h4 className="font-kibco-serif font-bold text-sm text-[#AD1457]">Research &amp; Admin</h4>
+            <ul className="space-y-1.5 text-xs text-[#4A142C]">
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectRole('RESEARCHER')}
-                  className="hover:text-[#D4AF37] transition inline-flex items-center gap-1.5"
+                  className="hover:text-[#BE185D] transition inline-flex items-center gap-1.5"
                 >
                   <Microscope className="w-3.5 h-3.5" /> Researchers Portal
                 </button>
@@ -690,7 +697,7 @@ export function KibcoLandingPage({
                 <button
                   type="button"
                   onClick={() => onSelectRole('ADMIN')}
-                  className="hover:text-[#D4AF37] transition inline-flex items-center gap-1.5"
+                  className="hover:text-[#BE185D] transition inline-flex items-center gap-1.5"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" /> Administrator Portal
                 </button>
@@ -699,7 +706,7 @@ export function KibcoLandingPage({
                 <button
                   type="button"
                   onClick={() => onSelectRole('FACULTY')}
-                  className="hover:text-[#D4AF37] transition inline-flex items-center gap-1.5"
+                  className="hover:text-[#BE185D] transition inline-flex items-center gap-1.5"
                 >
                   <BookOpen className="w-3.5 h-3.5" /> Faculty Upskilling (FDP)
                 </button>
@@ -708,7 +715,7 @@ export function KibcoLandingPage({
                 <button
                   type="button"
                   onClick={() => onSelectRole('UNIVERSITY_STUDENT')}
-                  className="hover:text-[#D4AF37] transition inline-flex items-center gap-1.5"
+                  className="hover:text-[#BE185D] transition inline-flex items-center gap-1.5"
                 >
                   <GraduationCap className="w-3.5 h-3.5" /> B.Tech / University
                 </button>
@@ -717,8 +724,8 @@ export function KibcoLandingPage({
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-kibco-serif font-bold text-sm text-[#E5C76B]">Partner KGBV Schools</h4>
-            <ul className="space-y-1.5 text-xs text-white/75">
+            <h4 className="font-kibco-serif font-bold text-sm text-[#AD1457]">Partner KGBV Schools</h4>
+            <ul className="space-y-1.5 text-xs text-[#5B384A]">
               {SCHOOLS.map((sc) => (
                 <li key={sc.schoolCode}>
                   {sc.schoolName} — {sc.mappedCollege}
@@ -727,9 +734,9 @@ export function KibcoLandingPage({
             </ul>
           </div>
         </div>
-        <div className="border-t border-white/10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/55">
-            <span>© {new Date().getFullYear()} A to AI Educational Ecosystem</span>
+        <div className="border-t border-[#F2C4D4]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#7A5466]">
+            <span>© {new Date().getFullYear()} A to AI · JNTU-GV Vizianagaram</span>
             <span>Curiosity In. Intelligence Out.</span>
           </div>
         </div>
