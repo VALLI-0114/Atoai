@@ -277,7 +277,12 @@ export function CoursesPage({
             const found = combinedCourses.find(
               (c) => c.classCode.toUpperCase() === targetCode
             );
-            if (found) onSelectCourse(found.id);
+            if (found) {
+              if (!enrollments.some((e) => e.courseId === found.id)) {
+                void onEnrollCourse(found);
+              }
+              onSelectCourse(found.id);
+            }
           }}
         />
       )}
