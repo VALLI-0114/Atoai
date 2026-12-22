@@ -12,10 +12,11 @@ import {
   Square,
   Volume2,
 } from 'lucide-react';
+import { SmartTrafficSimulator } from '../components/SmartTrafficSimulator';
 import { SoftCard } from '../components/Common';
 import type { UserProfile } from '../types/models';
 
-type BookStep = 'concepts' | 'activity' | 'quiz' | 'puzzle' | 'certificate';
+type BookStep = 'concepts' | 'activity' | 'quiz' | 'puzzle' | 'simulation' | 'certificate';
 
 const UNIT_1_TOPICS = [
   {
@@ -106,6 +107,158 @@ const UNIT_1_TOPICS = [
     ],
   },
 ];
+
+const TOPIC_TRANSLATIONS: Record<
+  string,
+  Record<'te' | 'hi', { title: string; summary: string; points: string[] }>
+> = {
+  'what-is-ai': {
+    te: {
+      title: '1. AI అంటే ఏమిటి?',
+      summary:
+        'AI నిర్వచనం; AI vs ఆటోమేషన్ (స్థిర నియమాలు vs నేర్చుకోవడం); మన చుట్టూ AI (మ్యాప్స్, వాయిస్ అసిస్టెంట్స్, వీడియో సూచనలు, స్పామ్ ఫిల్టర్లు); AI ⊃ ML ⊃ Generative AI.',
+      points: [
+        'Artificial = మనుషులు తయారు చేసినది. Intelligence = నేర్చుకునే, అర్థం చేసుకునే మరియు సమస్యలను పరిష్కరించే శక్తి.',
+        'Automation అంటే మనిషి రాసిన స్థిరమైన దశలను మాత్రమే అనుసరించడం (ఉదా: వాషింగ్ మెషిన్). ఇది కొత్తగా నేర్చుకోదు.',
+        'AI డేటా నుండి నమూనాలను నేర్చుకుని మెరుగుపడుతుంది (ఉదా: Google Maps, YouTube సూచనలు, స్పామ్ ఫిల్టర్లు).',
+        'వృత్తాల్లో వృత్తాలు: AI (బయటి వృత్తం) ⊃ Machine Learning (మధ్య వృత్తం) ⊃ Generative AI (లోపలి వృత్తం).',
+      ],
+    },
+    hi: {
+      title: '1. AI क्या है?',
+      summary:
+        'AI की परिभाषा; AI बनाम ऑटोमेशन (तय कदम बनाम सीखना); हमारे आसपास AI (मैप्स, वॉयस असिस्टेंट, वीडियो सुझाव, स्पैम फ़िल्टर); AI ⊃ ML ⊃ Generative AI।',
+      points: [
+        'Artificial = मानव निर्मित। Intelligence = सीखने, समझने और समस्याएं हल करने की क्षमता।',
+        'Automation केवल तय नियमों का पालन करता है (जैसे वाशिंग मशीन)। यह अपने आप नहीं सीखता।',
+        'AI डेटा से पैटर्न सीखता है और बेहतर होता जाता है (जैसे Google Maps, YouTube सुझाव)।',
+        'घेरे के अंदर घेरे: AI ⊃ Machine Learning ⊃ Generative AI।',
+      ],
+    },
+  },
+  'domains-and-kinds': {
+    te: {
+      title: '2. AI డొమైన్‌లు మరియు రకాలు',
+      summary:
+        'మూడు డొమైన్‌లు: డేటా, కంప్యూటర్ విజన్, భాష (NLP); Narrow AI vs General AI; AI సంక్షిప్త చరిత్ర; Input → Process → Output.',
+      points: [
+        'Data: సంఖ్యలు మరియు రికార్డులతో నమూనాలను కనుగొంటుంది (ఉదా: ఇంటి ధరలు, బ్యాంక్ మోసాల గుర్తింపు).',
+        'Computer Vision (CV): చిత్రాలు మరియు వీడియోలను చూసి గుర్తిస్తుంది (ఉదా: ఫేస్ అన్‌లాక్, X-రే స్కాన్).',
+        'NLP: మనుషుల భాషను అర్థం చేసుకుంటుంది (ఉదా: చాట్‌బాట్‌లు, అనువాదం, వాయిస్ అసిస్టెంట్స్).',
+        'Narrow AI (ప్రస్తుతం): ఒకే పనిలో నిపుణత. General AI (భవిష్యత్తు): మనిషిలా అన్ని పనులు చేయగలగడం.',
+      ],
+    },
+    hi: {
+      title: '2. AI के क्षेत्र और प्रकार',
+      summary:
+        'तीन क्षेत्र: डेटा, कंप्यूटर विज़न, भाषा (NLP); Narrow AI बनाम General AI; AI का संक्षिप्त इतिहास; Input → Process → Output।',
+      points: [
+        'Data: संख्याओं और रिकॉर्ड से पैटर्न खोजता है (जैसे बैंक धोखाधड़ी की पहचान)।',
+        'Computer Vision: तस्वीरों और वीडियो को समझता है (जैसे फेस अनलॉक, X-रे)।',
+        'NLP: मानव भाषा को समझता है (जैसे चैटबॉट, अनुवाद, वॉयस असिस्टेंट)।',
+        'Narrow AI (आज): एक काम में माहिर। General AI (भविष्य): इंसान की तरह हर काम।',
+      ],
+    },
+  },
+  'ai-applications': {
+    te: {
+      title: '3. AI ఉపయోగాలు',
+      summary:
+        'ఆరోగ్యం, వ్యవసాయం, విద్య, రవాణా, పర్యావరణం, స్మార్ట్ హోమ్‌లు; ప్రతి రంగంలో లాభాలు మరియు పరిమితులు.',
+      points: [
+        'ఆరోగ్యం: X-రేలు చదివి వ్యాధులను త్వరగా గుర్తించడం. పరిమితి: డాక్టర్ తుది నిర్ణయం తీసుకోవాలి.',
+        'వ్యవసాయం: ఆకుల ఫోటోతో పంట వ్యాధులను గుర్తించడం. పరిమితి: ఇంటర్నెట్ మరియు పరికరాలు అవసరం.',
+        'విద్య: విద్యార్థి స్థాయికి తగిన అభ్యాసం. పరిమితి: AI ఉపాధ్యాయుల స్థానాన్ని భర్తీ చేయలేదు.',
+        'రవాణా & స్మార్ట్ హోమ్‌లు: నావిగేషన్, స్మార్ట్ లైట్లు. పరిమితి: గోప్యత మరియు భద్రతా నియమాలు అవసరం.',
+      ],
+    },
+    hi: {
+      title: '3. AI के उपयोग',
+      summary:
+        'स्वास्थ्य, कृषि, शिक्षा, परिवहन, पर्यावरण, स्मार्ट होम; प्रत्येक क्षेत्र के लाभ और सीमाएं।',
+      points: [
+        'स्वास्थ्य: X-रे देखकर बीमारी जल्दी पहचानना। सीमा: अंतिम निर्णय डॉक्टर का होना चाहिए।',
+        'कृषि: पत्तियों की फोटो से फसल रोग पहचानना। सीमा: इंटरनेट और उपकरण की आवश्यकता।',
+        'शिक्षा: व्यक्तिगत सीखने में मदद। सीमा: AI शिक्षक की जगह नहीं ले सकता।',
+        'परिवहन और स्मार्ट होम: नेविगेशन और वॉयस लाइट्स। सीमा: गोपनीयता और सुरक्षा।',
+      ],
+    },
+  },
+  'project-cycle': {
+    te: {
+      title: '4. AI ప్రాజెక్ట్ సైకిల్',
+      summary:
+        'ఆరు దశలు: Problem Scoping, Data Acquisition, Data Exploration, Modelling, Evaluation, Deployment; Garbage In, Garbage Out.',
+      points: [
+        '1. Problem Scoping — సమస్య ఏమిటో స్పష్టంగా నిర్ణయించడం.',
+        '2. Data Acquisition — అవసరమైన ఫోటోలు, సంఖ్యలు లేదా సమాచారం సేకరించడం.',
+        '3. Data Exploration — తప్పులను తొలగించి డేటాను శుభ్రం చేయడం.',
+        '4. Modelling & Evaluation — AI మోడల్‌కు శిక్షణ ఇచ్చి కొత్త డేటాతో పరీక్షించడం.',
+        '5. Deployment & GIGO — నిజ జీవితంలో ఉపయోగించడం. చెడు డేటా ఇస్తే చెడు ఫలితాలే వస్తాయి.',
+      ],
+    },
+    hi: {
+      title: '4. AI प्रोजेक्ट साइकिल',
+      summary:
+        'छह चरण: Problem Scoping, Data Acquisition, Data Exploration, Modelling, Evaluation, Deployment; Garbage In, Garbage Out।',
+      points: [
+        '1. Problem Scoping — समस्या को स्पष्ट रूप से समझना।',
+        '2. Data Acquisition — सही डेटा (तस्वीरें, नंबर, टेक्स्ट) इकट्ठा करना।',
+        '3. Data Exploration — डेटा की सफाई और जांच करना।',
+        '4. Modelling & Evaluation — मॉडल को प्रशिक्षित करना और नए डेटा पर जांचना।',
+        '5. Deployment & GIGO — उपयोग में लाना। खराब डेटा से खराब परिणाम आते हैं।',
+      ],
+    },
+  },
+  'genai-prompting': {
+    te: {
+      title: '5. Generative AI మరియు ప్రాంప్టింగ్',
+      summary:
+        'టెక్స్ట్, చిత్రాలు, సంగీతం మరియు కోడ్ సృష్టించే AI; T-C-R-F ప్రాంప్ట్ రెసిపీ; Hallucination & Fact-checking; Think-Ask-Check-Improve-Tell.',
+      points: [
+        'సాధారణ AI వర్గీకరిస్తుంది; Generative AI కొత్త కథలు, చిత్రాలు, సంగీతం మరియు కోడ్‌ను సృష్టిస్తుంది.',
+        'T-C-R-F రెసిపీ: Task (పని) + Context (నేపథ్యం) + Requirements (నియమాలు) + Format (రూపం).',
+        'Hallucination: AI నమ్మకంగా తప్పు సమాధానం ఇవ్వడం. ఎల్లప్పుడూ రెండు విశ్వసనీయ వనరులతో సరిచూసుకోండి.',
+        'AI భాగస్వామి: THINK → ASK → CHECK → IMPROVE → TELL.',
+      ],
+    },
+    hi: {
+      title: '5. जनरेटिव AI और प्रॉम्प्टिंग',
+      summary:
+        'टेक्स्ट, इमेज, म्यूजिक और कोड जनरेटर; T-C-R-F प्रॉम्प्ट रेसिपी; Hallucination और तथ्य-जांच; Think-Ask-Check-Improve-Tell।',
+      points: [
+        'सामान्य AI वर्गीकरण करता है; Generative AI नई कहानियां, चित्र, संगीत और कोड बनाता है।',
+        'T-C-R-F रेसिपी: Task (कार्य) + Context (संदर्भ) + Requirements (नियम) + Format (प्रारूप)।',
+        'Hallucination: जब AI गलत जानकारी को आत्मविश्वास से बताता है। हमेशा तथ्य जांचें।',
+        'AI पार्टनर: THINK → ASK → CHECK → IMPROVE → TELL।',
+      ],
+    },
+  },
+  'ethics-safety': {
+    te: {
+      title: '6. నీతి మరియు భద్రత (Ethics & Safety)',
+      summary:
+        'పక్షపాతం మరియు న్యాయం; గోప్యత; డీప్‌ఫేక్‌లు మరియు నకిలీ వార్తలు; కాపీరైట్ మరియు నిజాయితీ; Human in the loop; బాధ్యతాయుత AI ప్రతిజ్ఞ.',
+      points: [
+        'Bias & Fairness: అసమాన డేటా AIని పక్షపాతంగా మారుస్తుంది. అందరికీ న్యాయంగా ఉండాలి.',
+        'Privacy: పాస్‌వర్డ్‌లు, ఫోన్ నంబర్లు, చిరునామాలు లేదా వ్యక్తిగత ఫోటోలను AIతో పంచుకోకండి.',
+        'Deepfakes & Fake News: నకిలీ ఫోటోలు/వీడియోలు. నియమం: Stop – Think – Check – Then share.',
+        'Human in the Loop: ముఖ్యమైన AI నిర్ణయాలను మనిషి తప్పనిసరిగా తనిఖీ చేయాలి.',
+      ],
+    },
+    hi: {
+      title: '6. नैतिकता और सुरक्षा (Ethics & Safety)',
+      summary:
+        'पक्षपात और निष्पक्षता; गोपनीयता; डीपफेक और फर्जी खबरें; कॉपीराइट और ईमानदारी; Human in the loop; जिम्मेदार AI प्रतिज्ञा।',
+      points: [
+        'Bias & Fairness: गलत डेटा से AI पक्षपाती हो सकता है। सभी के साथ समान व्यवहार जरूरी है।',
+        'Privacy: पासवर्ड, पता, फोन नंबर या निजी फोटो AI टूल्स में न डालें।',
+        'Deepfakes & Fake News: नकली वीडियो या खबरें। नियम: Stop – Think – Check – Then share।',
+        'Human in the Loop: महत्वपूर्ण AI निर्णयों की जांच इंसान को करनी चाहिए।',
+      ],
+    },
+  },
+};
 
 const SPOT_AI_ITEMS = [
   { id: 'maps', name: 'Google Maps finding fastest route', correctType: 'AI', correctDomain: 'Data' },
@@ -222,11 +375,13 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
   // Puzzle state
   const [foundWords, setFoundWords] = useState<string[]>([]);
   const [selectedCells, setSelectedCells] = useState<string[]>([]);
+  // Simulation state
+  const [simDone, setSimDone] = useState(false);
 
   const allConceptsRead = UNIT_1_TOPICS.every((t) => readTopics[t.id]);
   const quizPassed = quizScore !== null && quizScore >= 3;
   const puzzleDone = foundWords.length >= 4;
-  const certificateUnlocked = allConceptsRead && activityDone && quizPassed && puzzleDone;
+  const certificateUnlocked = allConceptsRead && activityDone && quizPassed && puzzleDone && simDone;
 
   const progressCount = useMemo(() => {
     let done = 0;
@@ -234,8 +389,9 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
     if (activityDone) done += 1;
     if (quizPassed) done += 1;
     if (puzzleDone) done += 1;
+    if (simDone) done += 1;
     return done;
-  }, [allConceptsRead, activityDone, quizPassed, puzzleDone]);
+  }, [allConceptsRead, activityDone, quizPassed, puzzleDone, simDone]);
 
   const toggleCell = (r: number, c: number) => {
     const key = `${r}-${c}`;
@@ -283,9 +439,10 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
     { id: 'activity', label: '2. Activity', icon: <ClipboardCheck className="w-4 h-4" />, done: activityDone },
     { id: 'quiz', label: '3. Quiz', icon: <HelpCircle className="w-4 h-4" />, done: quizPassed },
     { id: 'puzzle', label: '4. Puzzle', icon: <Puzzle className="w-4 h-4" />, done: puzzleDone },
+    { id: 'simulation', label: '5. Simulation', icon: <Sparkles className="w-4 h-4" />, done: simDone },
     {
       id: 'certificate',
-      label: '5. Certificate',
+      label: '6. Certificate',
       icon: certificateUnlocked ? <Award className="w-4 h-4" /> : <Lock className="w-4 h-4" />,
       done: certificateUnlocked,
     },
@@ -308,14 +465,14 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
             </p>
           </div>
           <div className="shrink-0 bg-white border border-[#F2B5CA] rounded-2xl px-4 py-3 text-center">
-            <div className="text-xl font-black text-[#C2185B]">{progressCount} / 4</div>
+            <div className="text-xl font-black text-[#C2185B]">{progressCount} / 5</div>
             <div className="text-[11px] font-bold text-[#5B384A]">Steps Done</div>
           </div>
         </div>
       </SoftCard>
 
       {/* Step Flow Navigation */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
         {tabs.map((t) => {
           const active = step === t.id;
           return (
@@ -389,13 +546,17 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
           <div className="space-y-4">
             {UNIT_1_TOPICS.map((topic) => {
               const isRead = Boolean(readTopics[topic.id]);
+              const tr = lang === 'en' ? null : TOPIC_TRANSLATIONS[topic.id]?.[lang];
+              const displayTitle = tr?.title || topic.title;
+              const displaySummary = tr?.summary || topic.summary;
+              const displayPoints = tr?.points || topic.points;
               return (
                 <SoftCard key={topic.id} className="space-y-3 border-[#F3CFD9]">
                   <div className="flex flex-col sm:flex-row items-start gap-4">
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <h3 className="font-kibco-serif text-base sm:text-lg font-bold text-[#4A142C]">
-                          {topic.title}
+                          {displayTitle}
                         </h3>
                         <div className="flex items-center gap-2">
                           <button
@@ -403,7 +564,7 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
                             onClick={() =>
                               speakText(
                                 topic.id,
-                                `${topic.title}. ${topic.summary}. ${topic.points.join('. ')}`
+                                `${displayTitle}. ${displaySummary}. ${displayPoints.join('. ')}`
                               )
                             }
                             className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border transition ${
@@ -438,10 +599,10 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
                         </div>
                       </div>
                       <p className="text-xs sm:text-sm font-medium text-[#5B384A] bg-[#FFF7F9] border border-[#F5C6D6] rounded-xl p-3">
-                        {topic.summary}
+                        {displaySummary}
                       </p>
                       <ul className="space-y-1.5 pt-1 text-xs sm:text-sm text-[#4A142C]">
-                        {topic.points.map((pt, i) => (
+                        {displayPoints.map((pt, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#C2185B] shrink-0" />
                             <span>{pt}</span>
@@ -750,14 +911,33 @@ export function SyllabusBookPage({ profile }: { profile: UserProfile }) {
               )}
               <button
                 type="button"
-                onClick={() => setStep('certificate')}
+                onClick={() => setStep('simulation')}
                 className="mt-2 px-5 py-2.5 rounded-xl bg-[#C2185B] hover:bg-[#9D174D] text-white text-sm font-bold transition"
               >
-                Next: View Unit 1 Certificate →
+                Next: Smart Traffic AI Simulation →
               </button>
             </div>
           </div>
         </SoftCard>
+      )}
+
+      {/* STEP 5: SMART TRAFFIC AI SIMULATION */}
+      {step === 'simulation' && (
+        <div className="space-y-4">
+          <SmartTrafficSimulator onComplete={() => setSimDone(true)} />
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setSimDone(true);
+                setStep('certificate');
+              }}
+              className="px-6 py-3 rounded-xl bg-[#C2185B] hover:bg-[#9D174D] text-white text-sm font-bold shadow-sm transition"
+            >
+              Complete Simulation &amp; View Certificate →
+            </button>
+          </div>
+        </div>
       )}
 
       {/* STEP 5: UNIT 1 COMPLETION CERTIFICATE */}

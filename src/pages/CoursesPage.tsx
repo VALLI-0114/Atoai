@@ -794,6 +794,9 @@ function CourseDetailView({
       )}
 
       {/* Full-Width Equal-Grid Curriculum Switcher + Lesson Study Workspace */}
+      {course.classCode.toUpperCase() === 'A2AIU1' && profile.role === 'SCHOOL_STUDENT' ? (
+        <SyllabusBookPage profile={profile} />
+      ) : (
       <div className="space-y-5">
         <SoftCard className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1067,6 +1070,7 @@ function CourseDetailView({
           </SoftCard>
         )}
       </div>
+      )}
 
       {showAddUnit && (
         <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
