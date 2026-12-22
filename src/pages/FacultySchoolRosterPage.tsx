@@ -178,7 +178,7 @@ export function FacultySchoolRosterPage({ profile }: { profile: UserProfile }) {
               </div>
               <div className="text-[11px] text-[#4B5563] space-y-0.5">
                 <div>
-                  Prefix: <code className="font-mono font-bold text-[#1D2D35]">{sc.shortPrefix}01..{String(sc.studentCount).padStart(2, '0')}</code>
+                  Format: <code className="font-mono font-bold text-[#1D2D35]">{sc.shortPrefix}801+ / {sc.shortPrefix}901+</code>
                 </div>
                 {sc.principalName && <div>Principal: {sc.principalName}</div>}
                 {sc.mappedCollege && <div>College: {sc.mappedCollege}</div>}

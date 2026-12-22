@@ -452,23 +452,27 @@ const RAW_BY_SCHOOL = {
 export const SCHOOL_STUDENTS = SCHOOLS.flatMap((school, sIdx) => {
   const rows = RAW_BY_SCHOOL[school.schoolCode] || [];
   const schoolPart = String(sIdx + 1).padStart(2, '0');
+  const classCounters = { '8': 0, '9': 0 };
   return rows.map(([sno, fullName, classGrade]) => {
-    const snoPad = String(sno).padStart(2, '0');
     const classNum = classGrade.startsWith('8') ? '8' : '9';
+    classCounters[classNum] += 1;
+    const classSno = classCounters[classNum];
+    const classSnoPad = String(classSno).padStart(2, '0');
+    const codeTag = `${classNum}${classSnoPad}`;
     const prefixUpper = school.shortPrefix.toUpperCase();
     return {
       id: `00000000-0000-4000-81${schoolPart}-000000000${String(sno).padStart(3, '0')}`,
       schoolCode: school.schoolCode,
       schoolName: school.schoolName,
       shortPrefix: school.shortPrefix,
-      sno,
+      sno: classSno,
       fullName,
       classGrade: `Class ${classGrade}`,
       classNum,
-      rollNo: `${school.schoolCode}-${classNum}C-${snoPad}`,
-      username: `${school.shortPrefix}${snoPad}`,
-      defaultPassword: `${prefixUpper}@${classNum}${snoPad}`,
-      recoveryCode: `REC-${prefixUpper}${snoPad}`,
+      rollNo: `${school.schoolCode}-${classNum}C-${classSnoPad}`,
+      username: `${school.shortPrefix}${codeTag}`,
+      defaultPassword: `${prefixUpper}@${codeTag}`,
+      recoveryCode: `REC-${prefixUpper}${codeTag}`,
       preferredLanguage: 'Telugu',
     };
   });
