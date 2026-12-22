@@ -20,6 +20,25 @@ import {
   Unit3InteractiveActivities,
 } from '../components/Unit2And3Simulators';
 import {
+  Unit4InteractiveActivities,
+  Unit4Simulator,
+  Unit5InteractiveActivities,
+  Unit5Simulator,
+} from '../components/Unit4And5Simulators';
+import {
+  UNIT_4_TOPICS,
+  UNIT_4_QUIZ,
+  UNIT_4_PUZZLE_WORDS,
+  UNIT_4_PUZZLE_GRID,
+  UNIT_4_WORD_COORDS,
+  UNIT_5_TOPICS,
+  UNIT_5_QUIZ,
+  UNIT_5_PUZZLE_WORDS,
+  UNIT_5_PUZZLE_GRID,
+  UNIT_5_WORD_COORDS,
+  UNIT_4_AND_5_TRANSLATIONS,
+} from '../data/unit4And5Data';
+import {
   UNIT_2_TOPICS,
   UNIT_2_QUIZ,
   UNIT_2_PUZZLE_WORDS,
@@ -336,27 +355,55 @@ const PUZZLE_GRID = [
 
 export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserProfile; unitNumber?: number }) {
   const activeTopics =
-    unitNumber === 2 ? UNIT_2_TOPICS : unitNumber === 3 ? UNIT_3_TOPICS : UNIT_1_TOPICS;
+    unitNumber === 2
+      ? UNIT_2_TOPICS
+      : unitNumber === 3
+        ? UNIT_3_TOPICS
+        : unitNumber === 4
+          ? UNIT_4_TOPICS
+          : unitNumber === 5
+            ? UNIT_5_TOPICS
+            : UNIT_1_TOPICS;
   const activeQuiz =
-    unitNumber === 2 ? UNIT_2_QUIZ : unitNumber === 3 ? UNIT_3_QUIZ : UNIT_1_QUIZ;
+    unitNumber === 2
+      ? UNIT_2_QUIZ
+      : unitNumber === 3
+        ? UNIT_3_QUIZ
+        : unitNumber === 4
+          ? UNIT_4_QUIZ
+          : unitNumber === 5
+            ? UNIT_5_QUIZ
+            : UNIT_1_QUIZ;
   const activePuzzleWords =
     unitNumber === 2
       ? UNIT_2_PUZZLE_WORDS
       : unitNumber === 3
         ? UNIT_3_PUZZLE_WORDS
-        : PUZZLE_WORDS;
+        : unitNumber === 4
+          ? UNIT_4_PUZZLE_WORDS
+          : unitNumber === 5
+            ? UNIT_5_PUZZLE_WORDS
+            : PUZZLE_WORDS;
   const activePuzzleGrid =
     unitNumber === 2
       ? UNIT_2_PUZZLE_GRID
       : unitNumber === 3
         ? UNIT_3_PUZZLE_GRID
-        : PUZZLE_GRID;
+        : unitNumber === 4
+          ? UNIT_4_PUZZLE_GRID
+          : unitNumber === 5
+            ? UNIT_5_PUZZLE_GRID
+            : PUZZLE_GRID;
   const unitTitle =
     unitNumber === 2
       ? 'Office Skills — MS Word, Excel & PowerPoint'
       : unitNumber === 3
         ? 'Python Basics — Programming & Logic'
-        : 'AI Foundations — My AI Journey Book';
+        : unitNumber === 4
+          ? 'Machine Learning Basics — Data, Models & Accuracy'
+          : unitNumber === 5
+            ? 'SQL & Databases — Tables, Queries & AI Data'
+            : 'AI Foundations — My AI Journey Book';
   const [step, setStep] = useState<BookStep>('concepts');
   const [readTopics, setReadTopics] = useState<Record<string, boolean>>({});
   const [lang, setLang] = useState<'te' | 'en' | 'hi'>('en');
@@ -564,7 +611,11 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
                 BOOL: ['0-6', '1-6', '2-6', '3-6'],
                 CODE: ['0-7', '1-7', '2-7', '3-7'],
               }
-            : {
+            : unitNumber === 4
+            ? UNIT_4_WORD_COORDS
+            : unitNumber === 5
+              ? UNIT_5_WORD_COORDS
+              : {
                 PROMPT: ['0-0', '0-1', '0-2', '0-3', '0-4', '0-5'],
                 DATA: ['1-0', '1-1', '1-2', '1-3'],
                 VISION: ['2-0', '2-1', '2-2', '2-3', '2-4', '2-5'],
@@ -732,7 +783,8 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
                 lang === 'en'
                   ? null
                   : TOPIC_TRANSLATIONS[topic.id]?.[lang] ||
-                    UNIT_2_AND_3_TRANSLATIONS[topic.id]?.[lang];
+                    UNIT_2_AND_3_TRANSLATIONS[topic.id]?.[lang] ||
+                    UNIT_4_AND_5_TRANSLATIONS[topic.id]?.[lang];
               const displayTitle = tr?.title || topic.title;
               const displaySummary = tr?.summary || topic.summary;
               const displayPoints = tr?.points || topic.points;
@@ -830,7 +882,11 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
             <h2 className="font-kibco-serif text-xl font-bold text-[#4A142C]">
               {unitNumber === 2
                 ? 'Unit 2 Activities — Write It in Word & Chart It and Present It'
-                : 'Unit 3 Activities — Hello, Python! & Smart Helper Programs'}
+                : unitNumber === 3
+                  ? 'Unit 3 Activities — Hello, Python! & Smart Helper Programs'
+                  : unitNumber === 4
+                    ? 'Unit 4 Activities — Train Classifier & Evaluate Accuracy'
+                    : 'Unit 5 Activities — SQL Query Lab & Database Summarisation'}
             </h2>
             <p className="text-xs text-[#5B384A]">
               Complete the hands-on tasks below, then mark this activity complete to unlock your Quiz &amp; Certificate.
@@ -838,8 +894,12 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
           </div>
           {unitNumber === 2 ? (
             <Unit2InteractiveActivities />
-          ) : (
+          ) : unitNumber === 3 ? (
             <Unit3InteractiveActivities />
+          ) : unitNumber === 4 ? (
+            <Unit4InteractiveActivities />
+          ) : (
+            <Unit5InteractiveActivities />
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
@@ -1196,6 +1256,10 @@ export function SyllabusBookPage({ profile, unitNumber = 1 }: { profile: UserPro
             <OfficeSkillsSimulator />
           ) : unitNumber === 3 ? (
             <PythonBasicsSimulator />
+          ) : unitNumber === 4 ? (
+            <Unit4Simulator />
+          ) : unitNumber === 5 ? (
+            <Unit5Simulator />
           ) : (
             <SmartTrafficSimulator onComplete={() => setSimDone(true)} />
           )}

@@ -794,7 +794,7 @@ function CourseDetailView({
       )}
 
       {/* Full-Width Equal-Grid Curriculum Switcher + Lesson Study Workspace */}
-      {/^A2AIU[1-3]$/i.test(course.classCode) && profile.role === 'SCHOOL_STUDENT' ? (
+      {/^A2AIU[1-5]$/i.test(course.classCode) && profile.role === 'SCHOOL_STUDENT' ? (
         <SyllabusBookPage
           profile={profile}
           unitNumber={Number(course.classCode.toUpperCase().replace('A2AIU', ''))}
