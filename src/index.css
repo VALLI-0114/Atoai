@@ -19,6 +19,14 @@
     border-radius: 1.5rem;
     box-shadow: 0 4px 20px -4px rgba(29, 45, 53, 0.05);
   }
+
+  .font-kibco-serif {
+    font-family: 'Merriweather', Georgia, Cambria, serif;
+  }
+
+  .font-kibco-sans {
+    font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+  }
 }
 
 @keyframes catLookAround {
