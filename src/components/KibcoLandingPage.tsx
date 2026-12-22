@@ -166,9 +166,19 @@ export function KibcoLandingPage({
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
-  const [lightboxImg, setLightboxImg] = useState<{ src: string; title: string; caption: string } | null>(null);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<AcademicLevel>('ALL');
+
+  const albumPhotos = Array.from({ length: 26 }, (_, i) => {
+    const num = String(i + 1).padStart(2, '0');
+    return {
+      id: `album-${num}`,
+      src: `/images/album/photo-${num}.jpeg`,
+      title: `A to AI Gallery — Moment ${i + 1}`,
+      caption: 'KGBV AI Fundamentals training session, lab activities, and campus highlights with JNTU-GV.',
+    };
+  });
 
   const carouselSlides = [
     {
@@ -400,44 +410,37 @@ export function KibcoLandingPage({
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {carouselSlides.map((item) => (
+            {albumPhotos.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() =>
-                  setLightboxImg({
-                    src: item.imageSrc,
-                    title: item.label,
-                    caption: item.caption,
-                  })
-                }
+                onClick={() => setLightboxIdx(idx)}
                 className="text-left group bg-white rounded-3xl border border-[#F3CFD9] overflow-hidden shadow-sm hover:shadow-lg hover:border-[#C2185B]/60 transition flex flex-col"
               >
                 <div className="aspect-[4/3] bg-gradient-to-br from-[#FFF5F8] to-[#FCE4EC] overflow-hidden border-b border-[#F5C6D6]">
                   <img
-                    src={item.imageSrc}
-                    alt={item.label}
-                    className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${
-                      item.isPortrait ? 'object-contain bg-white p-1' : 'object-cover object-center'
-                    }`}
+                    src={item.src}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
-                <div className="p-5 space-y-1.5 flex-1">
-                  <h2 className="font-kibco-serif text-base font-bold text-[#4A142C] group-hover:text-[#BE185D] transition">
-                    {item.label}
+                <div className="p-4 flex items-center justify-between gap-2">
+                  <h2 className="font-kibco-serif text-sm font-bold text-[#4A142C] group-hover:text-[#BE185D] transition">
+                    {item.title}
                   </h2>
-                  <p className="text-xs text-[#5B384A] leading-relaxed">{item.caption}</p>
+                  <span className="text-[11px] font-bold text-[#BE185D] shrink-0">View</span>
                 </div>
               </button>
             ))}
           </div>
 
-          {lightboxImg && (
+          {lightboxIdx !== null && albumPhotos[lightboxIdx] && (
             <div
               role="dialog"
               aria-modal="true"
-              onClick={() => setLightboxImg(null)}
-              className="fixed inset-0 z-50 bg-[#2D1220]/80 backdrop-blur-xs p-4 sm:p-8 flex items-center justify-center"
+              onClick={() => setLightboxIdx(null)}
+              className="fixed inset-0 z-50 bg-[#2D1220]/85 backdrop-blur-xs p-4 sm:p-8 flex items-center justify-center"
             >
               <div
                 onClick={(e) => e.stopPropagation()}
@@ -446,23 +449,45 @@ export function KibcoLandingPage({
                 <button
                   type="button"
                   aria-label="Close preview"
-                  onClick={() => setLightboxImg(null)}
+                  onClick={() => setLightboxIdx(null)}
                   className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-[#C2185B] hover:text-white border border-[#F2B5CA] text-[#4A142C] flex items-center justify-center shadow-md transition"
                 >
                   <X className="w-4 h-4" />
                 </button>
                 <div className="bg-[#FFF7F9] max-h-[75vh] flex items-center justify-center overflow-hidden">
                   <img
-                    src={lightboxImg.src}
-                    alt={lightboxImg.title}
+                    src={albumPhotos[lightboxIdx].src}
+                    alt={albumPhotos[lightboxIdx].title}
                     className="max-h-[75vh] w-auto object-contain"
                   />
                 </div>
-                <div className="p-5 border-t border-[#F5C6D6]">
-                  <h3 className="font-kibco-serif text-lg font-bold text-[#4A142C]">
-                    {lightboxImg.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#5B384A] mt-1">{lightboxImg.caption}</p>
+                <div className="p-4 sm:p-5 border-t border-[#F5C6D6] flex items-center justify-between gap-4">
+                  <div>
+                    <h3 className="font-kibco-serif text-base sm:text-lg font-bold text-[#4A142C]">
+                      {albumPhotos[lightboxIdx].title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#5B384A] mt-0.5">
+                      {lightboxIdx + 1} / {albumPhotos.length}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIdx((lightboxIdx - 1 + albumPhotos.length) % albumPhotos.length)
+                      }
+                      className="px-3.5 py-2 rounded-full bg-[#FFF0F5] hover:bg-[#C2185B] hover:text-white border border-[#F2B5CA] text-[#4A142C] text-xs font-bold transition"
+                    >
+                      ← Prev
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLightboxIdx((lightboxIdx + 1) % albumPhotos.length)}
+                      className="px-3.5 py-2 rounded-full bg-[#C2185B] hover:bg-[#9D174D] text-white text-xs font-bold transition"
+                    >
+                      Next →
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

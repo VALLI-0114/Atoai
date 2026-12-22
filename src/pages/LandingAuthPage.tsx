@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Award,
   BookOpen,
   Building2,
+  Check,
+  ChevronDown,
   GraduationCap,
   KeyRound,
   Layers,
@@ -120,8 +122,20 @@ export function LandingAuthPage({
   const [recoveryCodeInput, setRecoveryCodeInput] = useState('');
   const [recoverNewPassword, setRecoverNewPassword] = useState('');
 
-  // Pre-provisioned School Student Login selector (4 schools with unique school codes)
+  // Pre-provisioned School Student Login selector (5 schools with unique school codes)
   const [selectedSchoolCode, setSelectedSchoolCode] = useState<string>(SCHOOLS[0]?.schoolCode || 'KGBV-BHP');
+  const [schoolDropdownOpen, setSchoolDropdownOpen] = useState(false);
+  const schoolDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (schoolDropdownRef.current && !schoolDropdownRef.current.contains(event.target as Node)) {
+        setSchoolDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
 
   // Shared language & roll states for student registration portals
   const [regFullName, setRegFullName] = useState('');
@@ -481,20 +495,57 @@ export function LandingAuthPage({
                           </span>
                         </div>
 
-                        <select
-                          value={selectedSchoolCode}
-                          onChange={(e) => {
-                            setSelectedSchoolCode(e.target.value);
-                            setLocalError(null);
-                          }}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] text-[#1D2D35] text-sm font-semibold"
-                        >
-                          {SCHOOLS.map((sc) => (
-                            <option key={sc.schoolCode} value={sc.schoolCode}>
-                              {sc.schoolName} — {sc.mappedCollege} ({sc.schoolCode})
-                            </option>
-                          ))}
-                        </select>
+                        <div ref={schoolDropdownRef} className="relative">
+                          <button
+                            type="button"
+                            onClick={() => setSchoolDropdownOpen((open) => !open)}
+                            aria-haspopup="listbox"
+                            aria-expanded={schoolDropdownOpen}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F2B5CA] bg-[#FFF7F9] hover:border-[#C2185B] focus:outline-none focus:ring-2 focus:ring-[#C2185B]/25 text-[#4A142C] text-sm font-semibold flex items-center justify-between gap-2 transition"
+                          >
+                            <span className="truncate text-left">
+                              {activeSchool.schoolName} — {activeSchool.mappedCollege} ({activeSchool.schoolCode})
+                            </span>
+                            <ChevronDown
+                              className={`w-4 h-4 text-[#BE185D] shrink-0 transition-transform ${
+                                schoolDropdownOpen ? 'rotate-180' : ''
+                              }`}
+                            />
+                          </button>
+
+                          {schoolDropdownOpen && (
+                            <ul
+                              role="listbox"
+                              className="absolute left-0 right-0 mt-1.5 z-30 bg-white border border-[#F2B5CA] rounded-xl shadow-xl overflow-hidden py-1"
+                            >
+                              {SCHOOLS.map((sc) => {
+                                const isSelected = sc.schoolCode === selectedSchoolCode;
+                                return (
+                                  <li key={sc.schoolCode} role="option" aria-selected={isSelected}>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setSelectedSchoolCode(sc.schoolCode);
+                                        setSchoolDropdownOpen(false);
+                                        setLocalError(null);
+                                      }}
+                                      className={`w-full px-3.5 py-2.5 text-left text-sm flex items-center justify-between gap-2 transition ${
+                                        isSelected
+                                          ? 'bg-[#C2185B] text-white font-bold'
+                                          : 'text-[#4A142C] font-medium hover:bg-[#FCE7EF] hover:text-[#9D174D]'
+                                      }`}
+                                    >
+                                      <span className="truncate">
+                                        {sc.schoolName} — {sc.mappedCollege} ({sc.schoolCode})
+                                      </span>
+                                      {isSelected && <Check className="w-4 h-4 shrink-0" />}
+                                    </button>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          )}
+                        </div>
 
                         <p className="text-[11px] text-[#6B7280]">
                           School accounts are managed by Faculty. Sign in using the Username and Password given by your school teacher.
